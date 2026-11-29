@@ -185,9 +185,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         room_name: str = room.get("name", "")
         room_id = get_room_id(room)
 
-        # Area is only passed when configured, so a manual area set in HA is kept otherwise.
-        area_kwargs = {"area_id": area} if (area := room.get(CONF_ROOM_AREA_ID)) else {}
-        device_registry.async_get_or_create(
+        device = device_registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             identifiers={(DOMAIN, f"{entry.entry_id}_room_{room_id}")},
             name=f"Indeklima {room_name}",
@@ -195,8 +193,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             model="Room Monitor",
             sw_version=__version__,
             via_device=(DOMAIN, f"{entry.entry_id}_hub"),
-            **area_kwargs,
         )
+
+        # Area is set after creation, only when configured, so a manual area set in HA is kept otherwise.
+        # async_get_or_create() no longer accepts area_id in current HA cores.
+        if (area := room.get(CONF_ROOM_AREA_ID)) and device.area_id != area:
+            device_registry.async_update_device(device.id, area_id=area)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
