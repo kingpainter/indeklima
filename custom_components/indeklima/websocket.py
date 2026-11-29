@@ -141,10 +141,12 @@ def ws_get_climate_data(hass: HomeAssistant, connection: ActiveConnection, msg: 
 
 # ── Per-room detail data ───────────────────────────────────────────────────────
 
-@websocket_command({
+_ROOM_DATA_SCHEMA: dict[Any, Any] = {
     "type": f"{DOMAIN}/get_room_data",
     vol.Required("room_name"): str,
-})
+}
+
+@websocket_command(_ROOM_DATA_SCHEMA)
 @callback
 def ws_get_room_data(hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]) -> None:
     """Return detailed data for a specific room."""

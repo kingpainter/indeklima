@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN, __version__, get_room_id
@@ -33,9 +33,22 @@ TO_REDACT: list[str] = [
 ]
 
 
+def _is_available(state: State | None) -> bool:
+    """True when the entity has a state that is neither unknown nor unavailable."""
+    return state is not None and state.state not in ("unknown", "unavailable")
+
+
+def _current_value(state: State | None) -> str | None:
+    """Return the entity state, or None when it is unknown or unavailable."""
+    if state is not None and state.state not in ("unknown", "unavailable"):
+        return state.state
+    return None
+
+
 def _get_coordinator(hass: HomeAssistant, entry: ConfigEntry) -> IndeklimaDataCoordinator | None:
     """Return the coordinator for a config entry."""
-    return entry.runtime_data
+    coordinator: IndeklimaDataCoordinator | None = entry.runtime_data
+    return coordinator
 
 
 async def async_get_config_entry_diagnostics(
@@ -253,15 +266,8 @@ async def async_get_device_diagnostics(
             sensors_info[key] = [
                 {
                     "entity_id": eid,
-                    "available": (
-                        hass.states.get(eid) is not None
-                        and hass.states.get(eid).state not in ("unknown", "unavailable")
-                    ),
-                    "current_value": (
-                        hass.states.get(eid).state
-                        if hass.states.get(eid) and hass.states.get(eid).state not in ("unknown", "unavailable")
-                        else None
-                    ),
+                    "available": _is_available(hass.states.get(eid)),
+                    "current_value": _current_value(hass.states.get(eid)),
                 }
                 for eid in entities
             ]
@@ -278,7 +284,7 @@ async def async_get_device_diagnostics(
                 is_outdoor = True
             else:
                 continue
-            state = hass.states.get(entity_id)
+            state = hass.states.get(entity_id or "")
             sensors_info["window_sensors"].append({
                 "entity_id": entity_id,
                 "is_outdoor": is_outdoor,

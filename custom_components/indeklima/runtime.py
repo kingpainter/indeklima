@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 def async_get_active_coordinator(hass: HomeAssistant) -> IndeklimaDataCoordinator | None:
     """Return the coordinator of the first loaded entry, or None if there is none."""
     for entry in hass.config_entries.async_loaded_entries(DOMAIN):
-        coordinator = getattr(entry, "runtime_data", None)
+        coordinator: IndeklimaDataCoordinator | None = getattr(entry, "runtime_data", None)
         if coordinator is not None:
             return coordinator
     return None

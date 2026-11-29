@@ -956,7 +956,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
                 entity_id = window
                 is_outdoor = True
             elif isinstance(window, dict):
-                entity_id = window.get(CONF_WINDOW_ENTITY)
+                entity_id = window.get(CONF_WINDOW_ENTITY, "")
                 is_outdoor = window.get(CONF_WINDOW_IS_OUTDOOR, True)
             else:
                 continue
@@ -983,9 +983,11 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         # ── Critical-status timestamp tracking (ALL rooms, independent of LED) ──
         # Reflects the room's true, real-time severity status -- no hysteresis.
         if room_data["status"] == STATUS_CRITICAL:
-            if self._room_critical_since.get(room_name) is None:
-                self._room_critical_since[room_name] = dt_util.utcnow()
-            room_data["kritisk_siden"] = self._room_critical_since[room_name].isoformat()
+            since = self._room_critical_since.get(room_name)
+            if since is None:
+                since = dt_util.utcnow()
+                self._room_critical_since[room_name] = since
+            room_data["kritisk_siden"] = since.isoformat()
         else:
             self._room_critical_since[room_name] = None
 
