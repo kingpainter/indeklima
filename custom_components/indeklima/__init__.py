@@ -182,7 +182,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Register room devices
     for room in coordinator.rooms:
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         room_id = get_room_id(room)
 
         # Area is only passed when configured, so a manual area set in HA is kept otherwise.
@@ -321,8 +321,8 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         """Get max humidity based on season."""
         season = self._get_season()
         if season == SEASON_SUMMER:
-            return self.humidity_summer_max
-        return self.humidity_winter_max
+            return float(self.humidity_summer_max)
+        return float(self.humidity_winter_max)
 
     def _smooth_pm(self, room_name: str | None, key: str, value: float) -> float:
         """Return the median of the last PM_SMOOTHING_SAMPLES readings for a room."""
@@ -397,12 +397,12 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
     def _get_pm2_5_max(self) -> float:
         """Get current PM2.5 threshold based on season."""
         season = self._get_season()
-        return self.pm2_5_max_summer if season == "summer" else self.pm2_5_max_winter
+        return float(self.pm2_5_max_summer if season == "summer" else self.pm2_5_max_winter)
 
     def _get_pm10_0_max(self) -> float:
         """Get current PM10.0 threshold based on season."""
         season = self._get_season()
-        return self.pm10_0_max_summer if season == "summer" else self.pm10_0_max_winter
+        return float(self.pm10_0_max_summer if season == "summer" else self.pm10_0_max_winter)
 
     def _calculate_air_quality(self, room_data: dict[str, Any]) -> str:
         """Determine air quality status using deterministic priority (humidity-intelligence pattern).
@@ -550,7 +550,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         Standard weather entities use 'temperature' and 'humidity'.
         Some integrations also expose 'current_temperature'.
         """
-        weather_data = {}
+        weather_data: dict[str, Any] = {}
 
         if not self.weather_entity:
             return weather_data
@@ -641,7 +641,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
 
     def _calculate_ventilation_recommendation(self, data: dict[str, Any]) -> dict[str, Any]:
         """Calculate ventilation recommendation."""
-        recommendation = {
+        recommendation: dict[str, Any] = {
             "status": VENTILATION_NO,
             "reason": [],
             "rooms": [],
@@ -666,8 +666,8 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
             return recommendation
 
         # Analyze indoor climate issues
-        issues = []
-        problem_rooms = []
+        issues: list[str] = []
+        problem_rooms: list[str] = []
 
         humidity_max = self._get_humidity_max()
 
@@ -757,7 +757,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
 
     async def _async_do_update(self) -> dict[str, Any]:
         """Internal update implementation."""
-        data = {
+        data: dict[str, Any] = {
             "rooms": {},
             "averages": {},
             "severity": 0,
@@ -786,7 +786,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
 
         # Process each room
         for room in self.rooms:
-            room_name = room.get("name")
+            room_name: str = room.get("name", "")
             try:
                 room_data = self._process_room(room, data)
             except Exception as err:  # noqa: BLE001
@@ -909,7 +909,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
 
         Isolated so a bad sensor in one room cannot abort the full update cycle.
         """
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         room_data: dict[str, Any] = {}
 
         # ── Scalar sensor groups ─────────────────────────────────────────────
@@ -1066,7 +1066,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         during quiet hours (already handled by the recommendation itself
         returning NO, but this keeps the control path explicit).
         """
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         current = self._dehumidifier_state.get(room_name, {"mode": DEHUM_MODE_OFF})
 
         if current.get("mode") == DEHUM_MODE_MANUAL:
@@ -1127,7 +1127,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         if not switch_entity:
             return
 
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         current_mode = self._dehumidifier_state.get(room_name, {}).get("mode", DEHUM_MODE_OFF)
         is_running = current_mode != DEHUM_MODE_OFF
 
@@ -1141,7 +1141,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         switch_entity = room.get(CONF_DEHUMIDIFIER)
         if not switch_entity:
             return
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
 
         domain = switch_entity.split(".")[0]
         await self.hass.services.async_call(
@@ -1171,7 +1171,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
     async def _async_stop_dehumidifier(self, room: dict[str, Any]) -> None:
         """Turn the dehumidifier switch off, cancel any timer, and update the LED."""
         switch_entity = room.get(CONF_DEHUMIDIFIER)
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
 
         existing = self._dehumidifier_state.get(room_name, {})
         if existing.get("unsub_timer"):
@@ -1203,7 +1203,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         Starts filter if PM2.5 or PM10.0 exceeds current seasonal threshold.
         Stops filter after configured duration.
         """
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         pm_filter_device = room.get(CONF_PM_FILTER_DEVICE)
         if not pm_filter_device:
             return
@@ -1230,7 +1230,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
 
     async def _async_start_pm_filter(self, room: dict[str, Any]) -> None:
         """Start the PM filter and schedule auto-off."""
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         pm_filter_device = room.get(CONF_PM_FILTER_DEVICE)
         if not pm_filter_device:
             return
@@ -1266,7 +1266,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
 
     async def _async_stop_pm_filter(self, room: dict[str, Any]) -> None:
         """Stop the PM filter."""
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         pm_filter_device = room.get(CONF_PM_FILTER_DEVICE)
         if not pm_filter_device:
             return
@@ -1308,7 +1308,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         if not led_entity:
             return
 
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         state_entry = self._dehumidifier_state.setdefault(
             room_name, {"mode": mode, "unsub_timer": None}
         )
@@ -1347,7 +1347,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         _async_stop_led_alarm_blink (no separate 'still active' check needed
         inside the callback -- cancelling the unsub prevents the next call).
         """
-        room_name = room.get("name")
+        room_name: str = room.get("name", "")
         led_entity = room.get(CONF_DEHUMIDIFIER_LED)
         if not led_entity:
             return
