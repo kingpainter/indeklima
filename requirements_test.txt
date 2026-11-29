@@ -1,6 +1,5 @@
 # Test dependencies for Indeklima integration
-homeassistant
+homeassistant==2026.11.3
 pytest
 pytest-asyncio
 pytest-cov
-pytest-homeassistant-custom-component

@@ -822,6 +822,9 @@ class TestDehumidifierControl:
         mock_hass.async_create_task = MagicMock()
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("on")
+        # The press toggles internal mode tracking, not the switch state, so
+        # the dehumidifier must already be running in manual mode.
+        coord._dehumidifier_state["Bad"] = {"mode": DEHUM_MODE_MANUAL, "unsub_timer": None}
         room = self._room()
 
         await coord._async_handle_button_press(room)
