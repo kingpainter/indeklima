@@ -116,7 +116,7 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            action = user_input.get("action")
+            action = str(user_input.get("action") or "")
             
             if action == "add":
                 return await self.async_step_room_config()
@@ -475,10 +475,15 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             }),
         )
 
+    def _selected_index(self) -> int:
+        """Return the selected room index; set by the room list before edit steps run."""
+        assert self._selected_room_idx is not None
+        return self._selected_room_idx
+
     async def async_step_room_list(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Show list of rooms with actions."""
         if user_input is not None:
-            action = user_input.get("action")
+            action = str(user_input.get("action") or "")
             
             if action == "add":
                 return await self.async_step_add_room()
@@ -572,7 +577,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
             # Renaming keeps the stored room ID, so entities and devices keep their IDs
-            self._temp_room_config[CONF_ROOM_ID] = get_room_id(self._rooms[self._selected_room_idx])
+            self._temp_room_config[CONF_ROOM_ID] = get_room_id(self._rooms[self._selected_index()])
             if area := user_input.get(CONF_ROOM_AREA_ID):
                 self._temp_room_config[CONF_ROOM_AREA_ID] = area
             
@@ -596,11 +601,11 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             if self._temp_window_sensors:
                 return await self.async_step_edit_room_windows()
             else:
-                self._rooms[self._selected_room_idx] = self._temp_room_config
+                self._rooms[self._selected_index()] = self._temp_room_config
                 await self._save_and_reload()
                 return await self.async_step_room_list()
 
-        current_room = self._rooms[self._selected_room_idx]
+        current_room = self._rooms[self._selected_index()]
         return self.async_show_form(step_id="edit_room", data_schema=self._get_room_schema(current_room))
 
     async def async_step_edit_room_windows(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -612,11 +617,11 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                 window_config.append({CONF_WINDOW_ENTITY: entity_id, CONF_WINDOW_IS_OUTDOOR: is_outdoor})
             
             self._temp_room_config[CONF_WINDOW_SENSORS] = window_config
-            self._rooms[self._selected_room_idx] = self._temp_room_config
+            self._rooms[self._selected_index()] = self._temp_room_config
             await self._save_and_reload()
             return await self.async_step_room_list()
         
-        old_room = self._rooms[self._selected_room_idx]
+        old_room = self._rooms[self._selected_index()]
         old_windows = old_room.get(CONF_WINDOW_SENSORS, [])
         existing_config = {}
         if old_windows and isinstance(old_windows[0], dict):
