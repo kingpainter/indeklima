@@ -44,10 +44,7 @@ jobs:
 
   typecheck:
     runs-on: ubuntu-latest
-    name: mypy strict (informational)
-    # Non-blocking until the remaining strict-typing errors are fixed.
-    # Remove continue-on-error to make this job gate merges.
-    continue-on-error: true
+    name: mypy strict
 
     steps:
       - uses: actions/checkout@v4
