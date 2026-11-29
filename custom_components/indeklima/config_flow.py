@@ -93,7 +93,7 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Handle the initial step."""
         if user_input is not None:
             await self.async_set_unique_id("indeklima")
@@ -111,7 +111,7 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_room_menu(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Room management menu."""
         errors: dict[str, str] = {}
 
@@ -162,7 +162,7 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_room_config(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Configure a room - step 1: basic info."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
@@ -208,7 +208,7 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_window_config(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Configure window sensors - step 2: outdoor/indoor classification."""
         if user_input is not None:
             window_config = []
@@ -391,11 +391,11 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         self._temp_window_sensors: list[str] = []
         self._temp_room_config: dict[str, Any] = {}
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Manage the options."""
         return await self.async_step_main_menu()
 
-    async def async_step_main_menu(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_main_menu(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Main options menu."""
         if user_input is not None:
             menu_choice = user_input.get("menu")
@@ -426,7 +426,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             }),
         )
 
-    async def async_step_quiet_hours(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_quiet_hours(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Configure global quiet hours for automatic dehumidifier control.
 
         Individual rooms may override these via their own room configuration.
@@ -455,7 +455,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             },
         )
 
-    async def async_step_thresholds(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_thresholds(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Configure thresholds."""
         if user_input is not None:
             return self.async_create_entry(title="", data={**self._config_entry.options, **user_input})
@@ -475,7 +475,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             }),
         )
 
-    async def async_step_room_list(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_room_list(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Show list of rooms with actions."""
         if user_input is not None:
             action = user_input.get("action")
@@ -514,7 +514,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             }),
         )
 
-    async def async_step_add_room(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_add_room(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Add a new room - step 1."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
@@ -548,7 +548,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
 
         return self.async_show_form(step_id="add_room", data_schema=self._get_room_schema())
 
-    async def async_step_add_room_windows(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_add_room_windows(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Configure windows for new room."""
         if user_input is not None:
             window_config = []
@@ -567,7 +567,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             description_placeholders={"info": "Marker hvilke vinduer/d\u00f8re der f\u00f8rer til udend\u00f8rs. Interne d\u00f8re mellem rum skal IKKE markeres."}
         )
 
-    async def async_step_edit_room(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_edit_room(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Edit an existing room - step 1."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
@@ -603,7 +603,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         current_room = self._rooms[self._selected_room_idx]
         return self.async_show_form(step_id="edit_room", data_schema=self._get_room_schema(current_room))
 
-    async def async_step_edit_room_windows(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_edit_room_windows(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Configure windows for existing room."""
         if user_input is not None:
             window_config = []
@@ -628,7 +628,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             description_placeholders={"info": "Marker hvilke vinduer/d\u00f8re der f\u00f8rer til udend\u00f8rs."}
         )
 
-    async def async_step_weather_config(self, user_input: dict[str, Any] | None = None) -> config_entries.FlowResult:
+    async def async_step_weather_config(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Configure weather integration."""
         if user_input is not None:
             return self.async_create_entry(title="", data={**self._config_entry.options, **user_input})

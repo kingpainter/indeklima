@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.components import websocket_api
+from homeassistant.components.websocket_api.connection import ActiveConnection
+from homeassistant.components.websocket_api.decorators import websocket_command
 
 from .const import DOMAIN, __version__
 from .runtime import async_get_active_coordinator
@@ -72,9 +74,9 @@ def _room_payload(room_name: str, room: dict[str, Any]) -> dict[str, Any]:
 
 # ── Global climate data ────────────────────────────────────────────────────────
 
-@websocket_api.websocket_command({"type": f"{DOMAIN}/get_climate_data"})
+@websocket_command({"type": f"{DOMAIN}/get_climate_data"})
 @callback
-def ws_get_climate_data(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+def ws_get_climate_data(hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]) -> None:
     """Return full climate data: hub averages, severity, trends, ventilation, all rooms."""
     coordinator = _get_coordinator(hass)
     if not coordinator:
@@ -139,12 +141,12 @@ def ws_get_climate_data(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 # ── Per-room detail data ───────────────────────────────────────────────────────
 
-@websocket_api.websocket_command({
+@websocket_command({
     "type": f"{DOMAIN}/get_room_data",
     vol.Required("room_name"): str,
 })
 @callback
-def ws_get_room_data(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+def ws_get_room_data(hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]) -> None:
     """Return detailed data for a specific room."""
     coordinator = _get_coordinator(hass)
     if not coordinator:
