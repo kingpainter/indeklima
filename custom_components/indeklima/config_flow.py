@@ -8,7 +8,7 @@ import logging
 from typing import Any
 import copy
 
-import voluptuous as vol
+import probatio as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
