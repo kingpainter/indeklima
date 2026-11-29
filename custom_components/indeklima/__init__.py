@@ -298,7 +298,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         self._room_critical_since: dict[str, datetime | None] = {}
 
         # Recent PM readings per room, used for the median smoothing
-        self._pm_samples: dict[tuple[str, str], deque[float]] = {}
+        self._pm_samples: dict[tuple[str | None, str], deque[float]] = {}
 
         # History for trends
         self.history: dict[str, list[tuple[datetime, float]]] = {
@@ -323,7 +323,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
             return self.humidity_summer_max
         return self.humidity_winter_max
 
-    def _smooth_pm(self, room_name: str, key: str, value: float) -> float:
+    def _smooth_pm(self, room_name: str | None, key: str, value: float) -> float:
         """Return the median of the last PM_SMOOTHING_SAMPLES readings for a room."""
         samples = self._pm_samples.setdefault(
             (room_name, key), deque(maxlen=PM_SMOOTHING_SAMPLES)
