@@ -1,6 +1,17 @@
 # Indeklima - Version History
 
-## Current Version: 2.10.0
+## Current Version: 2.11.0
+
+### [2.11.0] - 2026-11-29
+
+**Type:** Feature Release — House Voice readiness
+
+- **Room areas:** each room can be assigned an area in the config and options flow. The area is set on the room device, and existing rooms keep any area already set in Home Assistant when none is configured.
+- **Stable room IDs:** rooms get a `room_id` when created. Renaming a room no longer changes its entity and device IDs. Rooms saved before this release get their ID from the current name on first start.
+- **PM smoothing:** PM readings per room are the median of the last 10 updates (about 5 minutes), so short spikes no longer flip the air quality status. Set in `PM_SMOOTHING_SAMPLES`.
+- **Entity names:** entity names come from the integration. A name overridden in the Home Assistant entity registry still takes precedence.
+
+Full changelog: [`CHANGELOG_v2_11_0.md`](CHANGELOG_v2_11_0.md)
 
 ### [2.10.0] - 2026-09-27
 

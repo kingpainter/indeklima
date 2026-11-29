@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.10.0-blue)
+![Version](https://img.shields.io/badge/version-2.11.0-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-gold-gold)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -28,6 +28,7 @@ Since version 2.6.0, Indeklima can also **control a physical dehumidifier direct
 - **Ventilation recommendation** based on indoor climate and outdoor weather data
 - **Air circulation status** based on open internal doors
 - **PM air quality monitoring** (PM2.5 and PM10): seasonal thresholds (summer/winter), severity tracking, and trend analysis
+- **Room areas and stable room IDs** (v2.11.0+): each room can be assigned an area in the config and options flow. The area is set on the room device, and renaming a room keeps its entity IDs.
 - **Automatic PM filter control** (v2.10.0+): physical switch/relay activation when PM levels exceed thresholds, automatic timer-based deactivation, per-room configuration
 - **Trends** (rising/falling/stable) for humidity, CO₂, severity and PM levels over a 30-minute rolling window
 - **Window/door detection** distinguishing between outdoor and internal openings
