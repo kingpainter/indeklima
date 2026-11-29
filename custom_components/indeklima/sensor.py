@@ -55,7 +55,7 @@ async def async_setup_entry(
     """Set up Indeklima sensor based on a config entry."""
     coordinator: IndeklimaDataCoordinator = entry.runtime_data
     
-    entities = []
+    entities: list[SensorEntity] = []
     
     # Add global sensors (attached to hub device)
     for sensor_type, config in SENSOR_TYPES.items():
@@ -219,12 +219,14 @@ _HV_RANK = {HV_OK: 0, HV_WARN: 1, HV_ALARM: 2}
 
 def _hv_mold(level: str | None) -> str:
     """Mold risk: high warns, critical alarms."""
-    return {MOLD_RISK_HIGH: HV_WARN, MOLD_RISK_CRITICAL: HV_ALARM}.get(level, HV_OK)
+    mapping: dict[str | None, str] = {MOLD_RISK_HIGH: HV_WARN, MOLD_RISK_CRITICAL: HV_ALARM}
+    return mapping.get(level, HV_OK)
 
 
 def _hv_air(level: str | None) -> str:
     """Air quality: poor warns, unhealthy alarms."""
-    return {AIR_QUALITY_POOR: HV_WARN, AIR_QUALITY_UNHEALTHY: HV_ALARM}.get(level, HV_OK)
+    mapping: dict[str | None, str] = {AIR_QUALITY_POOR: HV_WARN, AIR_QUALITY_UNHEALTHY: HV_ALARM}
+    return mapping.get(level, HV_OK)
 
 
 def _room_hv(room_name: str, sensor_type: str, room_data: dict[str, Any]) -> dict[str, str]:
@@ -308,7 +310,7 @@ class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
         )
 
     @property
-    def native_value(self) -> float | str | None:
+    def native_value(self) -> Any:
         """Return the state of the sensor."""
         if self.coordinator.data is None:
             return None
@@ -407,7 +409,7 @@ class IndeklimaRoomSensor(CoordinatorEntity, SensorEntity):
         )
 
     @property
-    def native_value(self) -> str | None:
+    def native_value(self) -> Any:
         """Return the state of the sensor."""
         if self.coordinator.data is None:
             return None
@@ -522,7 +524,7 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity, SensorEntity):
         )
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(self) -> Any:
         """Return the state of the sensor."""
         if self.coordinator.data is None:
             return None
