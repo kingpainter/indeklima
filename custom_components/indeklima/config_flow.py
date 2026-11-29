@@ -149,8 +149,8 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required("action", default="add" if not self.rooms else "done"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=[
-                            {"label": "Tilf\u00f8j nyt rum", "value": "add"},
-                            {"label": "F\u00e6rdig - Gem konfiguration", "value": "done"},
+                            selector.SelectOptionDict(label="Tilf\u00f8j nyt rum", value="add"),
+                            selector.SelectOptionDict(label="F\u00e6rdig - Gem konfiguration", value="done"),
                         ],
                         mode=selector.SelectSelectorMode.LIST,
                     )
@@ -415,10 +415,10 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                 vol.Required("menu"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=[
-                            {"label": "\u2699\ufe0f Gr\u00e6nsev\u00e6rdier", "value": "thresholds"},
-                            {"label": "\U0001f3e0 Administrer rum", "value": "rooms"},
-                            {"label": "\u2601\ufe0f Vejr integration", "value": "weather"},
-                            {"label": "Stilletid (affugter)", "value": "quiet_hours"},
+                            selector.SelectOptionDict(label="\u2699\ufe0f Gr\u00e6nsev\u00e6rdier", value="thresholds"),
+                            selector.SelectOptionDict(label="\U0001f3e0 Administrer rum", value="rooms"),
+                            selector.SelectOptionDict(label="\u2601\ufe0f Vejr integration", value="weather"),
+                            selector.SelectOptionDict(label="Stilletid (affugter)", value="quiet_hours"),
                         ],
                         mode=selector.SelectSelectorMode.LIST,
                     )
@@ -502,13 +502,13 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             elif action == "done":
                 return await self.async_step_main_menu()
 
-        options = [{"label": "Tilf\u00f8j nyt rum", "value": "add"}]
+        options = [selector.SelectOptionDict(label="Tilf\u00f8j nyt rum", value="add")]
         
         for idx, room in enumerate(self._rooms):
-            options.append({"label": f"{room['name']}", "value": f"edit_{idx}"})
-            options.append({"label": f"Slet {room['name']}", "value": f"delete_{idx}"})
+            options.append(selector.SelectOptionDict(label=f"{room['name']}", value=f"edit_{idx}"))
+            options.append(selector.SelectOptionDict(label=f"Slet {room['name']}", value=f"delete_{idx}"))
         
-        options.append({"label": "Tilbage til hovedmenu", "value": "done"})
+        options.append(selector.SelectOptionDict(label="Tilbage til hovedmenu", value="done"))
 
         return self.async_show_form(
             step_id="room_list",

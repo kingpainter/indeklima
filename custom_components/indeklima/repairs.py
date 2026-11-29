@@ -24,28 +24,20 @@ ISSUE_COORDINATOR_FAILED = "coordinator_update_failed"
 
 def _get_create_issue() -> Callable[..., Any] | None:
     try:
-        from homeassistant.components.repairs import async_create_issue
-        return async_create_issue
-    except ImportError:
-        pass
-    try:
         from homeassistant.helpers.issue_registry import async_create_issue
-        return async_create_issue
     except ImportError:
         return None
+    impl: Callable[..., Any] = async_create_issue
+    return impl
 
 
 def _get_delete_issue() -> Callable[..., Any] | None:
     try:
-        from homeassistant.components.repairs import async_delete_issue
-        return async_delete_issue
-    except ImportError:
-        pass
-    try:
         from homeassistant.helpers.issue_registry import async_delete_issue
-        return async_delete_issue
     except ImportError:
         return None
+    impl: Callable[..., Any] = async_delete_issue
+    return impl
 
 
 def _get_issue_severity() -> type[Any] | None:
