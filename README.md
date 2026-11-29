@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.11.1-blue)
+![Version](https://img.shields.io/badge/version-2.12.0-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-gold-gold)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -107,3 +107,17 @@ Bug reports and pull requests are welcome — see [`CONTRIBUTING.md`](CONTRIBUTI
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## House Voice
+
+House Voice reads the Home Assistant states from Indeklima. Temperature, humidity and CO₂ are read with House Voice's own limits, so they need no extra attributes.
+
+Mold risk and air quality have their own verdicts, set as attributes on the entity:
+
+| Entity | `hv_status` | `hv_text` example |
+|---|---|---|
+| Room `Mold Risk` | `warn` for `high`, `alarm` for `critical` | "Bathroom has a critical mold risk" |
+| Room `Air Quality` | `warn` for `poor`, `alarm` for `unhealthy` | "Living room has poor air quality" |
+| Hub `Air Quality` | Worst room verdict, or the average air quality if that is worse | "Indoor air needs attention in 2 rooms" |
+
+`hv_status` is `ok` and `hv_text` is empty when nothing needs attention.

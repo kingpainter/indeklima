@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.11.1
+## Current Version: 2.12.0
+
+### [2.12.0] - 2026-11-29
+
+**Type:** Feature Release — House Voice verdicts
+
+- **Mold risk verdicts:** each room's Mold Risk sensor has `hv_status` (`warn` for high, `alarm` for critical) and `hv_text`.
+- **Air quality verdicts:** each room's Air Quality sensor has `hv_status` (`warn` for poor, `alarm` for unhealthy) and `hv_text`. The hub Air Quality sensor gives the worst room verdict, or the PM average if that is worse.
+- `hv_status` is `ok` and `hv_text` is empty when nothing needs attention. Temperature, humidity and CO₂ get no verdict attributes.
+
+Full changelog: [`CHANGELOG_v2_12_0.md`](CHANGELOG_v2_12_0.md)
 
 ### [2.11.1] - 2026-11-29
 

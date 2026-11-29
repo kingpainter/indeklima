@@ -1,12 +1,12 @@
 """Constants for Indeklima integration.
 
-Version: 2.11.1
+Version: 2.12.0
 """
 from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "2.11.1"
+__version__ = "2.12.0"
 
 DOMAIN: Final = "indeklima"
 

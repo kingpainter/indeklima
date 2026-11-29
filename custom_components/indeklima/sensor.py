@@ -35,6 +35,10 @@ from .const import (
     TREND_STABLE,
     VENTILATION_NO,
     MOLD_RISK_LOW,
+    MOLD_RISK_HIGH,
+    MOLD_RISK_CRITICAL,
+    AIR_QUALITY_POOR,
+    AIR_QUALITY_UNHEALTHY,
     DEHUMIDIFIER_NO,
     get_room_id,
     __version__,
@@ -204,6 +208,72 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
+# ── House Voice verdicts (hv_status / hv_text) ─────────────────────────────
+# Only mold risk and air quality get a verdict. House Voice reads temperature,
+# humidity and CO2 itself. Text is English and has no full stop.
+HV_OK = "ok"
+HV_WARN = "warn"
+HV_ALARM = "alarm"
+_HV_RANK = {HV_OK: 0, HV_WARN: 1, HV_ALARM: 2}
+
+
+def _hv_mold(level: str | None) -> str:
+    """Mold risk: high warns, critical alarms."""
+    return {MOLD_RISK_HIGH: HV_WARN, MOLD_RISK_CRITICAL: HV_ALARM}.get(level, HV_OK)
+
+
+def _hv_air(level: str | None) -> str:
+    """Air quality: poor warns, unhealthy alarms."""
+    return {AIR_QUALITY_POOR: HV_WARN, AIR_QUALITY_UNHEALTHY: HV_ALARM}.get(level, HV_OK)
+
+
+def _room_hv(room_name: str, sensor_type: str, room_data: dict[str, Any]) -> dict[str, str]:
+    """Verdict for one room metric: one per room and metric."""
+    if sensor_type == "mold_risk":
+        status = _hv_mold(room_data.get("mold_risk"))
+        texts = {HV_WARN: f"{room_name} has a high mold risk",
+                 HV_ALARM: f"{room_name} has a critical mold risk"}
+    else:
+        level = room_data.get("air_quality")
+        status = _hv_air(level)
+        texts = {HV_WARN: f"{room_name} has {level} air quality",
+                 HV_ALARM: f"{room_name} has {level} air quality"}
+    if status == HV_OK:
+        return {"hv_status": HV_OK, "hv_text": ""}
+    return {"hv_status": status, "hv_text": texts[status]}
+
+
+def _global_hv(coordinator: Any) -> dict[str, str]:
+    """Verdict for the whole house: worst room, or average air quality if that is worse.
+
+    The text counts rooms and does not repeat each room's own text.
+    """
+    data = coordinator.data
+    room_statuses = []
+    for room_data in data.get("rooms", {}).values():
+        worst = max(
+            _hv_mold(room_data.get("mold_risk")),
+            _hv_air(room_data.get("air_quality")),
+            key=_HV_RANK.__getitem__,
+        )
+        if worst != HV_OK:
+            room_statuses.append(worst)
+
+    room_status = max(room_statuses, key=_HV_RANK.__getitem__, default=HV_OK)
+    avg_level = data.get("air_quality")
+    avg_status = _hv_air(avg_level)
+    if _HV_RANK[avg_status] > _HV_RANK[room_status]:
+        return {"hv_status": avg_status, "hv_text": f"Average air quality is {avg_level}"}
+    if room_status == HV_OK:
+        return {"hv_status": HV_OK, "hv_text": ""}
+
+    count = len(room_statuses)
+    rooms = f"{count} room{'s' if count != 1 else ''}"
+    if room_status == HV_ALARM:
+        return {"hv_status": HV_ALARM, "hv_text": f"Indoor air needs action now in {rooms}"}
+    return {"hv_status": HV_WARN, "hv_text": f"Indoor air needs attention in {rooms}"}
+
+
 class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
     """Representation of an Indeklima global sensor."""
 
@@ -302,6 +372,8 @@ class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
             if ventilation.get("outdoor_humidity") is not None:
                 attrs["ude_fugtighed"] = round(ventilation["outdoor_humidity"], 1)
             return attrs
+        if self._sensor_type == "air_quality":
+            return _global_hv(self.coordinator)
         return {}
 
 
@@ -498,5 +570,7 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity, SensorEntity):
         # dehumidifier_recommendation sensor, reflects actual switch control state
         if self._sensor_type == "dehumidifier_recommendation" and "dehumidifier_mode" in room_data:
             attrs["tilstand"] = room_data["dehumidifier_mode"]
+        if self._sensor_type in ("mold_risk", "air_quality"):
+            attrs.update(_room_hv(self._room_name, self._sensor_type, room_data))
         
         return attrs
