@@ -1,6 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 2.11.0
+## Current Version: 2.11.1
+
+### [2.11.1] - 2026-11-29
+
+**Type:** Packaging fix
+
+- `hacs.json` is now in the repository root. The 2.11.0 release failed with "missing the hacs.json file required for installation".
+- `.gittignore` renamed to `.gitignore`, so `__pycache__/` is ignored.
+
+Full changelog: [`CHANGELOG_v2_11_1.md`](CHANGELOG_v2_11_1.md)
 
 ### [2.11.0] - 2026-11-29
 

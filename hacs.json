@@ -1,0 +1,8 @@
+{
+  "name": "Indeklima",
+  "render_readme": true,
+  "homeassistant": "2024.1.0",
+  "domains": ["indeklima"],
+  "category": "integration",
+  "hacs": "1.6.0"
+}
