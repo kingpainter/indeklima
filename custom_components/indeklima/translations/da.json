@@ -35,7 +35,8 @@
           "pm_filter_on_duration": "PM-filter auto-sluk varighed (minutter)",
           "quiet_hours_start": "Stilletid start (overstyring, valgfri)",
           "quiet_hours_end": "Stilletid slut (overstyring, valgfri)",
-          "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)"
+          "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)",
+          "area_id": "Område"
         }
       },
       "window_config": {
@@ -121,7 +122,8 @@
           "pm_filter_on_duration": "PM-filter auto-sluk varighed (minutter)",
           "quiet_hours_start": "Stilletid start (overstyring, valgfri)",
           "quiet_hours_end": "Stilletid slut (overstyring, valgfri)",
-          "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)"
+          "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)",
+          "area_id": "Område"
         }
       },
       "edit_room": {
@@ -144,7 +146,8 @@
           "pm_filter_on_duration": "PM-filter auto-sluk varighed (minutter)",
           "quiet_hours_start": "Stilletid start (overstyring, valgfri)",
           "quiet_hours_end": "Stilletid slut (overstyring, valgfri)",
-          "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)"
+          "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)",
+          "area_id": "Område"
         }
       },
       "weather_config": {

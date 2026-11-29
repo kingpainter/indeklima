@@ -36,7 +36,7 @@ from .const import (
     VENTILATION_NO,
     MOLD_RISK_LOW,
     DEHUMIDIFIER_NO,
-    normalize_room_id,
+    get_room_id,
     __version__,
 )
 
@@ -68,8 +68,8 @@ async def async_setup_entry(
     for room in coordinator.rooms:
         room_name = room.get("name")
         
-        # Create room ID (normalized for device identifier)
-        room_id = normalize_room_id(room_name)
+        # Stable room ID (see const.get_room_id)
+        room_id = get_room_id(room)
         
         # Add status sensor (always)
         entities.append(

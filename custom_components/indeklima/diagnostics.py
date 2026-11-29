@@ -18,7 +18,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
-from .const import DOMAIN, __version__, normalize_room_id
+from .const import DOMAIN, __version__, get_room_id
 
 if TYPE_CHECKING:
     from . import IndeklimaDataCoordinator
@@ -224,7 +224,7 @@ async def async_get_device_diagnostics(
     room_name = None
 
     for room in rooms_config:
-        if normalize_room_id(room.get("name", "")) == room_id:
+        if get_room_id(room) == room_id:
             room_config = room
             room_name = room.get("name")
             break

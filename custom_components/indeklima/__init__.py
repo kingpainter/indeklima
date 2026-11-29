@@ -5,6 +5,8 @@ Version: 2.9.9
 from __future__ import annotations
 
 import logging
+import statistics
+from collections import deque
 from datetime import timedelta, datetime
 from collections.abc import Callable
 from typing import Any
@@ -21,8 +23,12 @@ from homeassistant.core import Event, EventStateChangedData, callback as ha_call
 
 from .const import (
     normalize_room_id,
+    get_room_id,
+    PM_SMOOTHING_SAMPLES,
     DOMAIN,
     CONF_ROOMS,
+    CONF_ROOM_AREA_ID,
+    CONF_ROOM_ID,
     CONF_HUMIDITY_SENSORS,
     CONF_TEMPERATURE_SENSORS,
     CONF_CO2_SENSORS,
@@ -132,6 +138,16 @@ PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Indeklima from a config entry."""
+    # Give rooms saved before the stable room ID existed one now. Without it, a later
+    # rename would change their entity and device IDs.
+    rooms = entry.data.get(CONF_ROOMS, [])
+    if any(CONF_ROOM_ID not in room for room in rooms):
+        migrated = [
+            room if CONF_ROOM_ID in room else {**room, CONF_ROOM_ID: normalize_room_id(room.get("name"))}
+            for room in rooms
+        ]
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_ROOMS: migrated})
+
     coordinator = IndeklimaDataCoordinator(hass, entry)
 
     # Attempt first refresh but do not block setup if sensors are temporarily
@@ -166,8 +182,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Register room devices
     for room in coordinator.rooms:
         room_name = room.get("name")
-        room_id = normalize_room_id(room_name)
+        room_id = get_room_id(room)
 
+        # Area is only passed when configured, so a manual area set in HA is kept otherwise.
+        area_kwargs = {"area_id": area} if (area := room.get(CONF_ROOM_AREA_ID)) else {}
         device_registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             identifiers={(DOMAIN, f"{entry.entry_id}_room_{room_id}")},
@@ -176,6 +194,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             model="Room Monitor",
             sw_version=__version__,
             via_device=(DOMAIN, f"{entry.entry_id}_hub"),
+            **area_kwargs,
         )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -278,6 +297,9 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         # config -- tracks the room's own severity status for any room)
         self._room_critical_since: dict[str, datetime | None] = {}
 
+        # Recent PM readings per room, used for the median smoothing
+        self._pm_samples: dict[tuple[str, str], deque[float]] = {}
+
         # History for trends
         self.history: dict[str, list[tuple[datetime, float]]] = {
             "humidity": [],
@@ -300,6 +322,14 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         if season == SEASON_SUMMER:
             return self.humidity_summer_max
         return self.humidity_winter_max
+
+    def _smooth_pm(self, room_name: str, key: str, value: float) -> float:
+        """Return the median of the last PM_SMOOTHING_SAMPLES readings for a room."""
+        samples = self._pm_samples.setdefault(
+            (room_name, key), deque(maxlen=PM_SMOOTHING_SAMPLES)
+        )
+        samples.append(value)
+        return statistics.median(samples)
 
     def _get_sensor_values(self, entity_ids: list[str], room_name: str = "") -> list[float]:
         """Get numeric values from multiple sensors."""
@@ -896,7 +926,10 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
             if sensors := room.get(conf_key):
                 values = self._get_sensor_values(sensors, room_name)
                 if values:
-                    room_data[data_key] = sum(values) / len(values)
+                    average = sum(values) / len(values)
+                    if data_key in ("pm1_0", "pm2_5", "pm10_0"):
+                        average = self._smooth_pm(room_name, data_key, average)
+                    room_data[data_key] = average
                     room_data[f"{data_key}_sensors_count"] = len(values)
 
         # ── Dedicated mold sensors (optional) ─────────────────────────────────

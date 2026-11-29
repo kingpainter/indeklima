@@ -18,6 +18,10 @@ from homeassistant.helpers import entity_registry as er
 from .const import (
     DOMAIN,
     CONF_ROOMS,
+    CONF_ROOM_AREA_ID,
+    CONF_ROOM_ID,
+    get_room_id,
+    normalize_room_id,
     CONF_HUMIDITY_SENSORS,
     CONF_TEMPERATURE_SENSORS,
     CONF_CO2_SENSORS,
@@ -162,6 +166,9 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Configure a room - step 1: basic info."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
+            self._temp_room_config[CONF_ROOM_ID] = normalize_room_id(user_input["name"])
+            if area := user_input.get(CONF_ROOM_AREA_ID):
+                self._temp_room_config[CONF_ROOM_AREA_ID] = area
             
             # Store basic sensors
             for key in [CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS,
@@ -251,6 +258,10 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         
         schema_dict = {
             vol.Required("name", default=defaults.get("name", "")): str,
+            vol.Optional(
+                CONF_ROOM_AREA_ID,
+                description={"suggested_value": defaults.get(CONF_ROOM_AREA_ID)},
+            ): selector.AreaSelector(),
             vol.Optional(CONF_HUMIDITY_SENSORS, default=defaults.get(CONF_HUMIDITY_SENSORS, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["sensor"], device_class="humidity", multiple=True)
             ),
@@ -507,6 +518,9 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         """Add a new room - step 1."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
+            self._temp_room_config[CONF_ROOM_ID] = normalize_room_id(user_input["name"])
+            if area := user_input.get(CONF_ROOM_AREA_ID):
+                self._temp_room_config[CONF_ROOM_AREA_ID] = area
             
             for key in [CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS]:
                 val = user_input.get(key)
@@ -557,6 +571,10 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         """Edit an existing room - step 1."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
+            # Renaming keeps the stored room ID, so entities and devices keep their IDs
+            self._temp_room_config[CONF_ROOM_ID] = get_room_id(self._rooms[self._selected_room_idx])
+            if area := user_input.get(CONF_ROOM_AREA_ID):
+                self._temp_room_config[CONF_ROOM_AREA_ID] = area
             
             for key in [CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS]:
                 val = user_input.get(key)

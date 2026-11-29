@@ -1,12 +1,12 @@
 """Constants for Indeklima integration.
 
-Version: 2.9.9
+Version: 2.11.0
 """
 from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "2.10.0"
+__version__ = "2.11.0"
 
 DOMAIN: Final = "indeklima"
 
@@ -59,6 +59,8 @@ CONF_DEHUMIDIFIER_ON_DURATION: Final = "dehumidifier_on_duration"
 # to DEFAULT_LED_CRITICAL_SEVERITY). LED-only -- does NOT affect the room's
 # official severity/status classification used elsewhere (status sensor etc.)
 CONF_ROOM_LED_CRITICAL_SEVERITY: Final = "led_critical_severity"
+CONF_ROOM_AREA_ID: Final = "area_id"
+CONF_ROOM_ID: Final = "room_id"
 
 
 # PM filter auto-off duration (per room, stored on the room dict)
@@ -90,6 +92,9 @@ DEHUM_LED_BLINK_INTERVAL: Final = 3        # seconds between blink toggles while
 DEHUM_LED_RECOVERY_CYCLES: Final = 2       # consecutive non-critical update cycles required before the alarm clears (avoids flicker around the threshold)
 
 SCAN_INTERVAL: Final = 30        # seconds
+# PM readings are the median of this many coordinator updates (10 x 30 s = 5 min),
+# so a short spike (cooking, spray, sensor glitch) does not flip the air quality status.
+PM_SMOOTHING_SAMPLES: Final = 10
 TREND_WINDOW: Final = 1800       # seconds (30 min)
 CIRCULATION_BONUS: Final = 0.95  # 5% severity reduction
 
@@ -332,3 +337,13 @@ def normalize_room_id(name: str | None) -> str:
     result = re.sub(r"[\s\W]+", "_", result)
     result = result.strip("_")
     return result
+
+
+def get_room_id(room: dict[str, Any]) -> str:
+    """Return the stable ID of a room.
+
+    The ID is stored on the room when it is created, so renaming the room does
+    not change its entity and device IDs. Rooms saved before the ID existed fall
+    back to the normalized name, which the migration in async_setup_entry stores.
+    """
+    return room.get(CONF_ROOM_ID) or normalize_room_id(room.get("name"))
