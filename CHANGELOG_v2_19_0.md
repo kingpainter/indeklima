@@ -25,6 +25,15 @@
 - If `house_voice.push_briefing` is not registered, the integration logs it once and keeps running.
 - The push runs in the background, so a slow House Voice does not delay the sensor update.
 
+## Entity names, icons and documentation
+
+- Entity names come from translations (`translation_key`). English names are in `strings.json` and `translations/en.json`. Entity IDs do not change.
+- The Danish entity names are removed from `translations/da.json`, so Danish Home Assistant shows English entity names.
+- Icons are in `icons.json`. The room status icon follows the room's state. The icons in `sensor.py` are removed.
+- README: supported devices and data, update interval, known limitations, usage example, troubleshooting and how to remove the integration.
+- `quality_scale.yaml` tracks the Home Assistant quality scale rules. Gold: 10 of 21 rules done.
+- Version headers in `panel.py`, `websocket.py` and `config_flow.py` are set to 2.19.0.
+
 ## Dry run
 
 - `HV_DRY_RUN = True` in `house_voice.py` is the default. Packets are logged at INFO level and nothing is sent.

@@ -636,7 +636,6 @@ class IndeklimaSpeechSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
 
     _attr_has_entity_name = True
     _attr_translation_key = "status_text"
-    _attr_icon = "mdi:text-box-check-outline"
 
     def __init__(
         self,
@@ -689,7 +688,6 @@ class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
         # Entity naming per HA guidelines
         self._attr_unique_id = f"{entry.entry_id}_{sensor_type}"
         self._attr_translation_key = sensor_type
-        self._attr_icon = config["icon"]
         self._attr_native_unit_of_measurement = config.get("unit")
         
         # Set device class if available
@@ -811,15 +809,6 @@ class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEnt
         room_data = self.coordinator.data.get("rooms", {}).get(self._room_name, {})
         return room_data.get("status", "unknown")
     
-    @property
-    def icon(self) -> str:
-        """Return the icon based on status."""
-        status = self.native_value
-        if status == STATUS_CRITICAL:
-            return "mdi:alert-circle"
-        elif status == STATUS_WARNING:
-            return "mdi:alert"
-        return "mdi:check-circle"
     
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -914,7 +903,6 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity[IndeklimaDataCoordinator], Sen
         # Entity naming per HA guidelines
         self._attr_unique_id = f"{entry.entry_id}_room_{room_id}_{sensor_type}"
         self._attr_translation_key = f"room_{sensor_type}"
-        self._attr_icon = config["icon"]
         self._attr_native_unit_of_measurement = config.get("unit")
         
         # Set device class if available

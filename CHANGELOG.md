@@ -11,6 +11,8 @@
 - **Dry run on by default:** `HV_DRY_RUN = True` logs the packets and sends nothing. Diagnostics shows the last push.
 - **Validation:** a packet is checked against the contract before it is sent. A broken packet is logged and not sent.
 - **Missing House Voice:** logged once. The integration keeps running without speech.
+- **Entity names and icons:** entity names come from translations and icons come from `icons.json`. Entity IDs do not change. Danish entity names are removed, so Danish Home Assistant shows English names.
+- **Documentation:** README covers supported devices, update interval, known limitations, usage, troubleshooting and removal. `quality_scale.yaml` tracks the quality scale (Gold: 10 of 21 rules done).
 - **Not in this release:** `ok` items, speech for sensor faults, and retries of dropped packets.
 - **Not yet verified in Home Assistant:** the response shape of `house_voice.push_briefing`, and a live test with `HV_DRY_RUN = False`.
 

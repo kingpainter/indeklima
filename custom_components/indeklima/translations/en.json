@@ -53,6 +53,13 @@
         "title": "Configure Windows & Doors",
         "description": "{info}",
         "data": {}
+      },
+      "reconfigure": {
+        "title": "Reconfigure Indeklima",
+        "description": "Change the name of the integration. To change rooms or thresholds, use the integration's options.",
+        "data": {
+          "name": "Integration name"
+        }
       }
     },
     "error": {

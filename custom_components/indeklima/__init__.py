@@ -178,6 +178,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Register devices
     device_registry = dr.async_get(hass)
 
+    # Remove devices of rooms that were deleted in the options flow
+    _remove_stale_room_devices(device_registry, entry, coordinator.rooms)
+
     # Register hub device
     hub_device = device_registry.async_get_or_create(
         config_entry_id=entry.entry_id,
@@ -221,6 +224,42 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     _LOGGER.info("Indeklima integration v%s setup completed", __version__)
 
+    return True
+
+
+def _room_device_identifier(entry: ConfigEntry, room: dict[str, Any]) -> str:
+    """Device identifier of one room, the same one used when the room device is created."""
+    return f"{entry.entry_id}_room_{get_room_id(room)}"
+
+
+def _remove_stale_room_devices(
+    device_registry: dr.DeviceRegistry,
+    entry: ConfigEntry,
+    rooms: list[dict[str, Any]],
+) -> None:
+    """Remove room devices whose room is no longer configured."""
+    wanted = {_room_device_identifier(entry, room) for room in rooms}
+    prefix = f"{entry.entry_id}_room_"
+    for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+        for domain, identifier in device.identifiers:
+            if domain == DOMAIN and identifier.startswith(prefix) and identifier not in wanted:
+                _LOGGER.info("Removing device of a room that is no longer configured: %s", identifier)
+                device_registry.async_remove_device(device.id)
+                break
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    device_entry: dr.DeviceEntry,
+) -> bool:
+    """Let the user delete a device only when it is not the hub and its room is no longer configured."""
+    wanted = {_room_device_identifier(entry, room) for room in entry.data.get(CONF_ROOMS, [])}
+    for domain, identifier in device_entry.identifiers:
+        if domain != DOMAIN:
+            continue
+        if identifier == f"{entry.entry_id}_hub" or identifier in wanted:
+            return False
     return True
 
 

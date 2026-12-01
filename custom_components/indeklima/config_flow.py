@@ -244,6 +244,23 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Change the integration name. Rooms and thresholds stay in the options flow."""
+        entry = self._get_reconfigure_entry()
+
+        if user_input is not None:
+            new_title = str(user_input.get("name") or "").strip() or entry.title
+            return self.async_update_reload_and_abort(entry, title=new_title)
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({
+                vol.Required("name", default=entry.title): str,
+            }),
+        )
+
     @staticmethod
     def _get_room_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
         """Get the room schema shared by the config flow and the options flow."""

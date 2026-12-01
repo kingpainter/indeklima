@@ -1,0 +1,106 @@
+{
+  "entity": {
+    "sensor": {
+      "status_text": {
+        "default": "mdi:text-box-check-outline"
+      },
+      "humidity_avg": {
+        "default": "mdi:water-percent"
+      },
+      "temperature_avg": {
+        "default": "mdi:thermometer"
+      },
+      "co2_avg": {
+        "default": "mdi:molecule-co2"
+      },
+      "voc_avg": {
+        "default": "mdi:air-filter"
+      },
+      "formaldehyde_avg": {
+        "default": "mdi:chemical-weapon"
+      },
+      "pressure_avg": {
+        "default": "mdi:gauge"
+      },
+      "severity": {
+        "default": "mdi:gauge"
+      },
+      "severity_status": {
+        "default": "mdi:check-circle"
+      },
+      "open_windows": {
+        "default": "mdi:window-open"
+      },
+      "air_circulation": {
+        "default": "mdi:air-conditioner"
+      },
+      "ventilation_recommendation": {
+        "default": "mdi:home-thermometer"
+      },
+      "dehumidifier_recommendation": {
+        "default": "mdi:air-humidifier"
+      },
+      "mold_risk_avg": {
+        "default": "mdi:mushroom"
+      },
+      "trend_humidity": {
+        "default": "mdi:trending-up"
+      },
+      "trend_co2": {
+        "default": "mdi:trending-up"
+      },
+      "trend_severity": {
+        "default": "mdi:trending-up"
+      },
+      "pm1_0_avg": {
+        "default": "mdi:air-filter"
+      },
+      "pm2_5_avg": {
+        "default": "mdi:air-filter"
+      },
+      "pm10_0_avg": {
+        "default": "mdi:air-filter"
+      },
+      "air_quality": {
+        "default": "mdi:air-filter"
+      },
+      "room_status": {
+        "default": "mdi:check-circle",
+        "state": {
+          "warning": "mdi:alert",
+          "critical": "mdi:alert-circle"
+        }
+      },
+      "room_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "room_co2": {
+        "default": "mdi:molecule-co2"
+      },
+      "room_pressure": {
+        "default": "mdi:gauge"
+      },
+      "room_mold_risk": {
+        "default": "mdi:mushroom"
+      },
+      "room_dehumidifier_recommendation": {
+        "default": "mdi:air-humidifier"
+      },
+      "room_air_quality": {
+        "default": "mdi:air-filter"
+      },
+      "room_pm1_0": {
+        "default": "mdi:air-filter"
+      },
+      "room_pm2_5": {
+        "default": "mdi:air-filter"
+      },
+      "room_pm10_0": {
+        "default": "mdi:air-filter"
+      }
+    }
+  }
+}

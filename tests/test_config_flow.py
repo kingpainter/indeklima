@@ -16,6 +16,7 @@ instructions_for_claude_indeklima.md §13a):
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock, AsyncMock, patch
 import pytest
 
@@ -417,3 +418,39 @@ class TestOptionsFlowEditRoom:
         assert result["step_id"] == "room_list"
         assert flow._rooms[0][CONF_WINDOW_SENSORS][0][CONF_WINDOW_IS_OUTDOOR] is True
         mock_hass.config_entries.async_update_entry.assert_called_once()
+
+
+# ── ConfigFlow: reconfigure ───────────────────────────────────────────────
+
+class TestConfigFlowReconfigure:
+    @pytest.mark.asyncio
+    async def test_shows_form_with_current_title_as_default(self, mock_hass):
+        flow = _make_config_flow(mock_hass)
+        entry = SimpleNamespace(title="Indeklima")
+        with patch.object(flow, "_get_reconfigure_entry", return_value=entry):
+            result = await flow.async_step_reconfigure()
+        assert result["type"] == "form"
+        assert result["step_id"] == "reconfigure"
+        assert "name" in _schema_keys(result["data_schema"])
+
+    @pytest.mark.asyncio
+    async def test_renames_entry_with_stripped_name(self, mock_hass):
+        flow = _make_config_flow(mock_hass)
+        entry = SimpleNamespace(title="Indeklima")
+        sentinel = {"type": "abort", "reason": "reconfigure_successful"}
+        update = MagicMock(return_value=sentinel)
+        with patch.object(flow, "_get_reconfigure_entry", return_value=entry), \
+             patch.object(flow, "async_update_reload_and_abort", new=update):
+            result = await flow.async_step_reconfigure({"name": "  Mit Hjem  "})
+        update.assert_called_once_with(entry, title="Mit Hjem")
+        assert result is sentinel
+
+    @pytest.mark.asyncio
+    async def test_blank_name_keeps_current_title(self, mock_hass):
+        flow = _make_config_flow(mock_hass)
+        entry = SimpleNamespace(title="Indeklima")
+        update = MagicMock(return_value={"type": "abort"})
+        with patch.object(flow, "_get_reconfigure_entry", return_value=entry), \
+             patch.object(flow, "async_update_reload_and_abort", new=update):
+            await flow.async_step_reconfigure({"name": "   "})
+        update.assert_called_once_with(entry, title="Indeklima")

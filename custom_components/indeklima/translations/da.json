@@ -53,6 +53,13 @@
         "title": "Konfigurer Vinduer & Døre",
         "description": "{info}",
         "data": {}
+      },
+      "reconfigure": {
+        "title": "Konfigurer Indeklima",
+        "description": "Ændr navnet på integrationen. Rum og grænseværdier ændres under integrationens indstillinger.",
+        "data": {
+          "name": "Navn på integration"
+        }
       }
     },
     "error": {

@@ -132,8 +132,8 @@ rules:
     status: todo
     comment: About the project covers the purpose; verify against rule
   dynamic-devices:
-    status: todo
-    comment: rooms can be added and removed in the options flow; verify that devices are removed
+    status: done
+    comment: rooms added on reload; async_remove_config_entry_device lets users delete devices of removed rooms only (tests/test_devices.py)
   entity-category:
     status: todo
     comment: no entity_category set on any entity
@@ -150,17 +150,17 @@ rules:
     status: todo
     comment: websocket errors use plain strings
   icon-translations:
-    status: todo
-    comment: icons set in code (_attr_icon), not in translations
+    status: done
+    comment: icons.json holds default and room_status state icons; _attr_icon removed from sensor.py
   reconfiguration-flow:
-    status: todo
-    comment: options flow exists; no reconfigure step
+    status: done
+    comment: async_step_reconfigure renames the entry; rooms and thresholds stay in the options flow (tests/test_config_flow.py)
   repair-issues:
     status: done
     comment: repairs.py, sensor_unavailable and coordinator_update_failed
   stale-devices:
-    status: todo
-    comment: verify that removed rooms clean up their devices
+    status: done
+    comment: _remove_stale_room_devices removes devices of rooms no longer configured on setup (tests/test_devices.py)
 
   # ── Platinum ────────────────────────────────────────────
   async-dependency:
