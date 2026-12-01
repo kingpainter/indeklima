@@ -1,0 +1,174 @@
+# Quality scale tracking for Indeklima (target: Platinum)
+# Status values: done | todo | exempt
+# Reference: https://developers.home-assistant.io/docs/core/integration-quality-scale/rules
+# Version: 2.19.0
+# Last reviewed against code: 2026-12-01
+
+rules:
+  # ── Bronze ──────────────────────────────────────────────
+  action-setup:
+    status: todo
+    comment: verify __init__.py registers no services; websocket commands are not services
+  appropriate-polling:
+    status: done
+    comment: SCAN_INTERVAL 30 s, local sensors only
+  brands:
+    status: done
+    comment: brand/ folder present
+  common-modules:
+    status: todo
+    comment: verify shared helpers are in const.py and runtime.py
+  config-flow-test-coverage:
+    status: done
+    comment: tests/test_config_flow.py
+  config-flow:
+    status: done
+  dependency-transparency:
+    status: exempt
+    comment: no external requirements
+  docs-actions:
+    status: exempt
+    comment: no actions registered
+  docs-triggers:
+    status: exempt
+    comment: no triggers
+  docs-conditions:
+    status: exempt
+    comment: no conditions
+  docs-high-level-description:
+    status: done
+    comment: README.md, About the project
+  docs-installation-instructions:
+    status: done
+    comment: README.md, Installation
+  docs-removal-instructions:
+    status: done
+    comment: README.md, Removing the integration (verify that the panel and card resource are removed on unload)
+  entity-event-setup:
+    status: done
+    comment: state listeners for window/door and dehumidifier button entities
+  entity-unique-id:
+    status: done
+  has-entity-name:
+    status: done
+    comment: _attr_has_entity_name = True on all entity classes, including the status text sensor
+  runtime-data:
+    status: done
+    comment: entry.runtime_data
+  test-before-configure:
+    status: done
+    comment: config flow tests in tests/test_config_flow.py
+  test-before-setup:
+    status: done
+    comment: tests/test_init.py covers async_setup_entry
+  unique-config-entry:
+    status: done
+    comment: _abort_if_unique_id_configured in IndeklimaConfigFlow
+
+  # ── Silver ──────────────────────────────────────────────
+  action-exceptions:
+    status: exempt
+    comment: no actions
+  config-entry-unloading:
+    status: done
+    comment: async_unload_entry covered by tests/test_init.py
+  docs-configuration-parameters:
+    status: done
+    comment: README.md, Configuration
+  docs-installation-parameters:
+    status: done
+    comment: README.md, Configuration and Installation
+  entity-unavailable:
+    status: done
+    comment: entities derive from CoordinatorEntity
+  integration-owner:
+    status: done
+    comment: codeowners in manifest.json
+  log-when-unavailable:
+    status: todo
+    comment: verify coordinator logs once per outage, not every cycle
+  parallel-updates:
+    status: todo
+    comment: PARALLEL_UPDATES is not set in sensor.py
+  reauthentication-flow:
+    status: exempt
+    comment: no credentials
+  test-coverage:
+    status: todo
+    comment: target >95 % per project instructions; measure with pytest --cov, not yet verified
+
+  # ── Gold ────────────────────────────────────────────────
+  devices:
+    status: done
+    comment: hub device and one device per room
+  diagnostics:
+    status: done
+    comment: diagnostics.py, including the house_voice section
+  discovery-update-info:
+    status: exempt
+    comment: no discovery
+  discovery:
+    status: exempt
+    comment: no discovery
+  docs-data-update:
+    status: done
+    comment: README.md, Update interval
+  docs-examples:
+    status: done
+    comment: README.md, Usage example
+  docs-known-limitations:
+    status: done
+    comment: README.md, Known limitations
+  docs-supported-devices:
+    status: done
+    comment: README.md, Supported devices and data
+  docs-supported-functions:
+    status: todo
+    comment: README Entities section covers this partly; verify
+  docs-troubleshooting:
+    status: todo
+    comment: README.md has a Troubleshooting section; TROUBLESHOOTING.md not reviewed
+  docs-use-cases:
+    status: todo
+    comment: About the project covers the purpose; verify against rule
+  dynamic-devices:
+    status: todo
+    comment: rooms can be added and removed in the options flow; verify that devices are removed
+  entity-category:
+    status: todo
+    comment: no entity_category set on any entity
+  entity-device-class:
+    status: done
+    comment: device_class set for numeric sensors from config
+  entity-disabled-by-default:
+    status: todo
+    comment: not set; verify which entities should be disabled by default
+  entity-translations:
+    status: done
+    comment: all sensor entities use translation_key; English names in strings.json and en.json; Danish entity names removed so Danish HA falls back to English
+  exception-translations:
+    status: todo
+    comment: websocket errors use plain strings
+  icon-translations:
+    status: todo
+    comment: icons set in code (_attr_icon), not in translations
+  reconfiguration-flow:
+    status: todo
+    comment: options flow exists; no reconfigure step
+  repair-issues:
+    status: done
+    comment: repairs.py, sensor_unavailable and coordinator_update_failed
+  stale-devices:
+    status: todo
+    comment: verify that removed rooms clean up their devices
+
+  # ── Platinum ────────────────────────────────────────────
+  async-dependency:
+    status: exempt
+    comment: no external library
+  inject-websession:
+    status: exempt
+    comment: no HTTP client
+  strict-typing:
+    status: todo
+    comment: py.typed present; mypy --strict not yet verified

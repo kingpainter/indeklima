@@ -635,7 +635,7 @@ class IndeklimaSpeechSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
     """Status sentence for the house (no room) or for one room."""
 
     _attr_has_entity_name = True
-    _attr_name = "Status text"
+    _attr_translation_key = "status_text"
     _attr_icon = "mdi:text-box-check-outline"
 
     def __init__(
@@ -688,7 +688,7 @@ class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
         
         # Entity naming per HA guidelines
         self._attr_unique_id = f"{entry.entry_id}_{sensor_type}"
-        self._attr_name = config["name"]
+        self._attr_translation_key = sensor_type
         self._attr_icon = config["icon"]
         self._attr_native_unit_of_measurement = config.get("unit")
         
@@ -795,7 +795,7 @@ class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEnt
         
         # Entity naming per HA guidelines
         self._attr_unique_id = f"{entry.entry_id}_room_{room_id}_status"
-        self._attr_name = "Status"  # Will show as "Indeklima Stue Status"
+        self._attr_translation_key = "room_status"
         
         # Link to room device
         self._attr_device_info = DeviceInfo(
@@ -913,7 +913,7 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity[IndeklimaDataCoordinator], Sen
         
         # Entity naming per HA guidelines
         self._attr_unique_id = f"{entry.entry_id}_room_{room_id}_{sensor_type}"
-        self._attr_name = config["name"]
+        self._attr_translation_key = f"room_{sensor_type}"
         self._attr_icon = config["icon"]
         self._attr_native_unit_of_measurement = config.get("unit")
         

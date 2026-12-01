@@ -277,6 +277,39 @@
       },
       "room_pressure": {
         "name": "Pressure"
+      },
+      "status_text": {
+        "name": "Status text"
+      },
+      "pm1_0_avg": {
+        "name": "Average PM1.0"
+      },
+      "pm2_5_avg": {
+        "name": "Average PM2.5"
+      },
+      "pm10_0_avg": {
+        "name": "Average PM10.0"
+      },
+      "air_quality": {
+        "name": "Air quality"
+      },
+      "room_mold_risk": {
+        "name": "Mold risk"
+      },
+      "room_dehumidifier_recommendation": {
+        "name": "Dehumidifier recommendation"
+      },
+      "room_air_quality": {
+        "name": "Air quality"
+      },
+      "room_pm1_0": {
+        "name": "PM1.0"
+      },
+      "room_pm2_5": {
+        "name": "PM2.5"
+      },
+      "room_pm10_0": {
+        "name": "PM10.0"
       }
     }
   },

@@ -93,6 +93,42 @@ English is the default: `strings.json` is the primary source and `translations/e
 
 If a sensor drops out or the coordinator fails to update, Indeklima surfaces it as a repair issue in HA's Repairs panel instead of failing silently. Check **Settings → System → Repairs**. For deeper troubleshooting steps, see the guide linked below.
 
+## Supported devices and data
+
+- **Measurements:** any Home Assistant sensor with a numeric state can be used for temperature, humidity, CO₂, VOC, formaldehyde, pressure and PM2.5/PM10. Units are described under [House Voice](#house-voice).
+- **Dehumidifier:** a `switch` or `humidifier` entity.
+- **Dehumidifier LED:** a `light` entity, used for manual/auto/off and alarm feedback.
+- **Dehumidifier button:** any entity that changes state when pressed, such as a `button`, an `event` or a click-count sensor.
+- **Windows and doors:** `binary_sensor` entities. Mark each as outdoor or internal. Internal doors between rooms must not be marked as outdoor.
+
+## Update interval
+
+Indeklima reads its sensors every 30 seconds. PM readings are the median of the last 10 readings (about 5 minutes), so a short spike does not change the air quality status. Trends use a 30-minute rolling window.
+
+## Known limitations
+
+- **Mold risk and dehumidifier recommendation are calculated**, from humidity and temperature. There is no physical mold sensor.
+- **VOC values in ppb are approximations.** They are converted to mg/m³ with toluene as the reference.
+- **Language:** English and Danish are translated. Any other Home Assistant language falls back to English.
+- **House Voice sending is off** in this version (`HV_DRY_RUN = True`). Status sentences are still available as sensors.
+
+## Usage example
+
+A room with a humidity sensor, a CO₂ sensor and a dehumidifier switch is configured in **Settings → Devices & services → Indeklima → Configure → Manage rooms**. For each room, the status sensor shows `good`, `warning` or `critical`. The status text sensor reads a sentence such as *"Everything is ok in Stue."* or *"Stue has too much humidity. See the panel for details."*
+
+## Troubleshooting
+
+- **Repairs:** check **Settings → System → Repairs** for `sensor_unavailable` and `coordinator_update_failed`.
+- **Logs:** check **Settings → System → Logs** for lines from `indeklima`.
+- **Diagnostics:** download them from **Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**. They include the sensor availability and the last House Voice push.
+- More steps are in [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md).
+
+## Removing the integration
+
+1. Go to **Settings → Devices & services → Indeklima**, open the ⋮ menu and select **Delete**. The sidebar panel and the Lovelace card resource are removed with the integration.
+2. Optional: remove the repository in HACS, or delete `custom_components/indeklima` if you installed it manually.
+3. Restart Home Assistant.
+
 ## Documentation
 
 - [`CHANGELOG.md`](CHANGELOG.md) — summary changelog across all versions
