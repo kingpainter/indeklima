@@ -52,6 +52,9 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# All entities read from the coordinator, which limits the update rate. No parallel updates needed.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

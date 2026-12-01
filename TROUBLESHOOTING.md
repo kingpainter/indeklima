@@ -388,15 +388,15 @@ Look for: "Failed to setup", "Error", room name
    - Severity threshold: Matches current room status
    ```
 
-3. **Check cooldown:**
+3. **Check the blueprint cooldown:**
    ```
    Developer Tools → States
    Find: sensor.indeklima_[room]_status
-   Attributes → last_notified
+   Attributes → hv_status and hv_text (Indeklima no longer sets last_notified)
    
    If recently notified:
-   - Cooldown prevents new notification
-   - Default: 2 hours between notifications
+   - The blueprint's own cooldown prevents a new notification
+   - Check the cooldown timer in the blueprint settings
    ```
 
 4. **Review automation traces:**
@@ -447,8 +447,7 @@ Aktiv Til: 21:00 (or later)
 ```
 Edit automation
 Cooldown Timer: 2 hours (or less)
-Or manually reset last_notified:
-Developer Tools → States → Edit
+Or set a shorter cooldown timer in the blueprint.
 ```
 
 **Test automation manually:**

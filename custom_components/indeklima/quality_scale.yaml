@@ -7,8 +7,8 @@
 rules:
   # ── Bronze ──────────────────────────────────────────────
   action-setup:
-    status: todo
-    comment: verify __init__.py registers no services; websocket commands are not services
+    status: done
+    comment: __init__.py registers no services; websocket commands are not services
   appropriate-polling:
     status: done
     comment: SCAN_INTERVAL 30 s, local sensors only
@@ -16,8 +16,8 @@ rules:
     status: done
     comment: brand/ folder present
   common-modules:
-    status: todo
-    comment: verify shared helpers are in const.py and runtime.py
+    status: done
+    comment: shared helpers in const.py, runtime.py and house_voice.py
   config-flow-test-coverage:
     status: done
     comment: tests/test_config_flow.py
@@ -85,11 +85,11 @@ rules:
     status: done
     comment: codeowners in manifest.json
   log-when-unavailable:
-    status: todo
-    comment: verify coordinator logs once per outage, not every cycle
+    status: done
+    comment: repairs.py logs once per outage, not every cycle (tests/test_repairs_logging.py)
   parallel-updates:
-    status: todo
-    comment: PARALLEL_UPDATES is not set in sensor.py
+    status: done
+    comment: PARALLEL_UPDATES = 0 in sensor.py; entities read from the coordinator
   reauthentication-flow:
     status: exempt
     comment: no credentials

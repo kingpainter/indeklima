@@ -15,6 +15,7 @@
 - **Documentation:** README covers supported devices, update interval, known limitations, usage, troubleshooting and removal. `quality_scale.yaml` tracks the quality scale (Gold: 17 of 21 rules done, 4 exempt).
 - **Devices:** devices of removed rooms are deleted on setup and can be deleted from the UI. The hub and configured rooms are protected.
 - **Reconfigure:** the integration name can be changed from the UI. Rooms and thresholds stay in the options flow.
+- **Logging:** repair issues for unavailable sensors and failed updates are logged once per outage, not every 30 seconds.
 - **Trend sensors:** diagnostic entities. Entity IDs are unchanged.
 - **Not in this release:** `ok` items, speech for sensor faults, and retries of dropped packets.
 - **Not yet verified in Home Assistant:** the response shape of `house_voice.push_briefing`, and a live test with `HV_DRY_RUN = False`.

@@ -47,6 +47,8 @@
 
 - **Device cleanup:** when a room is removed, its device is deleted on setup. Users can also delete a device of a removed room from the UI. The hub device and devices of configured rooms cannot be deleted.
 - **Reconfigure:** the integration name can be changed from the UI. Rooms and thresholds stay in the options flow.
+- **Logging:** a repair issue for an unavailable sensor or a failed update is logged once per outage, not every 30 seconds. The issue itself is still refreshed each cycle.
+- **Manifest:** `quality_scale` is removed from `manifest.json` until Gold is complete.
 - **Trend sensors** are diagnostic entities (`EntityCategory.DIAGNOSTIC`). Entity IDs are unchanged.
 - Documentation: `TROUBLESHOOTING.md` updated to 2.19.0, with sections for House Voice, device removal and reconfigure. README has supported entities and use cases.
 - Tests: `tests/test_devices.py`, `tests/test_config_flow.py` (reconfigure) and `tests/test_entity_category.py`.

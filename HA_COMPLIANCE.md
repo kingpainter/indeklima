@@ -8,11 +8,11 @@
 
 ## Integration Quality Scale — Gold (in progress)
 
-`quality_scale.yaml` is the source of truth. Gold: 17 of 21 rules done, 4 exempt, 0 todo.
+`quality_scale.yaml` is the source of truth. Gold: 17 of 21 rules done, 4 exempt, 0 todo. Bronze: all done. Silver: test-coverage todo.
 
 Based on: https://developers.home-assistant.io/docs/integration_quality_scale_index/
 
-### Bronze (todo: action-setup, common-modules)
+### Bronze ✅
 - ✅ Config flow — komplet UI-baseret opsætning, ingen YAML
 - ✅ Async — alle funktioner er async, ingen blokerende kald
 - ✅ Entity naming — `has_entity_name = True` gennemgående
@@ -21,14 +21,14 @@ Based on: https://developers.home-assistant.io/docs/integration_quality_scale_in
 - ✅ Documentation — README.md, CHANGELOG.md, TROUBLESHOOTING.md
 - ✅ Code style — type hints, docstrings, engelske konstanter
 
-### Silver (todo: log-when-unavailable, parallel-updates, test-coverage)
+### Silver (todo: test-coverage)
 - ✅ Device registry — Hub + rum-enheder, `via_device` linking
 - ✅ Entity categorization — `SensorDeviceClass` per sensor, `EntityCategory.DIAGNOSTIC` for trend sensors
 - ✅ Options flow — grænseværdier, rum, weather entity
 - ✅ Translations — `strings.json` (EN) + `translations/da.json` (DA)
 - ✅ Error handling — `UpdateFailed`, try/catch, logging
 - ✅ Coordinator pattern — `DataUpdateCoordinator`, 30s interval
-- ✅ Quality scale declared — `quality_scale: gold` i `manifest.json`
+- ⚠️ Quality scale is not declared in `manifest.json` until Gold is complete
 
 ### Gold (all rules done or exempt)
 - ✅ Diagnostics — `diagnostics.py`
@@ -172,7 +172,6 @@ pytest --cov=custom_components/indeklima --cov-report=term-missing
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "quality_scale": "gold",
   "codeowners": ["@kingpainter"]
 }
 ```

@@ -17,6 +17,10 @@ _LOGGER = logging.getLogger(__name__)
 ISSUE_SENSOR_UNAVAILABLE = "sensor_unavailable"
 ISSUE_COORDINATOR_FAILED = "coordinator_update_failed"
 
+# Issues already logged. The issue is refreshed on every update cycle, but it is only logged
+# once per outage. Clearing the issue removes it from this set, so a new outage is logged again.
+_logged_issues: set[str] = set()
+
 
 # ── Compatibility shim for HA repairs API ─────────────────────────────────────
 # async_create_issue / async_delete_issue moved between HA versions.
@@ -74,9 +78,12 @@ def raise_sensor_unavailable_issue(
             "entity_id": entity_id,
         },
     )
-    _LOGGER.warning(
-        "Raised repair issue: sensor unavailable — %s in %s", entity_id, room_name
-    )
+    issue_id = f"{ISSUE_SENSOR_UNAVAILABLE}_{entry_id}_{entity_id}"
+    if issue_id not in _logged_issues:
+        _logged_issues.add(issue_id)
+        _LOGGER.warning(
+            "Raised repair issue: sensor unavailable — %s in %s", entity_id, room_name
+        )
 
 
 def raise_coordinator_failed_issue(
@@ -101,13 +108,17 @@ def raise_coordinator_failed_issue(
             "error": error_msg[:200],
         },
     )
-    _LOGGER.error(
-        "Raised repair issue: coordinator update failed — %s", error_msg
-    )
+    issue_id = f"{ISSUE_COORDINATOR_FAILED}_{entry_id}"
+    if issue_id not in _logged_issues:
+        _logged_issues.add(issue_id)
+        _LOGGER.error(
+            "Raised repair issue: coordinator update failed — %s", error_msg
+        )
 
 
 def clear_coordinator_failed_issue(hass: HomeAssistant, entry_id: str) -> None:
     """Clear the coordinator-failed repair issue after a successful update."""
+    _logged_issues.discard(f"{ISSUE_COORDINATOR_FAILED}_{entry_id}")
     delete_issue = _get_delete_issue()
     if delete_issue is None:
         return
@@ -118,6 +129,7 @@ def clear_sensor_unavailable_issue(
     hass: HomeAssistant, entry_id: str, entity_id: str
 ) -> None:
     """Clear a sensor-unavailable repair issue once the sensor comes back."""
+    _logged_issues.discard(f"{ISSUE_SENSOR_UNAVAILABLE}_{entry_id}_{entity_id}")
     delete_issue = _get_delete_issue()
     if delete_issue is None:
         return
