@@ -297,7 +297,21 @@
     "and": "og",
     "room_issue": "{room} har {causes}. Se panelet for detaljer.",
     "house_issue": "Indeklimaet kræver opmærksomhed: {room} har {causes}. Se panelet for detaljer.",
-    "house_issue_alarm": "Indeklimaet kræver handling nu: {room} har {causes}. Se panelet for detaljer."
+    "house_issue_alarm": "Indeklimaet kræver handling nu: {room} har {causes}. Se panelet for detaljer.",
+    "answer_ok": "Alt er ok i {room}.",
+    "answer_missing": "Der mangler data for {room}.",
+    "answer_room_warning": "{room} har {causes}.",
+    "answer_room_critical": "{room} er i kritisk tilstand, fordi der er {causes}.",
+    "answer_room_critical_plain": "{room} er i kritisk tilstand.",
+    "cause_generic": "forhøjede værdier",
+    "answer_issue": "{room} har {cause}",
+    "answer_house_ok": "Husets indeklima er godt.",
+    "answer_house_missing": "Der mangler data for nogle rum.",
+    "answer_house_warning": "Husets indeklima kræver opmærksomhed: {issues}.",
+    "answer_house_critical": "Husets indeklima er dårligt: {issues}.",
+    "answer_house_warning_plain": "Husets indeklima kræver opmærksomhed.",
+    "answer_house_critical_plain": "Husets indeklima er dårligt.",
+    "and_more": "{count} mere"
   },
   "system_health": {
     "info": {

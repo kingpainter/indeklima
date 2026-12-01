@@ -1,0 +1,328 @@
+"""Briefing packets for House Voice (contract v2, section 4).
+
+This module builds and validates packets. It does not send them. Sending,
+change detection and cooldown are separate steps.
+
+A packet is checked here before it is sent, so a broken packet is caught in
+Indeklima's own log instead of coming back as `rejected` from House Voice.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.core import HomeAssistant
+
+from .const import STATUS_CRITICAL, STATUS_GOOD, STATUS_WARNING
+
+if TYPE_CHECKING:
+    from . import IndeklimaDataCoordinator
+
+_LOGGER = logging.getLogger(__name__)
+
+HV_SOURCE = "indeklima"
+HV_PACKET_VERSION = 1
+HV_MAX_TEXT_LENGTH = 200
+
+HV_ALARM = "alarm"
+HV_WARN = "warn"
+HV_OK = "ok"
+HV_ITEM_STATUSES = (HV_ALARM, HV_WARN, HV_OK)
+
+# House Voice speaks alarm first, then warn, then ok. The packet keeps that order.
+_SPEAK_ORDER = {HV_ALARM: 0, HV_WARN: 1, HV_OK: 2}
+
+# Characters that would be read aloud as symbols or that mark a placeholder.
+_MARKUP_CHARS = frozenset("<>{}[]*#`|\\")
+# Raw entity IDs of the domains Indeklima reads or drives.
+_ENTITY_ID = re.compile(
+    r"\b(?:sensor|binary_sensor|switch|light|person|button|climate|cover|input_boolean)\.\w+"
+)
+# A full stop, question mark or exclamation mark followed by more text is a second sentence.
+_INNER_SENTENCE_END = re.compile(r"[.!?]\s+\S")
+
+
+@dataclass(frozen=True)
+class HvItem:
+    """One sentence for House Voice: the status it is spoken with and the text."""
+
+    status: str
+    text: str
+
+
+def build_packet(items: list[HvItem], lang: str) -> dict[str, Any]:
+    """Return a version 1 packet. Items are ordered alarm, warn, ok; order within a level is kept."""
+    ordered = sorted(items, key=lambda item: _SPEAK_ORDER.get(item.status, len(_SPEAK_ORDER)))
+    return {
+        "version": HV_PACKET_VERSION,
+        "source": HV_SOURCE,
+        "lang": lang,
+        "items": [{"status": item.status, "text": item.text} for item in ordered],
+    }
+
+
+def _has_emoji(text: str) -> bool:
+    """True if the text holds a character from the emoji blocks."""
+    return any(0x2600 <= ord(char) <= 0x27BF or ord(char) >= 0x1F000 for char in text)
+
+
+def _text_problems(text: str) -> list[str]:
+    """Rules from contract section 4 that one item text can break."""
+    problems: list[str] = []
+    if len(text) > HV_MAX_TEXT_LENGTH:
+        problems.append(f"is longer than {HV_MAX_TEXT_LENGTH} characters")
+    if any(char in _MARKUP_CHARS for char in text):
+        problems.append("contains markup or a placeholder")
+    if _ENTITY_ID.search(text):
+        problems.append("contains a raw entity ID")
+    if _has_emoji(text):
+        problems.append("contains an emoji")
+    if _INNER_SENTENCE_END.search(text.strip()):
+        problems.append("contains more than one sentence")
+    return problems
+
+
+def validate_packet(packet: dict[str, Any]) -> list[str]:
+    """Return one error per broken rule. An empty list means the packet may be sent."""
+    errors: list[str] = []
+    if packet.get("version") != HV_PACKET_VERSION:
+        errors.append("version must be 1")
+    if not packet.get("source"):
+        errors.append("source is missing")
+    lang = packet.get("lang")
+    if lang is not None and not isinstance(lang, str):
+        errors.append("lang must be a string")
+
+    items = packet.get("items")
+    if not isinstance(items, list) or not items:
+        errors.append("items must contain at least one item")
+        return errors
+
+    statuses: list[Any] = []
+    for index, item in enumerate(items):
+        where = f"items[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{where} must be an object")
+            continue
+        status = item.get("status")
+        statuses.append(status)
+        if status not in HV_ITEM_STATUSES:
+            errors.append(f"{where}.status must be alarm, warn or ok")
+        text = item.get("text")
+        if not isinstance(text, str) or not text.strip():
+            errors.append(f"{where}.text is empty")
+            continue
+        errors.extend(f"{where}.text {problem}" for problem in _text_problems(text))
+
+    if statuses and all(status == HV_OK for status in statuses):
+        errors.append("ok items must be sent together with alarm or warn items")
+    return errors
+
+
+# ── Decisions: what to speak now (contract section 2.2, timing) ─────────────
+# Contract v2: send a packet only when the situation has changed, never the same
+# message every minute. A situation is pending until it has been spoken once.
+# Cooldown is the minimum gap between two packets for the same key (room or
+# house). A rise in house status skips the cooldown.
+HV_COOLDOWN_SECONDS = 7200
+
+_LEVEL_RANK = {STATUS_GOOD: 0, STATUS_WARNING: 1, STATUS_CRITICAL: 2}
+
+
+@dataclass(frozen=True)
+class RoomSignal:
+    """One room this cycle: whether it is critical and the sentence to speak then."""
+
+    name: str
+    critical: bool
+    alarm_text: str = ""
+
+
+@dataclass(frozen=True)
+class HouseSignal:
+    """The house this cycle: its status, its sentence and the (room, cause) pairs behind it."""
+
+    level: str
+    text: str = ""
+    issues: frozenset[tuple[str, str]] = frozenset()
+
+
+@dataclass
+class HvMemory:
+    """What has already been spoken. Kept between cycles, not persisted."""
+
+    announced_rooms: set[str] = field(default_factory=set)
+    announced_house: tuple[str, frozenset[tuple[str, str]]] | None = None
+    house_level: str = STATUS_GOOD
+    last_room_sent: dict[str, datetime] = field(default_factory=dict)
+    last_house_sent: datetime | None = None
+
+
+def _cooldown_over(last: datetime | None, now: datetime) -> bool:
+    """True if no packet was sent for this key yet, or the cooldown has passed."""
+    return last is None or now - last >= timedelta(seconds=HV_COOLDOWN_SECONDS)
+
+
+def decide_items(
+    rooms: list[RoomSignal],
+    house: HouseSignal,
+    memory: HvMemory,
+    now: datetime,
+) -> list[HvItem] | None:
+    """Return the items to speak this cycle, or None. Updates memory when items are returned.
+
+    Rule B: when the house speaks, critical rooms that are not yet spoken are
+    included in the house packet and are not spoken on their own.
+    """
+    critical_now = {room.name for room in rooms if room.critical}
+    # A room that left critical may be announced again the next time it becomes critical.
+    memory.announced_rooms &= critical_now
+
+    house_active = house.level in (STATUS_WARNING, STATUS_CRITICAL)
+    if not house_active:
+        memory.announced_house = None
+    house_rose = _LEVEL_RANK.get(house.level, 0) > _LEVEL_RANK.get(memory.house_level, 0)
+    memory.house_level = house.level
+
+    pending = [room for room in rooms if room.critical and room.name not in memory.announced_rooms]
+    house_pending = house_active and memory.announced_house != (house.level, house.issues)
+    house_due = house_pending and (house_rose or _cooldown_over(memory.last_house_sent, now))
+
+    if house_due:
+        items = [HvItem(HV_ALARM, room.alarm_text) for room in pending]
+        items.append(HvItem(HV_ALARM if house.level == STATUS_CRITICAL else HV_WARN, house.text))
+        for room in pending:
+            memory.announced_rooms.add(room.name)
+            memory.last_room_sent[room.name] = now
+        memory.announced_house = (house.level, house.issues)
+        memory.last_house_sent = now
+        return items
+
+    room_due = [room for room in pending if _cooldown_over(memory.last_room_sent.get(room.name), now)]
+    if room_due:
+        for room in room_due:
+            memory.announced_rooms.add(room.name)
+            memory.last_room_sent[room.name] = now
+        return [HvItem(HV_ALARM, room.alarm_text) for room in room_due]
+
+    return None
+
+
+# ── Sending (contract sections 3.2 and 5) ───────────────────────────────────────────────────────
+# While HV_DRY_RUN is True, packets are only logged and never sent.
+# Set it to False when the first live test has been checked in Home Assistant.
+HV_DRY_RUN = True
+HV_DOMAIN = "house_voice"
+HV_SERVICE = "push_briefing"
+HV_RESULTS = ("spoken", "dropped_quiet_hours", "dropped_nobody_home", "rejected")
+
+
+@dataclass
+class HvStatus:
+    """What the last push did. Kept for diagnostics, not persisted."""
+
+    results: dict[str, int] = field(default_factory=dict)
+    last_result: str | None = None
+    last_error: str | None = None
+    last_pushed_at: datetime | None = None
+    service_missing_logged: bool = False
+
+
+def build_signals(
+    coordinator: IndeklimaDataCoordinator,
+    texts: dict[str, str],
+) -> tuple[list[RoomSignal], HouseSignal]:
+    """Turn this cycle's coordinator data into the rooms and the house the decisions work on."""
+    # Imported here: sensor.py imports the package, so a module-level import would be circular.
+    from .sensor import _house_issues, _house_sentence, _room_sentence
+
+    data = coordinator.data or {}
+    rooms_data = data.get("rooms", {})
+    rooms: list[RoomSignal] = []
+    for room in coordinator.rooms:
+        name = room.get("name", "")
+        critical = rooms_data.get(name, {}).get("status") == STATUS_CRITICAL
+        alarm_text = _room_sentence(coordinator, name, texts) if critical else ""
+        rooms.append(RoomSignal(name, critical, alarm_text))
+    issues, _ = _house_issues(coordinator, texts)
+    house = HouseSignal(
+        data.get("status", STATUS_GOOD),
+        _house_sentence(coordinator, texts),
+        frozenset(issues),
+    )
+    return rooms, house
+
+
+def _record_result(status: HvStatus, response: Any, now: datetime) -> None:
+    """Count the result of one push and log it. Dropped packets are logged, not retried."""
+    result = response.get("result") if isinstance(response, dict) else None
+    if result not in HV_RESULTS:
+        status.last_error = f"unexpected response from House Voice: {response}"
+        _LOGGER.warning("%s", status.last_error)
+        return
+    status.last_result = result
+    status.results[result] = status.results.get(result, 0) + 1
+    status.last_pushed_at = now
+    if result == "rejected":
+        status.last_error = str(response.get("error", ""))
+        _LOGGER.warning("House Voice rejected the briefing: %s", status.last_error)
+        return
+    status.last_error = None
+    if result == "spoken":
+        _LOGGER.info("House Voice spoke the briefing")
+    else:
+        _LOGGER.info("House Voice dropped the briefing: %s", result)
+
+
+async def async_send_briefing(
+    hass: HomeAssistant,
+    coordinator: IndeklimaDataCoordinator,
+    memory: HvMemory,
+    status: HvStatus,
+    now: datetime,
+) -> None:
+    """Decide, validate and push this cycle's briefing. Errors are logged, never raised."""
+    texts = coordinator.hv_texts
+    if not texts:
+        return  # the sensor platform has not loaded the texts yet
+
+    rooms, house = build_signals(coordinator, texts)
+    items = decide_items(rooms, house, memory, now)
+    if not items:
+        return
+
+    language = (hass.config.language or "en").lower().split("-")[0]
+    packet = build_packet(items, language)
+    errors = validate_packet(packet)
+    if errors:
+        status.last_error = "; ".join(errors)
+        _LOGGER.error("House Voice briefing not sent, it breaks the contract: %s", status.last_error)
+        return
+
+    if HV_DRY_RUN:
+        _LOGGER.info("House Voice dry run, briefing not sent: %s", packet)
+        return
+
+    if not hass.services.has_service(HV_DOMAIN, HV_SERVICE):
+        status.last_error = f"{HV_DOMAIN}.{HV_SERVICE} is not registered"
+        if not status.service_missing_logged:
+            status.service_missing_logged = True
+            _LOGGER.warning("House Voice is not loaded; Indeklima keeps running without speech")
+        return
+
+    try:
+        response = await hass.services.async_call(
+            HV_DOMAIN,
+            HV_SERVICE,
+            {"packet": packet},
+            blocking=True,
+            return_response=True,
+        )
+    except Exception as err:  # noqa: BLE001 -- a failed push must not break the sensor update
+        status.last_error = str(err)
+        _LOGGER.error("House Voice push failed: %s", err)
+        return
+    _record_result(status, response, now)

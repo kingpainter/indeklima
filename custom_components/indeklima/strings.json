@@ -297,7 +297,21 @@
     "and": "and",
     "room_issue": "{room} has {causes}. See the panel for details.",
     "house_issue": "Indoor climate needs attention: {room} has {causes}. See the panel for details.",
-    "house_issue_alarm": "Indoor climate needs action now: {room} has {causes}. See the panel for details."
+    "house_issue_alarm": "Indoor climate needs action now: {room} has {causes}. See the panel for details.",
+    "answer_ok": "Everything is ok in {room}.",
+    "answer_missing": "There is missing data for {room}.",
+    "answer_room_warning": "{room} has {causes}.",
+    "answer_room_critical": "{room} is in critical condition, because there is {causes}.",
+    "answer_room_critical_plain": "{room} is in critical condition.",
+    "cause_generic": "elevated values",
+    "answer_issue": "{room} has {cause}",
+    "answer_house_ok": "The indoor climate in the house is good.",
+    "answer_house_missing": "There is missing data for some rooms.",
+    "answer_house_warning": "The indoor climate in the house needs attention: {issues}.",
+    "answer_house_critical": "The indoor climate in the house is poor: {issues}.",
+    "answer_house_warning_plain": "The indoor climate in the house needs attention.",
+    "answer_house_critical_plain": "The indoor climate in the house is poor.",
+    "and_more": "{count} more"
   },
   "system_health": {
     "info": {

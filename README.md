@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.18.1-blue)
+![Version](https://img.shields.io/badge/version-2.19.0-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-gold-gold)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -34,6 +34,7 @@ Since version 2.6.0, Indeklima can also **control a physical dehumidifier direct
 - **Window/door detection** distinguishing between outdoor and internal openings
 - **Translated UI** — English by default, Danish when Home Assistant is set to Danish (`translations/`)
 - **Custom Lovelace panel** with sidebar, room overview, sparklines and interactive cards
+- **House Voice** (v2.19.0+): room and house status sentences for voice assistants, and spoken briefings for critical rooms and house issues, following House Voice contract v2. Sending stays off (`HV_DRY_RUN = True`) until it is switched on after a live test
 - **Gold Tier HA Quality Scale** — diagnostics, repair flow, system health, full test coverage
 
 ## Installation

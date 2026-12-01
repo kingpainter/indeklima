@@ -1,6 +1,20 @@
 # Indeklima - Version History
 
-## Current Version: 2.18.1
+## Current Version: 2.19.0
+
+### [2.19.0] - 2026-12-01
+
+**Type:** Feature Release — House Voice briefings and status sentences
+
+- **Status sentences:** each room (`sensor.indeklima_<room>_status_text`) and the house (`sensor.indeklima_hub_status_text`) has a plain sentence as its state, for voice assistants. It covers good, warning and critical, and rooms without data.
+- **House Voice briefings:** packets follow House Voice contract v2. A critical room, or a change in the house's causes, is spoken once. The same situation waits 2 hours before it is spoken again, and a rise in house status skips that wait. Critical rooms are included in the house packet instead of being spoken separately.
+- **Dry run on by default:** `HV_DRY_RUN = True` logs the packets and sends nothing. Diagnostics shows the last push.
+- **Validation:** a packet is checked against the contract before it is sent. A broken packet is logged and not sent.
+- **Missing House Voice:** logged once. The integration keeps running without speech.
+- **Not in this release:** `ok` items, speech for sensor faults, and retries of dropped packets.
+- **Not yet verified in Home Assistant:** the response shape of `house_voice.push_briefing`, and a live test with `HV_DRY_RUN = False`.
+
+Full changelog: [`CHANGELOG_v2_19_0.md`](CHANGELOG_v2_19_0.md)
 
 ### [2.18.1] - 2026-12-01
 

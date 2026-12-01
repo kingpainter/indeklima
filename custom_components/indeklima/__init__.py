@@ -1,6 +1,6 @@
 """Indeklima integration for Home Assistant.
 
-Version: 2.18.1
+Version: 2.19.0
 """
 from __future__ import annotations
 
@@ -125,6 +125,7 @@ from .const import (
 )
 from .panel import async_register_panel, async_unregister_panel, async_unregister_cards_resource
 from .websocket import async_register_websocket_commands
+from .house_voice import HvMemory, HvStatus, async_send_briefing
 from .repairs import (
     raise_coordinator_failed_issue,
     clear_coordinator_failed_issue,
@@ -253,6 +254,9 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         self.rooms = entry.data.get(CONF_ROOMS, [])
         # House Voice strings, loaded per HA language in sensor.async_setup_entry
         self.hv_texts: dict[str, str] = {}
+        # House Voice: what was already spoken, and what the last push did
+        self.hv_memory = HvMemory()
+        self.hv_status = HvStatus()
 
         # Get thresholds from options
         self.humidity_summer_max = entry.options.get(
@@ -747,6 +751,10 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         """Fetch data from sensors."""
         try:
             result = await self._async_do_update()
+            # Speech runs in the background so a slow House Voice never delays the sensor update
+            self.hass.async_create_task(
+                async_send_briefing(self.hass, self, self.hv_memory, self.hv_status, dt_util.utcnow())
+            )
             # Clear coordinator-failed issue on successful update
             clear_coordinator_failed_issue(self.hass, self.entry.entry_id)
             return result
