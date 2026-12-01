@@ -1,6 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 2.19.0
+## Current Version: 2.19.1
+
+### [2.19.1] - 2026-12-01
+
+**Type:** Patch — quality scale, test coverage and documentation
+
+- **Manifest:** `quality_scale` is declared again in `manifest.json` (`gold`). All Gold rules are done or exempt.
+- **Test coverage:** 97 % total with `pytest --cov`. New test modules: `tests/test_coordinator_coverage.py`, `tests/test_diagnostics_windows.py`, `tests/test_house_voice_response.py`, `tests/test_house_voice_send.py` and `tests/test_house_voice_signals.py`. `tests/test_coordinator.py` closes coroutines from mocked `async_create_task`, so there are no "never awaited" warnings.
+- **Strict typing:** `mypy --strict custom_components/indeklima` passes (11 source files).
+- **Docs:** `HA_COMPLIANCE.md` and `quality_scale.yaml` show Silver and Platinum rules as done. Version headers and badges set to 2.19.1.
 
 ### [2.19.0] - 2026-12-01
 

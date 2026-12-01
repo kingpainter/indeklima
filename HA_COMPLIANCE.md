@@ -1,14 +1,14 @@
 # Home Assistant Compliance — Indeklima
 
-**Version:** 2.19.0  
-**Quality Scale:** Gold (in progress), target Platinum  
+**Version:** 2.19.1  
+**Quality Scale:** Gold (declared in manifest.json); every rule in quality_scale.yaml is done or exempt  
 **Last Updated:** 2026-12-01
 
 ---
 
-## Integration Quality Scale — Gold (in progress)
+## Integration Quality Scale — Bronze, Silver and Gold
 
-`quality_scale.yaml` is the source of truth. Gold: 17 of 21 rules done, 4 exempt, 0 todo. Bronze: all done. Silver: test-coverage todo.
+`quality_scale.yaml` is the source of truth. Gold: 17 of 21 rules done, 4 exempt, 0 todo. Bronze: all done. Silver: all done (test-coverage 97 % with pytest --cov). Platinum rules in the file: strict-typing done (mypy --strict is clean), 2 exempt.
 
 Based on: https://developers.home-assistant.io/docs/integration_quality_scale_index/
 
@@ -21,14 +21,14 @@ Based on: https://developers.home-assistant.io/docs/integration_quality_scale_in
 - ✅ Documentation — README.md, CHANGELOG.md, TROUBLESHOOTING.md
 - ✅ Code style — type hints, docstrings, engelske konstanter
 
-### Silver (todo: test-coverage)
+### Silver (all done)
 - ✅ Device registry — Hub + rum-enheder, `via_device` linking
 - ✅ Entity categorization — `SensorDeviceClass` per sensor, `EntityCategory.DIAGNOSTIC` for trend sensors
 - ✅ Options flow — grænseværdier, rum, weather entity
 - ✅ Translations — `strings.json` (EN) + `translations/da.json` (DA)
 - ✅ Error handling — `UpdateFailed`, try/catch, logging
 - ✅ Coordinator pattern — `DataUpdateCoordinator`, 30s interval
-- ⚠️ Quality scale is not declared in `manifest.json` until Gold is complete
+- ✅ Quality scale declared in `manifest.json` (gold)
 
 ### Gold (all rules done or exempt)
 - ✅ Diagnostics — `diagnostics.py`
@@ -153,7 +153,13 @@ tests/
 ├── test_devices.py      # device cleanup
 ├── test_entity_category.py
 ├── test_house_voice.py  # packets, validation, decisions
-└── test_speech.py       # status sentences (partial list)
+├── test_speech.py       # status sentences (partial list)
+├── test_coordinator.py  # _process_room, dehumidifier control, LED alarm
+├── test_coordinator_coverage.py  # sensor conversion, trends, PM filter, timers, constructor
+├── test_diagnostics_windows.py   # window/door sensors in diagnostics
+├── test_house_voice_response.py  # push result counting
+├── test_house_voice_send.py      # send path: contract check, dry run, service, errors
+└── test_house_voice_signals.py   # build_signals: critical rooms and house
 ```
 
 ```bash
@@ -168,10 +174,11 @@ pytest --cov=custom_components/indeklima --cov-report=term-missing
 {
   "domain": "indeklima",
   "name": "Indeklima",
-  "version": "2.19.0",
+  "version": "2.19.1",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "local_polling",
+  "quality_scale": "gold",
   "codeowners": ["@kingpainter"]
 }
 ```

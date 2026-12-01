@@ -1,6 +1,6 @@
 import { ICONS } from "/api/indeklima-icons";
 // Indeklima – Custom Lovelace Cards (FIXED VERSION)
-// Version: 2.19.0 (with security, performance, and accessibility fixes)
+// Version: 2.19.1 (with security, performance, and accessibility fixes)
 // Cards:
 //   custom:indeklima-room-card   – single room card (mobile/tablet)
 //   custom:indeklima-hub-card    – house overview, original mobile design (vertical)

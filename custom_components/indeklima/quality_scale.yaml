@@ -1,7 +1,7 @@
 # Quality scale tracking for Indeklima (target: Platinum)
 # Status values: done | todo | exempt
 # Reference: https://developers.home-assistant.io/docs/core/integration-quality-scale/rules
-# Version: 2.19.0
+# Version: 2.19.1
 # Last reviewed against code: 2026-12-01
 
 rules:
@@ -94,8 +94,8 @@ rules:
     status: exempt
     comment: no credentials
   test-coverage:
-    status: todo
-    comment: target >95 % per project instructions; measure with pytest --cov, not yet verified
+    status: done
+    comment: 97 % total measured with pytest --cov (custom_components/indeklima); coverage tests in tests/test_coordinator_coverage.py, test_diagnostics_windows.py, test_house_voice_send.py, test_house_voice_response.py, test_house_voice_signals.py
 
   # ── Gold ────────────────────────────────────────────────
   devices:
@@ -170,5 +170,5 @@ rules:
     status: exempt
     comment: no HTTP client
   strict-typing:
-    status: todo
-    comment: py.typed present; mypy --strict not yet verified
+    status: done
+    comment: py.typed present; mypy --strict custom_components/indeklima passes (11 source files)

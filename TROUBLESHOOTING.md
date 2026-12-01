@@ -1,6 +1,6 @@
 # 🔧 Indeklima Troubleshooting Guide
 
-Complete troubleshooting guide for Indeklima v2.19.0
+Complete troubleshooting guide for Indeklima v2.19.1
 
 ---
 
@@ -8,7 +8,7 @@ Complete troubleshooting guide for Indeklima v2.19.0
 
 Before diving into specific issues, run through this quick checklist:
 
-- [ ] Integration version is 2.19.0 or newer (check Settings → Devices & services → Indeklima)
+- [ ] Integration version is 2.19.1 or newer (check Settings → Devices & services → Indeklima)
 - [ ] Home Assistant is up to date (check Settings → System → Updates)
 - [ ] All underlying sensors are working (check Developer Tools → States)
 - [ ] No errors in logs (Settings → System → Logs, filter "indeklima")

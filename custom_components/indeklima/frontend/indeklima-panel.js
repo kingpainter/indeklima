@@ -1,6 +1,6 @@
 import { ICONS } from "/api/indeklima-icons";
 // Indeklima Panel
-// Version: 2.19.0
+// Version: 2.19.1
 // Description: Sidebar panel for the Indeklima Home Assistant integration.
 //              Shows live climate data for all rooms with severity indicators,
 //              trends, ventilation recommendation and air circulation status.
