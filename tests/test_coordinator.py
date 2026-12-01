@@ -76,6 +76,8 @@ def _make_coord(hass, entry, rooms=None, weather_entity=None,
         coord._dehumidifier_state = {}
         coord._button_unsubs = []
         coord._led_blink_unsubs = {}
+        coord._pm_samples = {}
+        coord._pm_filter_state = {}
         coord._room_critical_since = {}
         coord.history = {"humidity": [], "co2": [], "severity": []}
         coord.data = data
@@ -413,6 +415,7 @@ class TestProcessRoom:
             CONF_DEHUMIDIFIER: "switch.dehumidifier",
         }
         coord = _make_coord(mock_hass, mock_entry)
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         data = {"open_windows": [], "open_internal_doors": []}
         with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
              patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \

@@ -42,9 +42,23 @@ from custom_components.indeklima.const import (
     VENTILATION_YES,
 )
 from .conftest import make_state, mock_entry, mock_hass
+from custom_components.indeklima import IndeklimaDataCoordinator
+from custom_components.indeklima.const import (
+    CONF_CO2_MAX,
+    CONF_PM2_5_MAX_SUMMER,
+    CONF_QUIET_HOURS_START,
+    CONF_ROOMS,
+    DEFAULT_PM2_5_MAX_WINTER,
+)
 from .test_coordinator import _close_coro, _make_coord
 
 DT = "custom_components.indeklima.dt_util"
+
+
+@pytest.fixture(autouse=True)
+def _no_leftover_state_side_effect(mock_hass):
+    """The shared mock_hass fixture sets states.get.side_effect, which would hide return_value."""
+    mock_hass.states.get.side_effect = None
 
 
 def _st(value, unit=None):
@@ -194,11 +208,11 @@ class TestCalculateTrend:
 
     def test_rising_values(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        assert self._run(coord, [1.0, 2.0, 3.0], 10) == TREND_RISING
+        assert self._run(coord, [1.0, 2.0, 3.0], 5) == TREND_RISING
 
     def test_falling_values(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        assert self._run(coord, [3.0, 2.0, 1.0], 10) == TREND_FALLING
+        assert self._run(coord, [3.0, 2.0, 1.0], 5) == TREND_FALLING
 
     def test_flat_values_are_stable(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
@@ -670,3 +684,25 @@ class TestRecommendationEdges:
                 {"humidity": 40.0, "mold_risk": "low", "outdoor_windows_open": 0}, {}
             )
         assert result == DEHUMIDIFIER_NO
+
+
+# ── Real constructor (the _make_coord helper skips __init__) ─────────────────
+
+class TestCoordinatorConstructor:
+    def test_reads_thresholds_rooms_and_initial_state(self, mock_hass, mock_entry):
+        mock_entry.options = {CONF_CO2_MAX: 800, CONF_PM2_5_MAX_SUMMER: 20, CONF_QUIET_HOURS_START: 22}
+        mock_entry.data = {CONF_ROOMS: [{"name": "Stue"}]}
+        with patch("custom_components.indeklima.DataUpdateCoordinator.__init__", return_value=None):
+            coord = IndeklimaDataCoordinator(mock_hass, mock_entry)
+
+        assert coord.co2_max == 800
+        assert coord.pm2_5_max_summer == 20
+        assert coord.pm2_5_max_winter == DEFAULT_PM2_5_MAX_WINTER
+        assert coord.quiet_hours_start == 22
+        assert coord.quiet_hours_end == 6
+        assert coord.rooms == [{"name": "Stue"}]
+        assert coord.weather_entity is None
+        assert coord.hv_texts == {}
+        assert coord.history["severity"] == []
+        assert coord._dehumidifier_state == {}
+        assert coord._pm_samples == {}
