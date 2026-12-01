@@ -1,6 +1,6 @@
 # Home Assistant Compliance — Indeklima
 
-**Version:** 2.18.0  
+**Version:** 2.18.1  
 **Quality Scale:** Gold Tier 🥇  
 **Last Updated:** 2026-12-01
 
@@ -158,7 +158,7 @@ pytest --cov=custom_components/indeklima --cov-report=term-missing
 {
   "domain": "indeklima",
   "name": "Indeklima",
-  "version": "2.18.0",
+  "version": "2.18.1",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "local_polling",

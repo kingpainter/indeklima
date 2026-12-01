@@ -1,6 +1,10 @@
 # Indeklima - Version History
 
-## Current Version: 2.18.0
+## Current Version: 2.18.1
+
+### [2.18.1] - 2026-12-01
+
+- **Version bump:** version set to 2.18.1 in code, manifest, frontend headers, README badge and tests. Released as a new tag because the existing `v2.18.0` tag pointed to an older commit (v2.12.0).
 
 ### [2.18.0] - 2026-12-01
 
