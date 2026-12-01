@@ -1,0 +1,328 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Setup Indeklima v2.6.0",
+        "description": "Welcome to Indeklima with per-room sensors!",
+        "data": {
+          "name": "Integration name"
+        }
+      },
+      "room_menu": {
+        "title": "Room Overview",
+        "description": "Added rooms:\\n{rooms}\\n\\nChoose what to do:",
+        "data": {
+          "action": "Action"
+        }
+      },
+      "room_config": {
+        "title": "Configure New Room",
+        "description": "Select sensors and devices for the room. You can select multiple sensors of the same type - the average will be used.",
+        "data": {
+          "name": "Room name",
+          "humidity_sensors": "Humidity sensors",
+          "temperature_sensors": "Temperature sensors",
+          "co2_sensors": "CO2 sensors",
+          "voc_sensors": "VOC sensors",
+          "formaldehyde_sensors": "Formaldehyde sensors",
+          "pressure_sensors": "Pressure sensors",
+          "window_sensors": "Window/door sensors",
+          "dehumidifier": "Dehumidifier",
+          "dehumidifier_led": "Dehumidifier LED (light entity)",
+          "dehumidifier_button": "Dehumidifier button entity",
+          "dehumidifier_on_duration": "Dehumidifier auto-off duration (minutes)",
+          "pm_filter_device": "PM Filter (switch entity)",
+          "pm_filter_on_duration": "PM filter auto-off duration (minutes)",
+          "quiet_hours_start": "Quiet hours start (override, optional)",
+          "quiet_hours_end": "Quiet hours end (override, optional)",
+          "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
+          "area_id": "Area"
+        }
+      },
+      "window_config": {
+        "title": "Configure Windows & Doors",
+        "description": "{info}",
+        "data": {}
+      },
+      "add_room_windows": {
+        "title": "Configure Windows & Doors",
+        "description": "{info}",
+        "data": {}
+      },
+      "edit_room_windows": {
+        "title": "Configure Windows & Doors",
+        "description": "{info}",
+        "data": {}
+      }
+    },
+    "error": {
+      "no_rooms": "You must add at least one room before saving"
+    },
+    "abort": {
+      "already_configured": "Indeklima is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indeklima Options",
+        "description": "Manage your Indeklima configuration"
+      },
+      "main_menu": {
+        "title": "Indeklima Settings",
+        "description": "Choose what to configure:",
+        "data": {
+          "menu": "Menu"
+        }
+      },
+      "thresholds": {
+        "title": "Threshold Values",
+        "description": "Adjust threshold values for indoor climate quality",
+        "data": {
+          "humidity_summer_max": "Max humidity summer (%)",
+          "humidity_winter_max": "Max humidity winter (%)",
+          "co2_max": "Max CO2 (ppm)",
+          "voc_max": "Max VOC (mg/m³)",
+          "formaldehyde_max": "Max formaldehyde (mg/m³)",
+          "pm1_0_sensors": "PM1.0 sensors",
+          "pm2_5_sensors": "PM2.5 sensors",
+          "pm10_0_sensors": "PM10.0 sensors",
+          "pm2_5_max": "Max PM2.5 (µg/m³)",
+          "pm10_0_max": "Max PM10.0 (µg/m³)",
+          "pm2_5_max_summer": "Max PM2.5 summer (µg/m³)",
+          "pm2_5_max_winter": "Max PM2.5 winter (µg/m³)",
+          "pm10_0_max_summer": "Max PM10.0 summer (µg/m³)",
+          "pm10_0_max_winter": "Max PM10.0 winter (µg/m³)"
+        }
+      },
+      "room_list": {
+        "title": "Manage Rooms",
+        "description": "Add, edit or delete rooms",
+        "data": {
+          "action": "Action"
+        }
+      },
+      "add_room": {
+        "title": "Add New Room",
+        "description": "Configure a new room. You can select multiple sensors of the same type.",
+        "data": {
+          "name": "Room name",
+          "humidity_sensors": "Humidity sensors",
+          "temperature_sensors": "Temperature sensors",
+          "co2_sensors": "CO2 sensors",
+          "voc_sensors": "VOC sensors",
+          "formaldehyde_sensors": "Formaldehyde sensors",
+          "pressure_sensors": "Pressure sensors",
+          "window_sensors": "Window/door sensors",
+          "dehumidifier": "Dehumidifier",
+          "dehumidifier_led": "Dehumidifier LED (light entity)",
+          "dehumidifier_button": "Dehumidifier button entity",
+          "dehumidifier_on_duration": "Dehumidifier auto-off duration (minutes)",
+          "pm_filter_device": "PM Filter (switch entity)",
+          "pm_filter_on_duration": "PM filter auto-off duration (minutes)",
+          "quiet_hours_start": "Quiet hours start (override, optional)",
+          "quiet_hours_end": "Quiet hours end (override, optional)",
+          "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
+          "area_id": "Area"
+        }
+      },
+      "edit_room": {
+        "title": "Edit Room",
+        "description": "Update room configuration",
+        "data": {
+          "name": "Room name",
+          "humidity_sensors": "Humidity sensors",
+          "temperature_sensors": "Temperature sensors",
+          "co2_sensors": "CO2 sensors",
+          "voc_sensors": "VOC sensors",
+          "formaldehyde_sensors": "Formaldehyde sensors",
+          "pressure_sensors": "Pressure sensors",
+          "window_sensors": "Window/door sensors",
+          "dehumidifier": "Dehumidifier",
+          "dehumidifier_led": "Dehumidifier LED (light entity)",
+          "dehumidifier_button": "Dehumidifier button entity",
+          "dehumidifier_on_duration": "Dehumidifier auto-off duration (minutes)",
+          "pm_filter_device": "PM Filter (switch entity)",
+          "pm_filter_on_duration": "PM filter auto-off duration (minutes)",
+          "quiet_hours_start": "Quiet hours start (override, optional)",
+          "quiet_hours_end": "Quiet hours end (override, optional)",
+          "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
+          "area_id": "Area"
+        }
+      },
+      "weather_config": {
+        "title": "Weather Integration",
+        "description": "{info}",
+        "data": {
+          "weather_entity": "Weather entity"
+        }
+      },
+      "quiet_hours": {
+        "title": "Quiet Hours",
+        "description": "{info}",
+        "data": {
+          "quiet_hours_start": "Quiet hours start (hour, 0-23)",
+          "quiet_hours_end": "Quiet hours end (hour, 0-23)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "humidity_avg": {
+        "name": "Average humidity"
+      },
+      "temperature_avg": {
+        "name": "Average temperature"
+      },
+      "co2_avg": {
+        "name": "Average CO2"
+      },
+      "voc_avg": {
+        "name": "Average VOC"
+      },
+      "formaldehyde_avg": {
+        "name": "Average formaldehyde"
+      },
+      "pressure_avg": {
+        "name": "Average pressure"
+      },
+      "severity": {
+        "name": "Severity score"
+      },
+      "severity_status": {
+        "name": "Status",
+        "state": {
+          "good": "Good",
+          "warning": "Warning",
+          "critical": "Critical"
+        }
+      },
+      "open_windows": {
+        "name": "Open windows"
+      },
+      "air_circulation": {
+        "name": "Air circulation",
+        "state": {
+          "good": "Good",
+          "moderate": "Moderate",
+          "poor": "Poor"
+        }
+      },
+      "trend_humidity": {
+        "name": "Humidity trend",
+        "state": {
+          "rising": "Rising",
+          "falling": "Falling",
+          "stable": "Stable"
+        }
+      },
+      "trend_co2": {
+        "name": "CO2 trend",
+        "state": {
+          "rising": "Rising",
+          "falling": "Falling",
+          "stable": "Stable"
+        }
+      },
+      "trend_severity": {
+        "name": "Severity trend",
+        "state": {
+          "rising": "Rising",
+          "falling": "Falling",
+          "stable": "Stable"
+        }
+      },
+      "ventilation_recommendation": {
+        "name": "Ventilation recommendation",
+        "state": {
+          "yes": "Yes",
+          "no": "No",
+          "optional": "Optional"
+        }
+      },
+      "dehumidifier_recommendation": {
+        "name": "Dehumidifier recommendation",
+        "state": {
+          "yes": "Yes",
+          "no": "No",
+          "optional": "Optional"
+        }
+      },
+      "mold_risk_avg": {
+        "name": "Mold risk",
+        "state": {
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "critical": "Critical"
+        }
+      },
+      "room_status": {
+        "name": "Status",
+        "state": {
+          "good": "Good",
+          "warning": "Warning",
+          "critical": "Critical"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperature"
+      },
+      "room_humidity": {
+        "name": "Humidity"
+      },
+      "room_co2": {
+        "name": "CO2"
+      },
+      "room_pressure": {
+        "name": "Pressure"
+      }
+    }
+  },
+  "house_voice": {
+    "air": "{room} has {level} air quality",
+    "metric": "{room} has {cause}",
+    "mold_warn": "{room} has a high risk of mold",
+    "mold_alarm": "{room} has a critical risk of mold",
+    "level_poor": "poor",
+    "level_unhealthy": "unhealthy",
+    "avg_air": "Average air quality is {level}",
+    "cause_humidity": "too much humidity",
+    "cause_co2": "too much CO2",
+    "cause_voc": "too much VOC",
+    "cause_formaldehyde": "too much formaldehyde",
+    "cause_mold": "a mold risk",
+    "cause_air": "{level} air quality",
+    "and": "and",
+    "room_issue": "{room} has {causes}. See the panel for details.",
+    "house_issue": "Indoor climate needs attention: {room} has {causes}. See the panel for details."
+  },
+  "system_health": {
+    "info": {
+      "integration_version": "Integration version",
+      "config_entries": "Config entries loaded",
+      "coordinator_status": "Coordinator status",
+      "rooms_monitored": "Rooms monitored",
+      "overall_status": "Overall status",
+      "severity_score": "Severity score",
+      "sensors_configured": "Sensors configured",
+      "sensors_unavailable": "Sensors unavailable",
+      "rooms_critical": "Rooms in critical state",
+      "rooms_warning": "Rooms in warning state",
+      "ventilation_status": "Ventilation recommendation",
+      "air_circulation": "Air circulation",
+      "weather_configured": "Weather entity configured"
+    }
+  },
+  "issues": {
+    "sensor_unavailable": {
+      "title": "Sensor unavailable: {entity_id}",
+      "description": "The sensor **{entity_id}** configured for room **{room_name}** is unavailable. Check that the device is powered and reachable, then dismiss this issue."
+    },
+    "coordinator_update_failed": {
+      "title": "Indeklima failed to update",
+      "description": "The coordinator could not fetch sensor data. Error: {error}\n\nTry reloading the integration from Settings → Devices & Services → Indeklima → ⋮ → Reload."
+    }
+  }
+}

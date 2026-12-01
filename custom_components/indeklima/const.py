@@ -233,6 +233,7 @@ SENSOR_TYPES: Final[dict[str, Any]] = {
         "name": "Average PM2.5",
         "icon": "mdi:air-filter",
         "unit": "µg/m³",
+        "device_class": "pm25",
     },
     "pm10_0_avg": {
         "name": "Average PM10.0",
@@ -290,6 +291,7 @@ ROOM_SENSOR_TYPES: Final[dict[str, Any]] = {
         "name": "PM2.5",
         "icon": "mdi:air-filter",
         "unit": "µg/m³",
+        "device_class": "pm25",
     },
     "pm10_0": {
         "name": "PM10.0",

@@ -280,6 +280,24 @@
       }
     }
   },
+  "house_voice": {
+    "air": "{room} has {level} air quality",
+    "metric": "{room} has {cause}",
+    "mold_warn": "{room} has a high risk of mold",
+    "mold_alarm": "{room} has a critical risk of mold",
+    "level_poor": "poor",
+    "level_unhealthy": "unhealthy",
+    "avg_air": "Average air quality is {level}",
+    "cause_humidity": "too much humidity",
+    "cause_co2": "too much CO2",
+    "cause_voc": "too much VOC",
+    "cause_formaldehyde": "too much formaldehyde",
+    "cause_mold": "a mold risk",
+    "cause_air": "{level} air quality",
+    "and": "and",
+    "room_issue": "{room} has {causes}. See the panel for details.",
+    "house_issue": "Indoor climate needs attention: {room} has {causes}. See the panel for details."
+  },
   "system_health": {
     "info": {
       "integration_version": "Integration version",

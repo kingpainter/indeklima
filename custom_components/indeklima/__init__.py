@@ -171,7 +171,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     device_registry = dr.async_get(hass)
 
     # Register hub device
-    device_registry.async_get_or_create(
+    hub_device = device_registry.async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, f"{entry.entry_id}_hub")},
         name="Indeklima Hub",
@@ -192,7 +192,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             manufacturer="Indeklima",
             model="Room Monitor",
             sw_version=__version__,
-            via_device=(DOMAIN, f"{entry.entry_id}_hub"),
+            via_device_id=hub_device.id,
         )
 
         # Area is set after creation, only when configured, so a manual area set in HA is kept otherwise.

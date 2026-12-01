@@ -6,7 +6,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import json
 import logging
+from pathlib import Path
 
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry
@@ -24,6 +26,8 @@ from .const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_CO2_SENSORS,
     CONF_PRESSURE_SENSORS,
+    CONF_VOC_SENSORS,
+    CONF_FORMALDEHYDE_SENSORS,
     CONF_PM1_0_SENSORS,
     CONF_PM2_5_SENSORS,
     CONF_PM10_0_SENSORS,
@@ -54,6 +58,8 @@ async def async_setup_entry(
 ) -> None:
     """Set up Indeklima sensor based on a config entry."""
     coordinator: IndeklimaDataCoordinator = entry.runtime_data
+    # House Voice texts follow the Home Assistant language (English unless a translation exists).
+    coordinator.hv_texts = await hass.async_add_executor_job(load_hv_texts, hass.config.language)
     
     entities: list[SensorEntity] = []
     
@@ -208,72 +214,264 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-# ── House Voice verdicts (hv_status / hv_text) ─────────────────────────────
-# Only mold risk and air quality get a verdict. House Voice reads temperature,
-# humidity and CO2 itself. Text is English and has no full stop.
+# ── House Voice verdicts (hv_status / hv_text) ────────────────────────────────
+# Every measurement gets a level: ok, warn, alarm or unknown. Unknown means the
+# sensor is missing or unavailable, and it is never reported as ok.
+#   CO2, VOC, formaldehyde and humidity: warn above the limit, alarm above 1.5 x
+#   the limit (same rule as PM). The limits are the severity thresholds.
+#   Mold risk: high warns, critical alarms. Air quality: poor warns, unhealthy alarms.
+# A room is ok only when every configured measurement is known and ok.
+# hv_text is translated here: English by default, Danish when Home Assistant runs
+# in Danish. Strings live under "house_voice" in translations/<lang>.json.
 HV_OK = "ok"
 HV_WARN = "warn"
 HV_ALARM = "alarm"
-_HV_RANK = {HV_OK: 0, HV_WARN: 1, HV_ALARM: 2}
+HV_UNKNOWN = "unknown"
+_HV_RANK = {HV_UNKNOWN: -1, HV_OK: 0, HV_WARN: 1, HV_ALARM: 2}
+_ALARM_FACTOR = 1.5
+_AIR_STATUS = {AIR_QUALITY_POOR: HV_WARN, AIR_QUALITY_UNHEALTHY: HV_ALARM}
+_HV_LEVEL_KEYS = {AIR_QUALITY_POOR: "level_poor", AIR_QUALITY_UNHEALTHY: "level_unhealthy"}
+_HV_MOLD_TEXT_KEYS = {HV_WARN: "mold_warn", HV_ALARM: "mold_alarm"}
+_PM_KEYS = ("pm1_0", "pm2_5", "pm10_0")
+_PM_CONF_KEYS = (CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS)
+# Entity sensor_type -> verdict metric
+_HV_ENTITY_METRICS = {"mold_risk": "mold", "air_quality": "air", "humidity": "humidity", "co2": "co2"}
+_TRANSLATIONS_DIR = Path(__file__).parent / "translations"
 
 
-def _hv_mold(level: str | None) -> str:
-    """Mold risk: high warns, critical alarms."""
-    mapping: dict[str | None, str] = {MOLD_RISK_HIGH: HV_WARN, MOLD_RISK_CRITICAL: HV_ALARM}
-    return mapping.get(level, HV_OK)
+def _read_house_voice(lang: str) -> dict[str, str]:
+    """Return the house_voice strings from one translation file, or {} if it does not exist."""
+    path = _TRANSLATIONS_DIR / f"{lang}.json"
+    if not path.is_file():
+        return {}
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh).get("house_voice", {})
 
 
-def _hv_air(level: str | None) -> str:
-    """Air quality: poor warns, unhealthy alarms."""
-    mapping: dict[str | None, str] = {AIR_QUALITY_POOR: HV_WARN, AIR_QUALITY_UNHEALTHY: HV_ALARM}
-    return mapping.get(level, HV_OK)
+def load_hv_texts(language: str | None) -> dict[str, str]:
+    """Load House Voice texts: English, overridden by the Home Assistant language if it is supported.
+
+    Blocking file I/O: call through hass.async_add_executor_job.
+    """
+    lang = (language or "en").lower().split("-")[0]
+    if not lang.isalpha():
+        lang = "en"
+    texts = _read_house_voice("en")
+    if lang != "en":
+        texts.update(_read_house_voice(lang))
+    return texts
 
 
-def _room_hv(room_name: str, sensor_type: str, room_data: dict[str, Any]) -> dict[str, str]:
-    """Verdict for one room metric: one per room and metric."""
-    if sensor_type == "mold_risk":
-        status = _hv_mold(room_data.get("mold_risk"))
-        texts = {HV_WARN: f"{room_name} has a high mold risk",
-                 HV_ALARM: f"{room_name} has a critical mold risk"}
+def _hv_verdict(status: str, text: str = "") -> dict[str, str]:
+    """Build the verdict dict. Ok and unknown always carry an empty text."""
+    if status in (HV_OK, HV_UNKNOWN):
+        return {"hv_status": status, "hv_text": ""}
+    return {"hv_status": status, "hv_text": text}
+
+
+def _level_name(level: str | None, texts: dict[str, str]) -> str:
+    """Translated air-quality level name (poor, unhealthy); other levels are passed through."""
+    key = _HV_LEVEL_KEYS.get(level)
+    return texts[key] if key else str(level)
+
+
+def _limit_status(value: float | None, limit: float) -> str:
+    """Level for one measurement against its limit. Unknown without a reading."""
+    if value is None:
+        return HV_UNKNOWN
+    if value > limit * _ALARM_FACTOR:
+        return HV_ALARM
+    if value > limit:
+        return HV_WARN
+    return HV_OK
+
+
+def _mold_status(room_data: dict[str, Any]) -> str:
+    """Mold risk: high warns, critical alarms. Unknown without any humidity reading."""
+    if room_data.get("mold_humidity", room_data.get("humidity")) is None:
+        return HV_UNKNOWN
+    mapping = {MOLD_RISK_HIGH: HV_WARN, MOLD_RISK_CRITICAL: HV_ALARM}
+    return mapping.get(room_data.get("mold_risk"), HV_OK)
+
+
+def _air_status(room_data: dict[str, Any]) -> str:
+    """Air quality: poor warns, unhealthy alarms. Unknown without any PM reading."""
+    if not any(key in room_data for key in _PM_KEYS):
+        return HV_UNKNOWN
+    return _AIR_STATUS.get(room_data.get("air_quality"), HV_OK)
+
+
+def _metric_status(coordinator: Any, metric: str, room_data: dict[str, Any]) -> str:
+    """Level for one verdict metric: mold, air, humidity, co2, voc or formaldehyde."""
+    if metric == "mold":
+        return _mold_status(room_data)
+    if metric == "air":
+        return _air_status(room_data)
+    if metric == "humidity":
+        return _limit_status(room_data.get("humidity"), coordinator._get_humidity_max())
+    limits = {
+        "co2": coordinator.co2_max,
+        "voc": coordinator.voc_max,
+        "formaldehyde": coordinator.formaldehyde_max,
+    }
+    return _limit_status(room_data.get(metric), limits[metric])
+
+
+def _metric_cause(metric: str, room_data: dict[str, Any], texts: dict[str, str]) -> str:
+    """Short cause phrase for a warn or alarm, used inside the room and house texts."""
+    if metric == "air":
+        return texts["cause_air"].format(level=_level_name(room_data.get("air_quality"), texts))
+    return texts[f"cause_{metric}"]
+
+
+def _metric_hv(
+    room_name: str,
+    metric: str,
+    room_data: dict[str, Any],
+    coordinator: Any,
+    texts: dict[str, str],
+) -> dict[str, str]:
+    """Verdict on one measurement entity (mold risk, air quality, humidity, CO2)."""
+    status = _metric_status(coordinator, metric, room_data)
+    if status not in (HV_WARN, HV_ALARM):
+        return _hv_verdict(status)
+    if metric == "mold":
+        text = texts[_HV_MOLD_TEXT_KEYS[status]].format(room=room_name)
+    elif metric == "air":
+        text = texts["air"].format(room=room_name, level=_level_name(room_data.get("air_quality"), texts))
     else:
-        level = room_data.get("air_quality")
-        status = _hv_air(level)
-        texts = {HV_WARN: f"{room_name} has {level} air quality",
-                 HV_ALARM: f"{room_name} has {level} air quality"}
-    if status == HV_OK:
-        return {"hv_status": HV_OK, "hv_text": ""}
-    return {"hv_status": status, "hv_text": texts[status]}
+        text = texts["metric"].format(room=room_name, cause=_metric_cause(metric, room_data, texts))
+    return _hv_verdict(status, text)
 
 
-def _global_hv(coordinator: Any) -> dict[str, str]:
-    """Verdict for the whole house: worst room, or average air quality if that is worse.
+def _room_metrics(coordinator: Any, room: dict[str, Any], room_data: dict[str, Any]) -> list[tuple[str, str]]:
+    """(metric, status) for every measurement this room has configured."""
+    metrics: list[str] = []
+    if room.get(CONF_HUMIDITY_SENSORS) or room.get(CONF_MOLD_SENSORS):
+        metrics.append("mold")
+    for conf_key, metric in (
+        (CONF_HUMIDITY_SENSORS, "humidity"),
+        (CONF_CO2_SENSORS, "co2"),
+        (CONF_VOC_SENSORS, "voc"),
+        (CONF_FORMALDEHYDE_SENSORS, "formaldehyde"),
+    ):
+        if room.get(conf_key):
+            metrics.append(metric)
+    if any(room.get(key) for key in _PM_CONF_KEYS):
+        metrics.append("air")
+    return [(metric, _metric_status(coordinator, metric, room_data)) for metric in metrics]
 
-    The text counts rooms and does not repeat each room's own text.
+
+def _room_verdict(
+    coordinator: Any,
+    room: dict[str, Any],
+    room_data: dict[str, Any],
+    texts: dict[str, str],
+) -> tuple[str, list[str]]:
+    """Status for one room, plus up to two causes (worst first)."""
+    metrics = _room_metrics(coordinator, room, room_data)
+    issues = sorted(
+        ((status, metric) for metric, status in metrics if status in (HV_WARN, HV_ALARM)),
+        key=lambda item: _HV_RANK[item[0]],
+        reverse=True,
+    )
+    if issues:
+        return issues[0][0], [_metric_cause(metric, room_data, texts) for _, metric in issues[:2]]
+    if any(status == HV_UNKNOWN for _, status in metrics):
+        return HV_UNKNOWN, []
+    return HV_OK, []
+
+
+def _causes_text(causes: list[str], texts: dict[str, str]) -> str:
+    """Join causes with the translated word for 'and'."""
+    return f" {texts['and']} ".join(causes)
+
+
+def _room_config(coordinator: Any, room_name: str) -> dict[str, Any]:
+    """Configuration dict of a room, looked up by name."""
+    return next((room for room in coordinator.rooms if room.get("name") == room_name), {})
+
+
+def _room_status_hv(
+    room_name: str,
+    room: dict[str, Any],
+    room_data: dict[str, Any],
+    coordinator: Any,
+    texts: dict[str, str],
+) -> dict[str, str]:
+    """Room verdict on the room status sensor, with the worst causes named."""
+    status, causes = _room_verdict(coordinator, room, room_data, texts)
+    if status in (HV_WARN, HV_ALARM):
+        return _hv_verdict(status, texts["room_issue"].format(room=room_name, causes=_causes_text(causes, texts)))
+    return _hv_verdict(status)
+
+
+def _pm_average(coordinator: Any) -> tuple[str, str | None]:
+    """House-wide PM average as (status, air-quality level). Unknown when there are no PM averages."""
+    averages = coordinator.data.get("averages", {})
+    if not any(key in averages for key in _PM_KEYS):
+        return HV_UNKNOWN, None
+    level = coordinator._calculate_air_quality(averages)
+    return _AIR_STATUS.get(level, HV_OK), level
+
+
+def _global_hv(coordinator: Any, texts: dict[str, str]) -> dict[str, str]:
+    """House verdict: the worst room or the house-wide PM average, whichever is worse.
+
+    Ok only when every room is known and ok. The text names the worst room's causes
+    and points to the panel. The PM average is named when it drives the verdict.
     """
     data = coordinator.data
-    room_statuses = []
-    for room_data in data.get("rooms", {}).values():
-        worst = max(
-            _hv_mold(room_data.get("mold_risk")),
-            _hv_air(room_data.get("air_quality")),
-            key=_HV_RANK.__getitem__,
-        )
-        if worst != HV_OK:
-            room_statuses.append(worst)
+    if not coordinator.rooms:
+        return _hv_verdict(HV_UNKNOWN)
+    has_unknown = False
+    best_status, best_text = HV_OK, ""
+    for room in coordinator.rooms:
+        room_name = room.get("name")
+        room_data = data.get("rooms", {}).get(room_name)
+        if room_data is None:
+            has_unknown = True
+            continue
+        status, causes = _room_verdict(coordinator, room, room_data, texts)
+        if status == HV_UNKNOWN:
+            has_unknown = True
+        elif _HV_RANK[status] > _HV_RANK[best_status]:
+            best_status = status
+            best_text = texts["house_issue"].format(room=room_name, causes=_causes_text(causes, texts))
+    pm_status, avg_level = _pm_average(coordinator)
+    if _HV_RANK[pm_status] > _HV_RANK[best_status]:
+        best_status = pm_status
+        best_text = texts["avg_air"].format(level=_level_name(avg_level, texts))
+    if best_status != HV_OK:
+        return _hv_verdict(best_status, best_text)
+    return _hv_verdict(HV_UNKNOWN if has_unknown else HV_OK)
 
-    room_status = max(room_statuses, key=_HV_RANK.__getitem__, default=HV_OK)
-    avg_level = data.get("air_quality")
-    avg_status = _hv_air(avg_level)
-    if _HV_RANK[avg_status] > _HV_RANK[room_status]:
-        return {"hv_status": avg_status, "hv_text": f"Average air quality is {avg_level}"}
-    if room_status == HV_OK:
-        return {"hv_status": HV_OK, "hv_text": ""}
 
-    count = len(room_statuses)
-    rooms = f"{count} room{'s' if count != 1 else ''}"
-    if room_status == HV_ALARM:
-        return {"hv_status": HV_ALARM, "hv_text": f"Indoor air needs action now in {rooms}"}
-    return {"hv_status": HV_WARN, "hv_text": f"Indoor air needs attention in {rooms}"}
+def _hub_air_hv(coordinator: Any, texts: dict[str, str]) -> dict[str, str]:
+    """House air quality: the worst room's air quality or the house-wide PM average."""
+    data = coordinator.data
+    if not any(any(room.get(key) for key in _PM_CONF_KEYS) for room in coordinator.rooms):
+        return _hv_verdict(HV_UNKNOWN)
+    has_unknown = False
+    best_status, best_text = HV_OK, ""
+    for room in coordinator.rooms:
+        if not any(room.get(key) for key in _PM_CONF_KEYS):
+            continue
+        room_name = room.get("name")
+        room_data = data.get("rooms", {}).get(room_name)
+        status = HV_UNKNOWN if room_data is None else _air_status(room_data)
+        if status == HV_UNKNOWN:
+            has_unknown = True
+        elif _HV_RANK[status] > _HV_RANK[best_status]:
+            best_status = status
+            best_text = texts["air"].format(room=room_name, level=_level_name(room_data.get("air_quality"), texts))
+    pm_status, avg_level = _pm_average(coordinator)
+    if _HV_RANK[pm_status] > _HV_RANK[best_status]:
+        best_status = pm_status
+        best_text = texts["avg_air"].format(level=_level_name(avg_level, texts))
+    if best_status != HV_OK:
+        return _hv_verdict(best_status, best_text)
+    return _hv_verdict(HV_UNKNOWN if has_unknown else HV_OK)
 
 
 class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
@@ -374,8 +572,10 @@ class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
             if ventilation.get("outdoor_humidity") is not None:
                 attrs["ude_fugtighed"] = round(ventilation["outdoor_humidity"], 1)
             return attrs
+        if self._sensor_type == "severity_status":
+            return _global_hv(self.coordinator, self.coordinator.hv_texts)
         if self._sensor_type == "air_quality":
-            return _global_hv(self.coordinator)
+            return _hub_air_hv(self.coordinator, self.coordinator.hv_texts)
         return {}
 
 
@@ -482,6 +682,15 @@ class IndeklimaRoomSensor(CoordinatorEntity, SensorEntity):
         if "kritisk_siden" in room_data:
             attrs["kritisk_siden"] = room_data["kritisk_siden"]
 
+        attrs.update(
+            _room_status_hv(
+                self._room_name,
+                _room_config(self.coordinator, self._room_name),
+                room_data,
+                self.coordinator,
+                self.coordinator.hv_texts,
+            )
+        )
         return attrs
 
 
@@ -572,7 +781,15 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity, SensorEntity):
         # dehumidifier_recommendation sensor, reflects actual switch control state
         if self._sensor_type == "dehumidifier_recommendation" and "dehumidifier_mode" in room_data:
             attrs["tilstand"] = room_data["dehumidifier_mode"]
-        if self._sensor_type in ("mold_risk", "air_quality"):
-            attrs.update(_room_hv(self._room_name, self._sensor_type, room_data))
+        if self._sensor_type in _HV_ENTITY_METRICS:
+            attrs.update(
+                _metric_hv(
+                    self._room_name,
+                    _HV_ENTITY_METRICS[self._sensor_type],
+                    room_data,
+                    self.coordinator,
+                    self.coordinator.hv_texts,
+                )
+            )
         
         return attrs

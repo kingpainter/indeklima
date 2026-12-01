@@ -280,6 +280,24 @@
       }
     }
   },
+  "house_voice": {
+    "air": "{room} har {level} luftkvalitet",
+    "metric": "{room} har {cause}",
+    "mold_warn": "{room} har høj risiko for skimmelsvamp",
+    "mold_alarm": "{room} har kritisk risiko for skimmelsvamp",
+    "level_poor": "dårlig",
+    "level_unhealthy": "usund",
+    "avg_air": "Gennemsnitlig luftkvalitet er {level}",
+    "cause_humidity": "for høj fugtighed",
+    "cause_co2": "for meget CO₂",
+    "cause_voc": "for meget VOC",
+    "cause_formaldehyde": "for meget formaldehyd",
+    "cause_mold": "risiko for skimmelsvamp",
+    "cause_air": "{level} luftkvalitet",
+    "and": "og",
+    "room_issue": "{room} har {causes}. Se panelet for detaljer.",
+    "house_issue": "Indeklimaet kræver opmærksomhed: {room} har {causes}. Se panelet for detaljer."
+  },
   "system_health": {
     "info": {
       "integration_version": "Integrations version",

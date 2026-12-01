@@ -2,6 +2,13 @@
 
 ## Current Version: 2.12.0
 
+### [Unreleased]
+
+**Type:** Change — House Voice text in Danish
+
+- **Danish `hv_text`:** the House Voice verdict texts are now written in Danish. Integration data stays in English; only the spoken text is Danish. House Voice speaks `hv_text` as it is.
+- **Area fix (uncommitted at the time of writing):** room areas are set after the device is created, because current Home Assistant cores no longer accept `area_id` in `async_get_or_create()`.
+
 ### [2.12.0] - 2026-11-29
 
 **Type:** Feature Release — House Voice verdicts

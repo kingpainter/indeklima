@@ -32,7 +32,7 @@ Since version 2.6.0, Indeklima can also **control a physical dehumidifier direct
 - **Automatic PM filter control** (v2.10.0+): physical switch/relay activation when PM levels exceed thresholds, automatic timer-based deactivation, per-room configuration
 - **Trends** (rising/falling/stable) for humidity, CO₂, severity and PM levels over a 30-minute rolling window
 - **Window/door detection** distinguishing between outdoor and internal openings
-- **Danish-first UI** — English code and logs, Danish UI and notifications (translatable via `translations/`)
+- **Translated UI** — English by default, Danish when Home Assistant is set to Danish (`translations/`)
 - **Custom Lovelace panel** with sidebar, room overview, sparklines and interactive cards
 - **Gold Tier HA Quality Scale** — diagnostics, repair flow, system health, full test coverage
 
@@ -86,7 +86,7 @@ Indeklima adds a sidebar panel with two tabs — a full-house overview and a per
 
 ## Language
 
-The integration is Danish-first: UI, notifications and translations are in Danish (`translations/da.json`), while all code, comments and logs are in English (`strings.json` is the primary source). If your Home Assistant is set to a different language, English labels are used as the fallback.
+English is the default: `strings.json` is the primary source and `translations/en.json` mirrors it. Danish is provided in `translations/da.json`. Home Assistant's language setting decides which file is used; any language without a translation file falls back to English.
 
 ## If something goes wrong
 
@@ -112,12 +112,17 @@ MIT. See [`LICENSE`](LICENSE).
 
 House Voice reads the Home Assistant states from Indeklima. Temperature, humidity and CO₂ are read with House Voice's own limits, so they need no extra attributes.
 
-Mold risk and air quality have their own verdicts, set as attributes on the entity:
+Verdicts are set as attributes (`hv_status`, `hv_text`). `hv_text` is translated by Indeklima: English by default, and Danish when Home Assistant's language is Danish (`translations/da.json`). Strings live under `house_voice` in `strings.json`, `translations/en.json` and `translations/da.json`.
 
-| Entity | `hv_status` | `hv_text` example |
-|---|---|---|
-| Room `Mold Risk` | `warn` for `high`, `alarm` for `critical` | "Bathroom has a critical mold risk" |
-| Room `Air Quality` | `warn` for `poor`, `alarm` for `unhealthy` | "Living room has poor air quality" |
-| Hub `Air Quality` | Worst room verdict, or the average air quality if that is worse | "Indoor air needs attention in 2 rooms" |
+**Levels per measurement:** `warn` above the limit, `alarm` above 1.5× the limit (same rule as PM). Limits are the severity thresholds (`co2_max`, `voc_max`, `formaldehyde_max`, and the seasonal humidity max). Mold risk: `high` warns, `critical` alarms. Air quality (PM only): `poor` warns, `unhealthy` alarms.
 
-`hv_status` is `ok` and `hv_text` is empty when nothing needs attention.
+| Entity | Verdict covers |
+|---|---|
+| Room `Status` | The whole room: worst of mold, humidity, CO₂, VOC, formaldehyde and air quality. The text names up to two causes and points to the panel. |
+| Room `Mold Risk` | Mold only |
+| Room `Air Quality` | PM only |
+| Room `Humidity` and `CO2` | That measurement only |
+| Hub `Status` (`severity_status`) | Worst room, or the house-wide PM average if that is worse. Names the worst room's causes. |
+| Hub `Air Quality` | Worst room's air quality, or the house-wide PM average if that is worse |
+
+`hv_status` is `ok` and `hv_text` is empty when nothing needs attention. `ok` only means that every sensor the room or house has configured is known and ok. Sensors that are not configured are not counted. `unknown` means a configured sensor is missing or unavailable, or there is no usable data, and it is never reported as `ok`.
