@@ -31,7 +31,7 @@
 - The Danish entity names are removed from `translations/da.json`, so Danish Home Assistant shows English entity names.
 - Icons are in `icons.json`. The room status icon follows the room's state. The icons in `sensor.py` are removed.
 - README: supported devices and data, update interval, known limitations, usage example, troubleshooting and how to remove the integration.
-- `quality_scale.yaml` tracks the Home Assistant quality scale rules. Gold: 10 of 21 rules done.
+- `quality_scale.yaml` tracks the Home Assistant quality scale rules. Gold: 17 of 21 rules done, 4 exempt.
 - Version headers in `panel.py`, `websocket.py` and `config_flow.py` are set to 2.19.0.
 
 ## Dry run
@@ -42,6 +42,14 @@
 ## Diagnostics
 
 - New `house_voice` section: `dry_run`, the count of each result, `last_result`, `last_error` and `last_pushed_at`.
+
+## Devices and config flow
+
+- **Device cleanup:** when a room is removed, its device is deleted on setup. Users can also delete a device of a removed room from the UI. The hub device and devices of configured rooms cannot be deleted.
+- **Reconfigure:** the integration name can be changed from the UI. Rooms and thresholds stay in the options flow.
+- **Trend sensors** are diagnostic entities (`EntityCategory.DIAGNOSTIC`). Entity IDs are unchanged.
+- Documentation: `TROUBLESHOOTING.md` updated to 2.19.0, with sections for House Voice, device removal and reconfigure. README has supported entities and use cases.
+- Tests: `tests/test_devices.py`, `tests/test_config_flow.py` (reconfigure) and `tests/test_entity_category.py`.
 
 ## Code and tests
 

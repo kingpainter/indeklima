@@ -11,6 +11,7 @@ import logging
 from pathlib import Path
 
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.const import EntityCategory
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -688,6 +689,10 @@ class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
         # Entity naming per HA guidelines
         self._attr_unique_id = f"{entry.entry_id}_{sensor_type}"
         self._attr_translation_key = sensor_type
+
+        # Trends are for diagnosis, so they are listed under Diagnostic in HA
+        if sensor_type.startswith("trend_"):
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_native_unit_of_measurement = config.get("unit")
         
         # Set device class if available

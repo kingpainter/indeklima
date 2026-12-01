@@ -1,6 +1,6 @@
 # 🔧 Indeklima Troubleshooting Guide
 
-Complete troubleshooting guide for Indeklima v2.3.2
+Complete troubleshooting guide for Indeklima v2.19.0
 
 ---
 
@@ -8,7 +8,7 @@ Complete troubleshooting guide for Indeklima v2.3.2
 
 Before diving into specific issues, run through this quick checklist:
 
-- [ ] Integration version is v2.3.1 or v2.3.2 (check Settings → Integrations → Indeklima)
+- [ ] Integration version is 2.19.0 or newer (check Settings → Devices & services → Indeklima)
 - [ ] Home Assistant is up to date (check Settings → System → Updates)
 - [ ] All underlying sensors are working (check Developer Tools → States)
 - [ ] No errors in logs (Settings → System → Logs, filter "indeklima")
@@ -327,8 +327,8 @@ ELSE:
    ```
 
 3. **Check if room has any sensors:**
-   - Rooms with NO sensors only get status sensor
-   - Add at least one sensor type to get metric sensors
+   - Every room gets a status, status text, mold risk and dehumidifier recommendation sensor
+   - Add a sensor type (temperature, humidity, CO2, pressure, PM) to get its metric sensor
 
 **Solutions:**
 
@@ -508,7 +508,7 @@ Check phone for notification
    ```
 
 **Prevention:**
-- Always use v2.3.1 or v2.3.2
+- Always use the latest version
 - Never downgrade to v2.3.0
 - Only add integration once
 
@@ -528,7 +528,7 @@ Check phone for notification
    Look for HIGH values in:
    - Humidity (any room > threshold?)
    - CO2 (any room > 1000 ppm?)
-   - VOC (any room > 3.0?)
+   - VOC (any room > 0.3 mg/m³?)
    - Formaldehyde (any room > 0.15?)
    ```
 
@@ -667,6 +667,39 @@ Sometimes other integrations interfere
 Temporarily disable other custom integrations
 Test if Indeklima loads
 ```
+
+---
+
+### 10. House Voice Shows "Unknown" or Speech Is Not Heard
+
+**Symptom:** `hv_status` is `unknown` on a room or the house, or no briefing is spoken.
+
+**Diagnostic Steps:**
+
+1. `unknown` means a configured sensor is missing or unavailable, or there is no usable data. Check **Settings → System → Repairs** for `sensor_unavailable`.
+2. Speech is off by default. Download diagnostics (**Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**) and check `house_voice.dry_run`. `true` means briefings are only logged, not sent.
+3. If `dry_run` is `false` and nothing is spoken, check `house_voice.last_error`. A message that `house_voice.push_briefing` is not registered means House Voice is not loaded.
+
+**Solutions:**
+
+- Fix the unavailable sensor. The `unknown` verdict clears when every configured sensor gives a reading.
+- Sending is switched on in code (`HV_DRY_RUN = False` in `house_voice.py`) only after a live test. Until then, the status text sensors still give the sentences.
+- House Voice is optional. Indeklima keeps running without it.
+
+### 11. Device of a Removed Room Still Shows
+
+**Symptom:** A room was deleted in the options flow, but its device is still listed.
+
+**Solutions:**
+
+- Reload the integration. Devices of rooms that are no longer configured are removed on setup.
+- If the device is still listed, open it under **Settings → Devices & services → Devices** and select ⋮ → **Delete device**. The hub and rooms that are still configured cannot be deleted.
+
+### 12. Integration Name Changed but Devices Keep the Old Name
+
+**Symptom:** The name was changed under **Reconfigure**, but device or entity names did not change.
+
+**Explanation:** Reconfigure changes only the integration's title. Device names (`Indeklima Hub`, `Indeklima <room>`) and entity IDs stay the same, so automations and dashboards keep working.
 
 ---
 

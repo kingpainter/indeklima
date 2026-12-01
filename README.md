@@ -3,7 +3,7 @@
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
 ![Version](https://img.shields.io/badge/version-2.19.0-blue)
-![Quality Scale](https://img.shields.io/badge/quality_scale-gold-gold)
+![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
 ---
@@ -35,7 +35,15 @@ Since version 2.6.0, Indeklima can also **control a physical dehumidifier direct
 - **Translated UI** — English by default, Danish when Home Assistant is set to Danish (`translations/`)
 - **Custom Lovelace panel** with sidebar, room overview, sparklines and interactive cards
 - **House Voice** (v2.19.0+): room and house status sentences for voice assistants, and spoken briefings for critical rooms and house issues, following House Voice contract v2. Sending stays off (`HV_DRY_RUN = True`) until it is switched on after a live test
-- **Gold Tier HA Quality Scale** — diagnostics, repair flow, system health, full test coverage
+- **Working towards the Home Assistant Quality Scale Gold** — diagnostics, repair flow, system health and unit tests. Open items are tracked in `custom_components/indeklima/quality_scale.yaml`
+
+## Use cases
+
+- **Mold prevention:** a bathroom or bedroom with high humidity gets a mold risk level and a dehumidifier recommendation before the walls get damp.
+- **Ventilation at the right time:** the ventilation recommendation says when to open windows, and when outdoor air is too cold or too humid to help.
+- **Automatic dehumidifier:** a dehumidifier switch or button is started and stopped by the integration, with quiet hours at night.
+- **Particle filter:** an air purifier switch turns on when PM2.5 or PM10 is above the seasonal limit.
+- **Voice status:** a voice assistant reads the status sentence for the house or a room, and gets spoken briefings when House Voice is enabled.
 
 ## Installation
 
@@ -77,9 +85,23 @@ For each room you can select:
 
 ## Entities
 
-**Hub level** (~19 sensors): averages for each measured quantity, overall severity score and status, open window count, air circulation, trends, ventilation and dehumidifier recommendations, mold risk.
+Indeklima has no services or actions. Everything is read through sensors, attributes and the panel.
 
-**Per room**: status, temperature, humidity, CO₂, pressure (if configured), mold risk and dehumidifier recommendation (with a `mode` attribute showing manual/auto/off).
+**Hub level** (device `Indeklima Hub`):
+
+- Averages: humidity, temperature, CO₂, VOC, formaldehyde, pressure, PM1.0, PM2.5, PM10.0
+- Severity score and status, status text (a sentence for voice assistants)
+- Open windows, air circulation, air quality, mold risk, dehumidifier recommendation
+- Ventilation recommendation
+- Trends for humidity, CO₂ and severity (diagnostic entities)
+
+**Per room** (device `Indeklima <room>`):
+
+- Status and status text
+- Temperature, humidity, CO₂, pressure, PM1.0, PM2.5, PM10.0 and air quality, when the room has the matching sensors
+- Mold risk and dehumidifier recommendation (with a `mode` attribute showing manual/auto/off)
+
+The status sensors have `hv_status` and `hv_text` attributes for House Voice.
 
 ## Dashboard
 

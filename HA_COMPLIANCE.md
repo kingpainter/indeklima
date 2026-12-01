@@ -1,16 +1,18 @@
 # Home Assistant Compliance — Indeklima
 
-**Version:** 2.18.1  
-**Quality Scale:** Gold Tier 🥇  
+**Version:** 2.19.0  
+**Quality Scale:** Gold (in progress), target Platinum  
 **Last Updated:** 2026-12-01
 
 ---
 
-## ✅ Integration Quality Scale — Gold Tier
+## Integration Quality Scale — Gold (in progress)
+
+`quality_scale.yaml` is the source of truth. Gold: 17 of 21 rules done, 4 exempt, 0 todo.
 
 Based on: https://developers.home-assistant.io/docs/integration_quality_scale_index/
 
-### Bronze ✅
+### Bronze (todo: action-setup, common-modules)
 - ✅ Config flow — komplet UI-baseret opsætning, ingen YAML
 - ✅ Async — alle funktioner er async, ingen blokerende kald
 - ✅ Entity naming — `has_entity_name = True` gennemgående
@@ -19,20 +21,20 @@ Based on: https://developers.home-assistant.io/docs/integration_quality_scale_in
 - ✅ Documentation — README.md, CHANGELOG.md, TROUBLESHOOTING.md
 - ✅ Code style — type hints, docstrings, engelske konstanter
 
-### Silver ✅
+### Silver (todo: log-when-unavailable, parallel-updates, test-coverage)
 - ✅ Device registry — Hub + rum-enheder, `via_device` linking
-- ✅ Entity categorization — korrekt `SensorDeviceClass` per sensor
+- ✅ Entity categorization — `SensorDeviceClass` per sensor, `EntityCategory.DIAGNOSTIC` for trend sensors
 - ✅ Options flow — grænseværdier, rum, weather entity
 - ✅ Translations — `strings.json` (EN) + `translations/da.json` (DA)
-- ✅ Error handling — `ConfigEntryNotReady`, `UpdateFailed`, try/catch, logging
+- ✅ Error handling — `UpdateFailed`, try/catch, logging
 - ✅ Coordinator pattern — `DataUpdateCoordinator`, 30s interval
 - ✅ Quality scale declared — `quality_scale: gold` i `manifest.json`
 
-### Gold ✅
+### Gold (all rules done or exempt)
 - ✅ Diagnostics — `diagnostics.py`
 - ✅ System health — `system_health.py`
 - ✅ Repair flow — `repairs.py` for sensor/coordinator-fejl
-- ✅ Setup failure handling — `ConfigEntryNotReady` + `UpdateFailed`
+- ⚠️ Setup failure handling — a failed first refresh is logged and setup continues; `ConfigEntryNotReady` is not raised
 - ✅ `entry.runtime_data` — moderne HA-mønster
 - ✅ Unit tests — testsuite i `tests/`
 
@@ -52,7 +54,7 @@ _attr_name = "Status"
 
 ```
 Indeklima Hub
-├── Severity Score, Status
+├── Severity Score, Status, Status text
 ├── Average: Humidity / Temperature / CO2 / Pressure
 ├── Open Windows, Air Circulation
 ├── Trends: Humidity / CO2 / Severity
@@ -60,7 +62,7 @@ Indeklima Hub
 └── Mold Risk Average
 
 Indeklima <Rum>  (via Hub)
-├── Status, Temperature, Humidity, CO2, Pressure
+├── Status, Status text, Temperature, Humidity, CO2, Pressure
 └── Mold Risk
 ```
 
@@ -80,6 +82,7 @@ Physical Sensors → HA States
         └── _calculate_dehumidifier_recommendation()
     → coordinator.data
     → CoordinatorEntity sensors update
+    → House Voice briefing (background task, see house_voice.py)
     → WebSocket API (get_climate_data / get_room_data)
     → Sidebar Panel (2 tabs) + Lovelace Cards
 ```
@@ -94,7 +97,9 @@ entry.runtime_data = coordinator      # __init__.py
 coordinator = entry.runtime_data      # sensor.py
 ```
 
-### `ConfigEntryNotReady`
+### `ConfigEntryNotReady` (not used)
+
+Setup does not raise this. A failed first refresh is logged and setup continues, and the sensors are picked up on the next poll.
 ```python
 try:
     await coordinator.async_config_entry_first_refresh()
@@ -143,7 +148,12 @@ tests/
 ├── test_repairs.py      # issue raising/clearing, fix flow factory
 ├── test_websocket.py    # WS handlers, room sorting, mold_risk, dehumidifier
 ├── test_diagnostics.py  # config entry + device diagnostics
-└── test_system_health.py
+├── test_system_health.py
+├── test_config_flow.py  # config and options flow, reconfigure
+├── test_devices.py      # device cleanup
+├── test_entity_category.py
+├── test_house_voice.py  # packets, validation, decisions
+└── test_speech.py       # status sentences (partial list)
 ```
 
 ```bash
@@ -158,7 +168,7 @@ pytest --cov=custom_components/indeklima --cov-report=term-missing
 {
   "domain": "indeklima",
   "name": "Indeklima",
-  "version": "2.18.1",
+  "version": "2.19.0",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "local_polling",

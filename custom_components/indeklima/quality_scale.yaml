@@ -123,32 +123,32 @@ rules:
     status: done
     comment: README.md, Supported devices and data
   docs-supported-functions:
-    status: todo
-    comment: README Entities section covers this partly; verify
+    status: done
+    comment: README Entities section lists hub and room sensors; no services or actions
   docs-troubleshooting:
-    status: todo
-    comment: README.md has a Troubleshooting section; TROUBLESHOOTING.md not reviewed
+    status: done
+    comment: README.md Troubleshooting section and TROUBLESHOOTING.md (sections 10-12 added for House Voice, device cleanup and reconfigure)
   docs-use-cases:
-    status: todo
-    comment: About the project covers the purpose; verify against rule
+    status: done
+    comment: README Use cases section
   dynamic-devices:
     status: done
     comment: rooms added on reload; async_remove_config_entry_device lets users delete devices of removed rooms only (tests/test_devices.py)
   entity-category:
-    status: todo
-    comment: no entity_category set on any entity
+    status: done
+    comment: trend sensors (trend_humidity, trend_co2, trend_severity) use EntityCategory.DIAGNOSTIC; tests/test_entity_category.py
   entity-device-class:
     status: done
     comment: device_class set for numeric sensors from config
   entity-disabled-by-default:
-    status: todo
-    comment: not set; verify which entities should be disabled by default
+    status: exempt
+    comment: deliberate choice: all entities are enabled by default and each can be disabled in Home Assistant
   entity-translations:
     status: done
     comment: all sensor entities use translation_key; English names in strings.json and en.json; Danish entity names removed so Danish HA falls back to English
   exception-translations:
-    status: todo
-    comment: websocket errors use plain strings
+    status: exempt
+    comment: no exceptions raised and no services; websocket errors are error codes sent to the panel, not raised exceptions
   icon-translations:
     status: done
     comment: icons.json holds default and room_status state icons; _attr_icon removed from sensor.py
