@@ -1,13 +1,17 @@
 # Indeklima - Version History
 
-## Current Version: 2.12.0
+## Current Version: 2.18.0
 
-### [Unreleased]
+### [2.18.0] - 2026-12-01
 
-**Type:** Change — House Voice text in Danish
+**Type:** Feature Release — House Voice status and sensor unit fixes
 
-- **Danish `hv_text`:** the House Voice verdict texts are now written in Danish. Integration data stays in English; only the spoken text is Danish. House Voice speaks `hv_text` as it is.
-- **Area fix (uncommitted at the time of writing):** room areas are set after the device is created, because current Home Assistant cores no longer accept `area_id` in `async_get_or_create()`.
+- **House Voice:** `hv_status` (`ok` / `warn` / `alarm` / `unknown`) and `hv_text` on room, hub and measurement entities. Alarm is 1.5× the limit, as for PM. A configured sensor that is unavailable gives `unknown`, never `ok`.
+- **Translations:** `hv_text` is English by default and Danish when the Home Assistant language is `da`.
+- **Formaldehyde:** sensors reporting µg/m³ are converted to mg/m³.
+- **VOC:** sensors reporting ppb are converted to mg/m³ using toluene (M = 92.14 g/mol, 20 °C). The default limit is lowered from 3.0 to 0.3 mg/m³.
+- **Devices:** room areas are set after device creation, because `async_get_or_create()` no longer accepts `area_id`. The room-to-hub link uses `via_device_id`, which removes the Home Assistant deprecation warning.
+- **PM2.5:** `device_class` set to `pm25`.
 
 ### [2.12.0] - 2026-11-29
 
