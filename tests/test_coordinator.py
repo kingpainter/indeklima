@@ -43,6 +43,13 @@ from custom_components.indeklima.const import (
 from .conftest import make_state, mock_hass, mock_entry
 
 
+def _close_coro(coro):
+    """Stand-in for hass.async_create_task: close the coroutine so it is not left un-awaited."""
+    close = getattr(coro, "close", None)
+    if close is not None:
+        close()
+
+
 def _make_coord(hass, entry, rooms=None, weather_entity=None,
                 mold_risk_humidity=70, mold_risk_temp_min=5, mold_risk_temp_max=35,
                 data=None):
@@ -706,7 +713,7 @@ class TestDehumidifierControl:
     async def test_start_turns_on_switch_and_sets_manual_mode(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = AsyncMock()
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         room = self._room()
 
         await coord._async_start_dehumidifier(room, DEHUM_MODE_MANUAL)
@@ -757,7 +764,7 @@ class TestDehumidifierControl:
     async def test_stop_turns_off_switch_when_on(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = AsyncMock()
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("on")
         room = self._room()
@@ -774,7 +781,7 @@ class TestDehumidifierControl:
     async def test_stop_skips_turn_off_when_already_off(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = AsyncMock()
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("off")
         room = self._room()
@@ -788,7 +795,7 @@ class TestDehumidifierControl:
     async def test_stop_cancels_pending_timer(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = AsyncMock()
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("off")
         timer_unsub = MagicMock()
@@ -803,7 +810,7 @@ class TestDehumidifierControl:
     async def test_button_press_turns_on_when_off(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = AsyncMock()
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("off")
         room = self._room()
@@ -819,7 +826,7 @@ class TestDehumidifierControl:
     async def test_button_press_turns_off_when_on(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = AsyncMock()
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("on")
         # The press toggles internal mode tracking, not the switch state, so
@@ -856,7 +863,7 @@ class TestDehumidifierControl:
 
     def test_auto_control_does_not_override_manual(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         room = self._room()
         coord._dehumidifier_state["Bad"] = {"mode": DEHUM_MODE_MANUAL, "unsub_timer": None}
         room_data = {"dehumidifier_recommendation": DEHUMIDIFIER_YES}
@@ -867,7 +874,7 @@ class TestDehumidifierControl:
 
     def test_auto_control_skips_when_not_recommended(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         room = self._room()
         room_data = {"dehumidifier_recommendation": DEHUMIDIFIER_NO}
 
@@ -931,7 +938,7 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=90.0, co2=5000)
         room_cfg = self._critical_room_cfg()
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         data = {"open_windows": [], "open_internal_doors": []}
 
         with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
@@ -949,7 +956,7 @@ class TestDehumidifierLedCriticalAlert:
         room_cfg = self._critical_room_cfg()
         coord = _make_coord(mock_hass, mock_entry)
         coord._dehumidifier_state["Bad"] = {"mode": DEHUM_MODE_AUTO, "unsub_timer": None}
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         data = {"open_windows": [], "open_internal_doors": []}
 
         with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
@@ -969,7 +976,7 @@ class TestDehumidifierLedCriticalAlert:
         coord._dehumidifier_state["Bad"] = {
             "mode": DEHUM_MODE_MANUAL, "unsub_timer": None, "led_color": "red",
         }
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=45.0, co2=500)
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -988,7 +995,7 @@ class TestDehumidifierLedCriticalAlert:
         coord._dehumidifier_state["Bad"] = {
             "mode": DEHUM_MODE_OFF, "unsub_timer": None, "led_color": "red",
         }
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=45.0, co2=500)
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -1007,7 +1014,7 @@ class TestDehumidifierLedCriticalAlert:
         coord._dehumidifier_state["Bad"] = {
             "mode": DEHUM_MODE_OFF, "unsub_timer": None, "led_color": "off",
         }
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=45.0, co2=500)
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -1030,7 +1037,7 @@ class TestDehumidifierLedCriticalAlert:
             # no CONF_DEHUMIDIFIER_LED
         }
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=90.0, co2=5000)
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -1073,7 +1080,7 @@ class TestLedCriticalAlarmMachine:
         mock_hass.states.get.side_effect = self._get_state_fn(90.0, 5000)
         room_cfg = self._room_cfg()
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.services.async_call = MagicMock()
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -1101,7 +1108,7 @@ class TestLedCriticalAlarmMachine:
     def test_alarm_persists_through_hysteresis_then_clears(self, mock_hass, mock_entry):
         room_cfg = self._room_cfg()
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.services.async_call = MagicMock()
 
         with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
@@ -1133,7 +1140,7 @@ class TestLedCriticalAlarmMachine:
         mock_hass.states.get.side_effect = self._get_state_fn(70.0, 500)
         room_cfg = self._room_cfg(threshold=30)
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.services.async_call = MagicMock()
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -1153,7 +1160,7 @@ class TestLedCriticalAlarmMachine:
         mock_hass.states.get.side_effect = self._get_state_fn(70.0, 500)
         room_cfg = self._room_cfg()  # no override -> default threshold 60
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.services.async_call = MagicMock()
         data = {"open_windows": [], "open_internal_doors": []}
 
@@ -1172,7 +1179,7 @@ class TestLedCriticalAlarmMachine:
         """kritisk_siden works independently of LED configuration."""
         room_cfg = self._room_cfg(led=False)
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
 
         with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
              patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
@@ -1197,7 +1204,7 @@ class TestLedCriticalAlarmMachine:
         instant the room's real status leaves critical."""
         room_cfg = self._room_cfg(led=False)
         coord = _make_coord(mock_hass, mock_entry)
-        mock_hass.async_create_task = MagicMock()
+        mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
 
         with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
              patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
@@ -1230,7 +1237,7 @@ class TestLedCriticalAlarmMachine:
 class TestCalculateVentilationRecommendation:
     """Regression coverage for the 2026-07-10 bug: outdoor_temp/outdoor_humidity
     were never populated when open_windows caused an early return, even though
-    the weather entity had valid data (panel showed "Vejrdata ikke tilg\u00e6ngeligt
+    the weather entity had valid data (panel showed "Vejrdata ikke tilgængeligt
     endnu" incorrectly in that case)."""
 
     def _weather_state(self, temperature=27.5, humidity=32, state="sunny"):
