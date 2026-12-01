@@ -158,7 +158,7 @@ pytest --cov=custom_components/indeklima --cov-report=term-missing
 {
   "domain": "indeklima",
   "name": "Indeklima",
-  "version": "2.5.14",
+  "version": "2.18.0",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "local_polling",
