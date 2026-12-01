@@ -59,7 +59,7 @@ async def test_device_diagnostics_reports_room_window_sensors():
     room_id = get_room_id(ROOM)
     device = SimpleNamespace(
         identifiers={(DOMAIN, f"e1_room_{room_id}")},
-        sw_version="2.19.0",
+        sw_version="2.19.1",
     )
 
     result = await async_get_device_diagnostics(_hass(), _entry(), device)
