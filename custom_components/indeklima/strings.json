@@ -296,7 +296,8 @@
     "cause_air": "{level} air quality",
     "and": "and",
     "room_issue": "{room} has {causes}. See the panel for details.",
-    "house_issue": "Indoor climate needs attention: {room} has {causes}. See the panel for details."
+    "house_issue": "Indoor climate needs attention: {room} has {causes}. See the panel for details.",
+    "house_issue_alarm": "Indoor climate needs action now: {room} has {causes}. See the panel for details."
   },
   "system_health": {
     "info": {

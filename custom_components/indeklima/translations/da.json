@@ -296,7 +296,8 @@
     "cause_air": "{level} luftkvalitet",
     "and": "og",
     "room_issue": "{room} har {causes}. Se panelet for detaljer.",
-    "house_issue": "Indeklimaet kræver opmærksomhed: {room} har {causes}. Se panelet for detaljer."
+    "house_issue": "Indeklimaet kræver opmærksomhed: {room} har {causes}. Se panelet for detaljer.",
+    "house_issue_alarm": "Indeklimaet kræver handling nu: {room} har {causes}. Se panelet for detaljer."
   },
   "system_health": {
     "info": {

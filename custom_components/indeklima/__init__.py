@@ -136,6 +136,13 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
+# Sensors are converted to mg/m³ (the unit of the limits).
+# Formaldehyde reported in micrograms per cubic metre: divide by 1000.
+_UG_M3_UNITS = ("µg/m³", "μg/m³")
+# VOC reported in ppb, referenced to toluene (M = 92.14 g/mol) at 20 °C:
+# mg/m³ = ppb x M / 24.05 L/mol, with the volume in litres -> 92.14 / 24050.
+VOC_PPB_TO_MG_M3 = 92.14 / 24050
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Indeklima from a config entry."""
@@ -334,7 +341,9 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         samples.append(value)
         return statistics.median(samples)
 
-    def _get_sensor_values(self, entity_ids: list[str], room_name: str = "") -> list[float]:
+    def _get_sensor_values(
+        self, entity_ids: list[str], room_name: str = "", metric: str = ""
+    ) -> list[float]:
         """Get numeric values from multiple sensors."""
         values = []
         for entity_id in entity_ids:
@@ -343,7 +352,13 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
             state = self.hass.states.get(entity_id)
             if state and state.state not in ("unknown", "unavailable"):
                 try:
-                    values.append(float(state.state))
+                    value = float(state.state)
+                    unit = state.attributes.get("unit_of_measurement")
+                    if metric == "formaldehyde" and unit in _UG_M3_UNITS:
+                        value /= 1000
+                    elif metric == "voc" and unit == "ppb":
+                        value *= VOC_PPB_TO_MG_M3
+                    values.append(value)
                     # Clear any existing repair issue for this sensor
                     if room_name:
                         clear_sensor_unavailable_issue(
@@ -927,7 +942,10 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
             (CONF_PM10_0_SENSORS, "pm10_0"),
         ):
             if sensors := room.get(conf_key):
-                values = self._get_sensor_values(sensors, room_name)
+                values = self._get_sensor_values(sensors, room_name, metric=data_key)
+                # Configured sensors that gave no reading. Used so a room is never called ok
+                # while one of its sensors is unavailable.
+                room_data[f"{data_key}_sensors_missing"] = len([s for s in sensors if s]) - len(values)
                 if values:
                     average = sum(values) / len(values)
                     if data_key in ("pm1_0", "pm2_5", "pm10_0"):
@@ -938,6 +956,7 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         # ── Dedicated mold sensors (optional) ─────────────────────────────────
         if mold_sensors := room.get(CONF_MOLD_SENSORS):
             values = self._get_sensor_values(mold_sensors, room_name)
+            room_data["mold_sensors_missing"] = len([s for s in mold_sensors if s]) - len(values)
             if values:
                 room_data["mold_humidity"] = sum(values) / len(values)
                 room_data["mold_sensors_count"] = len(values)

@@ -301,8 +301,27 @@ def _air_status(room_data: dict[str, Any]) -> str:
     return _AIR_STATUS.get(room_data.get("air_quality"), HV_OK)
 
 
+# Keys the coordinator sets to the number of configured sensors that gave no reading.
+_METRIC_MISSING_KEYS = {
+    "mold": ("humidity_sensors_missing", "mold_sensors_missing"),
+    "humidity": ("humidity_sensors_missing",),
+    "co2": ("co2_sensors_missing",),
+    "voc": ("voc_sensors_missing",),
+    "formaldehyde": ("formaldehyde_sensors_missing",),
+    "air": ("pm1_0_sensors_missing", "pm2_5_sensors_missing", "pm10_0_sensors_missing"),
+}
+
+
 def _metric_status(coordinator: Any, metric: str, room_data: dict[str, Any]) -> str:
-    """Level for one verdict metric: mold, air, humidity, co2, voc or formaldehyde."""
+    """Level for one verdict metric. A configured sensor without a reading means never ok."""
+    status = _measured_status(coordinator, metric, room_data)
+    if status == HV_OK and any(room_data.get(key, 0) for key in _METRIC_MISSING_KEYS[metric]):
+        return HV_UNKNOWN
+    return status
+
+
+def _measured_status(coordinator: Any, metric: str, room_data: dict[str, Any]) -> str:
+    """Level from the readings alone: mold, air, humidity, co2, voc or formaldehyde."""
     if metric == "mold":
         return _mold_status(room_data)
     if metric == "air":
@@ -437,7 +456,8 @@ def _global_hv(coordinator: Any, texts: dict[str, str]) -> dict[str, str]:
             has_unknown = True
         elif _HV_RANK[status] > _HV_RANK[best_status]:
             best_status = status
-            best_text = texts["house_issue"].format(room=room_name, causes=_causes_text(causes, texts))
+            key = "house_issue_alarm" if status == HV_ALARM else "house_issue"
+            best_text = texts[key].format(room=room_name, causes=_causes_text(causes, texts))
     pm_status, avg_level = _pm_average(coordinator)
     if _HV_RANK[pm_status] > _HV_RANK[best_status]:
         best_status = pm_status
@@ -459,7 +479,7 @@ def _hub_air_hv(coordinator: Any, texts: dict[str, str]) -> dict[str, str]:
             continue
         room_name = room.get("name")
         room_data = data.get("rooms", {}).get(room_name)
-        status = HV_UNKNOWN if room_data is None else _air_status(room_data)
+        status = HV_UNKNOWN if room_data is None else _metric_status(coordinator, "air", room_data)
         if status == HV_UNKNOWN:
             has_unknown = True
         elif _HV_RANK[status] > _HV_RANK[best_status]:
