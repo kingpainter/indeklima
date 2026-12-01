@@ -2,7 +2,7 @@
 # Version: 2.18.0
 # Description: WebSocket API for the Indeklima panel.
 #              Exposes coordinator data to the frontend panel via HA WebSocket API.
-# Last Updated: June 2026
+# Last Updated: 2026-12-01
 
 from __future__ import annotations
 

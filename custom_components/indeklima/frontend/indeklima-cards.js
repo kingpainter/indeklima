@@ -6,7 +6,7 @@ import { ICONS } from "/api/indeklima-icons";
 //   custom:indeklima-hub-card    – house overview, original mobile design (vertical)
 //   custom:indeklima-tablet-card – house overview, landscape/tablet 3-column
 //   custom:indeklima-room-detail-card – detailed room view
-// Last Updated: June 2026 (Fixed: September 2026)
+// Last Updated: 2026-12-01
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared helpers

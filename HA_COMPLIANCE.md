@@ -1,8 +1,8 @@
 # Home Assistant Compliance — Indeklima
 
-**Version:** 2.5.14  
+**Version:** 2.18.0  
 **Quality Scale:** Gold Tier 🥇  
-**Last Updated:** June 2026
+**Last Updated:** 2026-12-01
 
 ---
 
