@@ -1,6 +1,6 @@
 """Config flow for Indeklima integration.
 
-Version: 2.18.1
+Version: 2.19.0
 """
 from __future__ import annotations
 
