@@ -1,6 +1,6 @@
 """Config flow for Indeklima integration.
 
-Version: 2.9.9
+Version: 2.18.0
 """
 from __future__ import annotations
 
@@ -466,7 +466,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional(CONF_HUMIDITY_SUMMER_MAX, default=self._config_entry.options.get(CONF_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_SUMMER_MAX)): vol.All(vol.Coerce(int), vol.Range(min=40, max=80)),
                 vol.Optional(CONF_HUMIDITY_WINTER_MAX, default=self._config_entry.options.get(CONF_HUMIDITY_WINTER_MAX, DEFAULT_HUMIDITY_WINTER_MAX)): vol.All(vol.Coerce(int), vol.Range(min=30, max=70)),
                 vol.Optional(CONF_CO2_MAX, default=self._config_entry.options.get(CONF_CO2_MAX, DEFAULT_CO2_MAX)): vol.All(vol.Coerce(int), vol.Range(min=800, max=2000)),
-                vol.Optional(CONF_VOC_MAX, default=self._config_entry.options.get(CONF_VOC_MAX, DEFAULT_VOC_MAX)): vol.All(vol.Coerce(float), vol.Range(min=1.0, max=10.0)),
+                vol.Optional(CONF_VOC_MAX, default=self._config_entry.options.get(CONF_VOC_MAX, DEFAULT_VOC_MAX)): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=10.0)),
                 vol.Optional(CONF_FORMALDEHYDE_MAX, default=self._config_entry.options.get(CONF_FORMALDEHYDE_MAX, DEFAULT_FORMALDEHYDE_MAX)): vol.All(vol.Coerce(float), vol.Range(min=0.05, max=0.5)),
                 vol.Optional(CONF_PM2_5_MAX_SUMMER, default=self._config_entry.options.get(CONF_PM2_5_MAX_SUMMER, DEFAULT_PM2_5_MAX_SUMMER)): vol.All(vol.Coerce(int), vol.Range(min=5, max=50)),
                 vol.Optional(CONF_PM2_5_MAX_WINTER, default=self._config_entry.options.get(CONF_PM2_5_MAX_WINTER, DEFAULT_PM2_5_MAX_WINTER)): vol.All(vol.Coerce(int), vol.Range(min=5, max=50)),

@@ -245,7 +245,8 @@ def _read_house_voice(lang: str) -> dict[str, str]:
     if not path.is_file():
         return {}
     with path.open(encoding="utf-8") as fh:
-        return json.load(fh).get("house_voice", {})
+        strings: dict[str, str] = json.load(fh).get("house_voice", {})
+        return strings
 
 
 def load_hv_texts(language: str | None) -> dict[str, str]:
@@ -271,7 +272,7 @@ def _hv_verdict(status: str, text: str = "") -> dict[str, str]:
 
 def _level_name(level: str | None, texts: dict[str, str]) -> str:
     """Translated air-quality level name (poor, unhealthy); other levels are passed through."""
-    key = _HV_LEVEL_KEYS.get(level)
+    key = _HV_LEVEL_KEYS.get(level) if level else None
     return texts[key] if key else str(level)
 
 
@@ -291,14 +292,14 @@ def _mold_status(room_data: dict[str, Any]) -> str:
     if room_data.get("mold_humidity", room_data.get("humidity")) is None:
         return HV_UNKNOWN
     mapping = {MOLD_RISK_HIGH: HV_WARN, MOLD_RISK_CRITICAL: HV_ALARM}
-    return mapping.get(room_data.get("mold_risk"), HV_OK)
+    return mapping.get(room_data.get("mold_risk") or "", HV_OK)
 
 
 def _air_status(room_data: dict[str, Any]) -> str:
     """Air quality: poor warns, unhealthy alarms. Unknown without any PM reading."""
     if not any(key in room_data for key in _PM_KEYS):
         return HV_UNKNOWN
-    return _AIR_STATUS.get(room_data.get("air_quality"), HV_OK)
+    return _AIR_STATUS.get(room_data.get("air_quality") or "", HV_OK)
 
 
 # Keys the coordinator sets to the number of configured sensors that gave no reading.
@@ -494,7 +495,7 @@ def _hub_air_hv(coordinator: Any, texts: dict[str, str]) -> dict[str, str]:
     return _hv_verdict(HV_UNKNOWN if has_unknown else HV_OK)
 
 
-class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
+class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEntity):
     """Representation of an Indeklima global sensor."""
 
     _attr_has_entity_name = True
@@ -599,7 +600,7 @@ class IndeklimaGlobalSensor(CoordinatorEntity, SensorEntity):
         return {}
 
 
-class IndeklimaRoomSensor(CoordinatorEntity, SensorEntity):
+class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEntity):
     """Representation of an Indeklima room status sensor."""
 
     _attr_has_entity_name = True
@@ -714,7 +715,7 @@ class IndeklimaRoomSensor(CoordinatorEntity, SensorEntity):
         return attrs
 
 
-class IndeklimaRoomMetricSensor(CoordinatorEntity, SensorEntity):
+class IndeklimaRoomMetricSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEntity):
     """Representation of an Indeklima room metric sensor (temperature, humidity, CO2, pressure)."""
 
     _attr_has_entity_name = True

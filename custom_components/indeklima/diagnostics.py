@@ -151,7 +151,7 @@ async def async_get_config_entry_diagnostics(
         "humidity_summer_max": entry.options.get("humidity_summer_max", 60),
         "humidity_winter_max": entry.options.get("humidity_winter_max", 55),
         "co2_max": entry.options.get("co2_max", 1000),
-        "voc_max": entry.options.get("voc_max", 3.0),
+        "voc_max": entry.options.get("voc_max", 0.3),
         "formaldehyde_max": entry.options.get("formaldehyde_max", 0.15),
         "weather_entity_configured": bool(entry.options.get("weather_entity")),
     }

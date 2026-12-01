@@ -70,7 +70,7 @@ For each room you can select:
 
 ### Global settings (Settings → Indeklima → Configure)
 
-- **Thresholds**: max humidity summer/winter, max CO₂, VOC and formaldehyde
+- **Thresholds**: max humidity summer/winter, max CO₂, VOC (default 0.3 mg/m³) and formaldehyde
 - **Weather integration**: optional `weather` entity for ventilation recommendations
 - **Quiet hours**: global time window in which dehumidifiers won't turn on automatically (unless mold risk is high/critical)
 
@@ -110,11 +110,15 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## House Voice
 
-House Voice reads the Home Assistant states from Indeklima. Temperature, humidity and CO₂ are read with House Voice's own limits, so they need no extra attributes.
+House Voice reads the Home Assistant states from Indeklima. Temperature has no verdict. Humidity, CO₂, mold risk and air quality do (see the table below).
 
 Verdicts are set as attributes (`hv_status`, `hv_text`). `hv_text` is translated by Indeklima: English by default, and Danish when Home Assistant's language is Danish (`translations/da.json`). Strings live under `house_voice` in `strings.json`, `translations/en.json` and `translations/da.json`.
 
 **Levels per measurement:** `warn` above the limit, `alarm` above 1.5× the limit (same rule as PM). Limits are the severity thresholds (`co2_max`, `voc_max`, `formaldehyde_max`, and the seasonal humidity max). Mold risk: `high` warns, `critical` alarms. Air quality (PM only): `poor` warns, `unhealthy` alarms.
+
+**Units:** all chemical sensors are compared in mg/m³. Formaldehyde sensors reporting µg/m³ are divided by 1000. VOC sensors reporting ppb are converted with toluene as the reference (M = 92.14 g/mol, 20 °C): mg/m³ = ppb × 92.14 / 24050, about 0.0038 mg/m³ per ppb. The default VOC limit is 0.3 mg/m³, so VOC warns above 0.3 and alarms above 0.45 mg/m³.
+
+Details per version: [`CHANGELOG_v2_18_0.md`](CHANGELOG_v2_18_0.md).
 
 | Entity | Verdict covers |
 |---|---|

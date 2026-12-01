@@ -251,6 +251,8 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         self.hass = hass
         self.entry = entry
         self.rooms = entry.data.get(CONF_ROOMS, [])
+        # House Voice strings, loaded per HA language in sensor.async_setup_entry
+        self.hv_texts: dict[str, str] = {}
 
         # Get thresholds from options
         self.humidity_summer_max = entry.options.get(

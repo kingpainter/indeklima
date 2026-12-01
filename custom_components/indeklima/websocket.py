@@ -1,5 +1,5 @@
 # File Name: websocket.py
-# Version: 2.9.9
+# Version: 2.18.0
 # Description: WebSocket API for the Indeklima panel.
 #              Exposes coordinator data to the frontend panel via HA WebSocket API.
 # Last Updated: June 2026
@@ -69,6 +69,21 @@ def _room_payload(room_name: str, room: dict[str, Any]) -> dict[str, Any]:
         "pm2_5_sensors_count": room.get("pm2_5_sensors_count", 0),
         "pm10_0_sensors_count": room.get("pm10_0_sensors_count", 0),
         "mold_sensors_count": room.get("mold_sensors_count", 0),
+        "voc": room.get("voc"),
+        "formaldehyde": room.get("formaldehyde"),
+        "voc_sensors_count": room.get("voc_sensors_count", 0),
+        "formaldehyde_sensors_count": room.get("formaldehyde_sensors_count", 0),
+        # Configured sensors that gave no reading (drives the unknown verdict).
+        "temperature_sensors_missing": room.get("temperature_sensors_missing", 0),
+        "humidity_sensors_missing": room.get("humidity_sensors_missing", 0),
+        "co2_sensors_missing": room.get("co2_sensors_missing", 0),
+        "voc_sensors_missing": room.get("voc_sensors_missing", 0),
+        "formaldehyde_sensors_missing": room.get("formaldehyde_sensors_missing", 0),
+        "pressure_sensors_missing": room.get("pressure_sensors_missing", 0),
+        "pm1_0_sensors_missing": room.get("pm1_0_sensors_missing", 0),
+        "pm2_5_sensors_missing": room.get("pm2_5_sensors_missing", 0),
+        "pm10_0_sensors_missing": room.get("pm10_0_sensors_missing", 0),
+        "mold_sensors_missing": room.get("mold_sensors_missing", 0),
     }
 
 

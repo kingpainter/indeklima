@@ -12,6 +12,9 @@
 - **VOC:** sensors reporting ppb are converted to mg/m³ using toluene (M = 92.14 g/mol, 20 °C). The default limit is lowered from 3.0 to 0.3 mg/m³.
 - **Devices:** room areas are set after device creation, because `async_get_or_create()` no longer accepts `area_id`. The room-to-hub link uses `via_device_id`, which removes the Home Assistant deprecation warning.
 - **PM2.5:** `device_class` set to `pm25`.
+- **WebSocket:** room payload includes the `*_sensors_missing` counters, `voc` and `formaldehyde`.
+
+Full changelog: [`CHANGELOG_v2_18_0.md`](CHANGELOG_v2_18_0.md)
 
 ### [2.12.0] - 2026-11-29
 
