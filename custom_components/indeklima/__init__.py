@@ -1,6 +1,6 @@
 """Indeklima integration for Home Assistant.
 
-Version: 2.19.1
+Version: 2.20.0
 """
 from __future__ import annotations
 
@@ -126,6 +126,7 @@ from .const import (
 from .panel import async_register_panel, async_unregister_panel, async_unregister_cards_resource
 from .websocket import async_register_websocket_commands
 from .house_voice import HvMemory, HvStatus, async_send_briefing
+from .house_voice_hello import HouseVoiceHello
 from .repairs import (
     raise_coordinator_failed_issue,
     clear_coordinator_failed_issue,
@@ -220,6 +221,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Register dehumidifier button listeners
     coordinator.async_setup_dehumidifier_listeners()
 
+    # House Voice: say hello now and keep saying hello at the interval (contract v2.1, section 8.3)
+    coordinator.hv_hello = HouseVoiceHello(hass, entry.title)
+    await coordinator.hv_hello.async_start()
+
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
     _LOGGER.info("Indeklima integration v%s setup completed", __version__)
@@ -274,6 +279,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if coordinator is not None:
         coordinator.async_unload_dehumidifier_listeners()
 
+    # Stop the House Voice hello timer and its sensor listener
+    if coordinator is not None and coordinator.hv_hello is not None:
+        coordinator.hv_hello.async_stop()
+
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -296,6 +305,8 @@ class IndeklimaDataCoordinator(DataUpdateCoordinator):
         # House Voice: what was already spoken, and what the last push did
         self.hv_memory = HvMemory()
         self.hv_status = HvStatus()
+        # House Voice hello: registered only after an answered hello (contract v2.1)
+        self.hv_hello: HouseVoiceHello | None = None
 
         # Get thresholds from options
         self.humidity_summer_max = entry.options.get(

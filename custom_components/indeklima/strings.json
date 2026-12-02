@@ -36,7 +36,9 @@
           "quiet_hours_start": "Quiet hours start (override, optional)",
           "quiet_hours_end": "Quiet hours end (override, optional)",
           "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
-          "area_id": "Area"
+          "area_id": "Area",
+          "house_voice_speaker": "House Voice speaker (optional, otherwise matched by area name)",
+          "presence_sensor": "Presence sensor (optional, PIR)"
         }
       },
       "window_config": {
@@ -130,7 +132,9 @@
           "quiet_hours_start": "Quiet hours start (override, optional)",
           "quiet_hours_end": "Quiet hours end (override, optional)",
           "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
-          "area_id": "Area"
+          "area_id": "Area",
+          "house_voice_speaker": "House Voice speaker (optional, otherwise matched by area name)",
+          "presence_sensor": "Presence sensor (optional, PIR)"
         }
       },
       "edit_room": {
@@ -154,7 +158,9 @@
           "quiet_hours_start": "Quiet hours start (override, optional)",
           "quiet_hours_end": "Quiet hours end (override, optional)",
           "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
-          "area_id": "Area"
+          "area_id": "Area",
+          "house_voice_speaker": "House Voice speaker (optional, otherwise matched by area name)",
+          "presence_sensor": "Presence sensor (optional, PIR)"
         }
       },
       "weather_config": {
@@ -170,6 +176,13 @@
         "data": {
           "quiet_hours_start": "Quiet hours start (hour, 0-23)",
           "quiet_hours_end": "Quiet hours end (hour, 0-23)"
+        }
+      },
+      "voice": {
+        "title": "House Voice Speakers",
+        "description": "{info}",
+        "data": {
+          "hv_fallback_speaker": "Fallback speaker"
         }
       }
     }
