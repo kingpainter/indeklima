@@ -103,6 +103,8 @@ class HouseVoiceHello:
         """Seconds between hellos, read from the sensor and kept in the allowed range. Default 600."""
         state = self.hass.states.get(HV_STATE_ENTITY)
         raw = state.attributes.get("interval") if state is not None else None
+        if raw is None:
+            return HV_DEFAULT_INTERVAL
         try:
             seconds = int(raw)
         except (TypeError, ValueError):
@@ -152,7 +154,8 @@ class HouseVoiceHello:
         if self._stopped:
             return
 
-        if not self._sensor_valid():
+        state = self.hass.states.get(HV_STATE_ENTITY)
+        if state is None or state.state not in HV_VALID_STATES:
             self.registered = False
             if not self._waiting_logged:
                 self._waiting_logged = True
@@ -160,7 +163,6 @@ class HouseVoiceHello:
             return
         self._waiting_logged = False
 
-        state = self.hass.states.get(HV_STATE_ENTITY)
         supported = state.attributes.get("supported_contracts") or []
         if HV_CONTRACT not in supported:
             self.registered = False

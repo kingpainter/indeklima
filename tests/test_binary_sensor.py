@@ -37,7 +37,7 @@ def test_follows_registered_state():
 
 def test_is_connectivity_on_the_hub_device():
     sensor = _sensor(_hello())
-    assert IndeklimaHouseVoiceConnected._attr_device_class == BinarySensorDeviceClass.CONNECTIVITY
+    assert sensor.device_class == BinarySensorDeviceClass.CONNECTIVITY
     assert sensor._attr_unique_id == "entry1_hv_connected"
     assert sensor._attr_device_info["identifiers"] == {(DOMAIN, "entry1_hub")}
 

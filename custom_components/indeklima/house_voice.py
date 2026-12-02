@@ -313,7 +313,7 @@ def _room_speaker(room: dict[str, Any], speakers: list[dict[str, Any]]) -> str |
     """
     override = room.get(CONF_ROOM_SPEAKER)
     if override and _speaker_online(override, speakers):
-        return override
+        return str(override)
     name = str(room.get("name") or "").strip().casefold()
     if not name:
         return None

@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from custom_components.indeklima import house_voice
+from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER
 from custom_components.indeklima.house_voice import (
     HvStatus,
     async_send_briefing,
@@ -214,11 +215,24 @@ def _hass(*, has_service: bool = True, response: object = None) -> MagicMock:
     hass.config.language = "da"
     hass.services.has_service.return_value = has_service
     hass.services.async_call = AsyncMock(return_value=response)
+    # House Voice state with one online speaker, read by the speaker choice (contract v2.1, section 6.1)
+    sensor = SimpleNamespace(
+        state="ready",
+        attributes={"speakers": [{"entity_id": "media_player.stue", "area": "Stue", "online": True}]},
+        last_changed=T0,
+    )
+    hass.states.get = MagicMock(side_effect=lambda entity_id: sensor if entity_id == "sensor.house_voice_state" else None)
     return hass
 
 
 def _coordinator() -> SimpleNamespace:
-    return SimpleNamespace(hv_texts=SEND_TEXTS, rooms=[], data={})
+    return SimpleNamespace(
+        hv_texts=SEND_TEXTS,
+        rooms=[],
+        data={},
+        hv_hello=SimpleNamespace(registered=True),
+        entry=SimpleNamespace(options={CONF_HV_FALLBACK_SPEAKER: "media_player.stue"}),
+    )
 
 
 def _use_signals(monkeypatch: pytest.MonkeyPatch, rooms: list[RoomSignal], house: HouseSignal) -> None:
