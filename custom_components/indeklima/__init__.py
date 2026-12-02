@@ -1,6 +1,6 @@
 """Indeklima integration for Home Assistant.
 
-Version: 2.20.1
+Version: 2.21.0
 """
 from __future__ import annotations
 

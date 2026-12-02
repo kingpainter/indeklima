@@ -226,7 +226,10 @@ def decide_items(
 HV_DRY_RUN = True
 HV_DOMAIN = "house_voice"
 HV_SERVICE = "push_briefing"
-HV_RESULTS = ("spoken", "dropped_quiet_hours", "dropped_nobody_home", "rejected")
+# Contract v2.3, section 3.3: when True, House Voice checks the packet and speaks nothing.
+# Separate from HV_DRY_RUN above: HV_DRY_RUN keeps Indeklima from calling House Voice at all.
+HV_CONTRACT_DRY_RUN = False
+HV_RESULTS = ("spoken", "dry_run", "dropped_quiet_hours", "dropped_nobody_home", "rejected")
 
 
 @dataclass
@@ -282,6 +285,8 @@ def _record_result(status: HvStatus, response: Any, now: datetime) -> None:
     status.last_error = None
     if result == "spoken":
         _LOGGER.info("House Voice spoke the briefing")
+    elif result == "dry_run":
+        _LOGGER.info("House Voice dry run ok, nothing spoken: %s", response.get("text"))
     else:
         _LOGGER.info("House Voice dropped the briefing: %s", result)
 
@@ -421,13 +426,18 @@ async def async_send_briefing(
             _LOGGER.warning("House Voice is not loaded; Indeklima keeps running without speech")
         return
 
-    # Section 8.4: on not_registered, say hello again and send once more. Only one retry.
+    # Section 8.4: on not_registered, say hello again and send once more.
+    # On unknown_speaker (section 5), choose the speakers again and send once more if they changed.
+    # One retry at most.
     for attempt in range(2):
+        payload: dict[str, Any] = {"packet": packet, "speakers": speakers}
+        if HV_CONTRACT_DRY_RUN:
+            payload["dry_run"] = True
         try:
             response = await hass.services.async_call(
                 HV_DOMAIN,
                 HV_SERVICE,
-                {"packet": packet, "speakers": speakers},
+                payload,
                 blocking=True,
                 return_response=True,
             )
@@ -435,12 +445,19 @@ async def async_send_briefing(
             status.last_error = str(err)
             _LOGGER.error("House Voice push failed: %s", err)
             return
-        if attempt == 0 and isinstance(response, dict) and response.get("error") == "not_registered":
+        error = response.get("error") if isinstance(response, dict) else None
+        if attempt == 0 and error == "not_registered":
             hello.mark_unregistered()
             await hello.async_hello()
             if hello.registered:
                 continue
             status.last_error = "not_registered: House Voice did not accept the hello"
             return
+        if attempt == 0 and error == "unknown_speaker":
+            fresh = _speakers_for_push(hass, coordinator, now)
+            if fresh and fresh != speakers:
+                _LOGGER.info("House Voice does not know the speaker, choosing again")
+                speakers = fresh
+                continue
         _record_result(status, response, now)
         return

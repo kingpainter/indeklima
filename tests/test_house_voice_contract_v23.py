@@ -1,0 +1,101 @@
+"""House Voice contract v2.3: dry_run in the push, the dry_run result and unknown_speaker (sections 3.3 and 5)."""
+from __future__ import annotations
+
+from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
+from custom_components.indeklima import house_voice
+from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, STATUS_GOOD
+from custom_components.indeklima.house_voice import (
+    HouseSignal,
+    HvItem,
+    HvMemory,
+    HvStatus,
+    async_send_briefing,
+)
+
+NOW = datetime(2026, 12, 2, 21, 0)
+ITEMS = [HvItem("alarm", "Stue er i kritisk tilstand.")]
+
+
+def _hass(response: object = None, side_effect: list | None = None) -> MagicMock:
+    hass = MagicMock()
+    hass.config.language = "da"
+    hass.services.has_service.return_value = True
+    hass.services.async_call = AsyncMock(return_value=response, side_effect=side_effect)
+    sensor = SimpleNamespace(
+        state="ready",
+        attributes={"speakers": [{"entity_id": "media_player.stue", "area": "Stue", "online": True}]},
+        last_changed=NOW,
+    )
+    hass.states.get = MagicMock(side_effect=lambda entity_id: sensor if entity_id == "sensor.house_voice_state" else None)
+    return hass
+
+
+def _coordinator() -> SimpleNamespace:
+    return SimpleNamespace(
+        hv_texts={"k": "v"},
+        rooms=[],
+        data={},
+        hv_hello=SimpleNamespace(registered=True),
+        entry=SimpleNamespace(options={CONF_HV_FALLBACK_SPEAKER: "media_player.stue"}),
+    )
+
+
+@pytest.fixture
+def live(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sending is on, and the packet is fixed so only the push is under test."""
+    monkeypatch.setattr(house_voice, "HV_DRY_RUN", False)
+    monkeypatch.setattr(house_voice, "build_signals", lambda coordinator, texts: ([], HouseSignal(level=STATUS_GOOD)))
+    monkeypatch.setattr(house_voice, "decide_items", lambda rooms, house, memory, now: list(ITEMS))
+
+
+async def test_dry_run_result_is_counted_and_is_not_an_error(live: None) -> None:
+    hass = _hass(response={"result": "dry_run", "text": "Stue er i kritisk tilstand."})
+    status = HvStatus()
+    await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
+    assert status.results == {"dry_run": 1}
+    assert status.last_error is None
+
+
+async def test_push_has_no_dry_run_field_by_default(live: None) -> None:
+    hass = _hass(response={"result": "spoken"})
+    await async_send_briefing(hass, _coordinator(), HvMemory(), HvStatus(), NOW)
+    payload = hass.services.async_call.call_args.args[2]
+    assert "dry_run" not in payload
+
+
+async def test_contract_dry_run_flag_is_sent_with_the_push(live: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(house_voice, "HV_CONTRACT_DRY_RUN", True)
+    hass = _hass(response={"result": "dry_run", "text": "Stue er i kritisk tilstand."})
+    status = HvStatus()
+    await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
+    payload = hass.services.async_call.call_args.args[2]
+    assert payload["dry_run"] is True
+    assert payload["speakers"] == ["media_player.stue"]
+    assert status.results == {"dry_run": 1}
+
+
+async def test_unknown_speaker_chooses_again_and_sends_once(live: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    hass = _hass(side_effect=[{"result": "rejected", "error": "unknown_speaker"}, {"result": "spoken"}])
+    choices = iter([["media_player.gone"], ["media_player.stue"]])
+    monkeypatch.setattr(house_voice, "_speakers_for_push", lambda hass, coordinator, now: next(choices))
+    status = HvStatus()
+    await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
+    assert hass.services.async_call.await_count == 2
+    second_payload = hass.services.async_call.call_args.args[2]
+    assert second_payload["speakers"] == ["media_player.stue"]
+    assert status.results == {"spoken": 1}
+
+
+async def test_unknown_speaker_with_the_same_choice_is_recorded_not_retried(live: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    hass = _hass(side_effect=[{"result": "rejected", "error": "unknown_speaker"}])
+    monkeypatch.setattr(house_voice, "_speakers_for_push", lambda hass, coordinator, now: ["media_player.stue"])
+    status = HvStatus()
+    await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
+    assert hass.services.async_call.await_count == 1
+    assert status.results == {"rejected": 1}
+    assert status.last_error == "unknown_speaker"

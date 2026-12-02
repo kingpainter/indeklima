@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.20.1
+## Current Version: 2.21.0
+
+### [2.21.0] - 2026-12-02
+
+**Type:** Feature Release — House Voice contract v2.3: dry run and unknown speaker
+
+- **Contract dry run:** `HV_CONTRACT_DRY_RUN` (default `False`) sends `dry_run: true` with each push. House Voice checks the packet, quiet hours, presence and speakers, and speaks nothing. This lets a live test run against House Voice without sound. It is separate from `HV_DRY_RUN`, which keeps Indeklima from calling House Voice at all.
+- **Result `dry_run`:** counted and logged as a successful check. It is not treated as a played message, and no error is recorded.
+- **Unknown speaker:** when House Voice answers `unknown_speaker`, Indeklima chooses the speakers again and sends once more, if the choice has changed. Otherwise it records the result.
+- **Tests:** new `tests/test_house_voice_contract_v23.py`.
+- **Unchanged:** `HV_DRY_RUN` stays True. Nothing is sent to House Voice by default.
 
 ### [2.20.1] - 2026-12-02
 
