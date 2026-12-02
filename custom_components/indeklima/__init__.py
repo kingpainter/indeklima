@@ -1,6 +1,6 @@
 """Indeklima integration for Home Assistant.
 
-Version: 2.20.0
+Version: 2.20.1
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ from .repairs import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 # Sensors are converted to mg/m³ (the unit of the limits).
 # Formaldehyde reported in micrograms per cubic metre: divide by 1000.
@@ -212,6 +212,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if (area := room.get(CONF_ROOM_AREA_ID)) and device.area_id != area:
             device_registry.async_update_device(device.id, area_id=area)
 
+    # House Voice hello is created before the platforms, so the binary sensor can listen to it
+    coordinator.hv_hello = HouseVoiceHello(hass, entry.title)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # ── Register panel and WebSocket API (v2.4.0) ──────────────────────────
@@ -222,7 +225,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.async_setup_dehumidifier_listeners()
 
     # House Voice: say hello now and keep saying hello at the interval (contract v2.1, section 8.3)
-    coordinator.hv_hello = HouseVoiceHello(hass, entry.title)
     await coordinator.hv_hello.async_start()
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))

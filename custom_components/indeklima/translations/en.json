@@ -175,6 +175,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "hv_connected": {
+        "name": "House Voice connected"
+      }
+    },
     "sensor": {
       "humidity_avg": {
         "name": "Average humidity"

@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.20.0
+## Current Version: 2.20.1
+
+### [2.20.1] - 2026-12-02
+
+**Type:** Patch — House Voice connection sensor
+
+- **New entity:** `binary_sensor.indeklima_hub_house_voice_connected` ("House Voice connected") on the hub device. It is on when House Voice has accepted Indeklima's last hello, and off otherwise.
+- **Updates at once:** the sensor is written as soon as the hello state changes, not on the next poll.
+- **Hello:** `HouseVoiceHello.registered` now notifies listeners when it changes. The hello object is created before the platforms, so the sensor can listen to it.
+- **Tests:** new `tests/test_binary_sensor.py`.
+- **Unchanged:** `HV_DRY_RUN` stays True. Nothing new is sent to House Voice.
 
 ### [2.20.0] - 2026-12-02
 

@@ -11,6 +11,7 @@ Home Assistant restarts.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -44,12 +45,37 @@ class HouseVoiceHello:
         """Store the display name shown in the House Voice panel."""
         self.hass = hass
         self._name = name
-        self.registered = False
+        self._registered = False
+        self._listeners: list[Callable[[], None]] = []
         self._unsub_timer: Any = None
         self._unsub_state: Any = None
         self._stopped = False
         self._contract_refused = False
         self._waiting_logged = False
+
+    @property
+    def registered(self) -> bool:
+        """True after an answered hello, until the integration is stopped or House Voice refuses."""
+        return self._registered
+
+    @registered.setter
+    def registered(self, value: bool) -> None:
+        """Set the state and tell the listeners (the binary sensor) when it changes."""
+        if value == self._registered:
+            return
+        self._registered = value
+        for listener in list(self._listeners):
+            listener()
+
+    def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        """Call listener when `registered` changes. Returns a function that removes it again."""
+        self._listeners.append(listener)
+
+        def _remove() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _remove
 
     async def async_start(self) -> None:
         """Watch the House Voice sensor and say hello now if it is ready."""
