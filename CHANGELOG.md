@@ -1,6 +1,20 @@
 # Indeklima - Version History
 
-## Current Version: 2.19.1
+## Current Version: 2.20.0
+
+### [2.20.0] - 2026-12-02
+
+**Type:** Feature Release — House Voice contract v2.1: hello, speaker choice and gates
+
+- **Hello:** Indeklima says hello to House Voice (`house_voice.register_integration`) on startup and every `interval` seconds from `sensor.house_voice_state`. Only `accepted: true` counts. If `supported_contracts` does not contain 1, Indeklima logs once and waits until restart.
+- **Gates:** no push while House Voice is `away` or `quiet_hours`, before an answered hello, or when no speaker is chosen. `sensor.house_voice_state` `unavailable` or `unknown` is treated as not ready.
+- **Speaker choice:** the room with the highest severity (not good) is spoken to on its own speaker, if someone is there. A room speaker is the override (`house_voice_speaker`) if it is online, otherwise the one online speaker whose `area` matches the room name. Two speakers in the same area need the override. Otherwise the hub fallback speaker (`hv_fallback_speaker`) is used if online, else the briefing is dropped and logged.
+- **Presence:** a room with a presence sensor (`presence_sensor`) counts as occupied when the sensor is `on`, has been `off` for 600 s or less, or is `unknown`/`unavailable`. A room without a presence sensor is always occupied.
+- **Push:** the packet is sent with `speakers` (contract section 3.4). On `error: not_registered` Indeklima says hello again and sends once more. There is no third attempt.
+- **Config flow:** each room can set its speaker and presence sensor. The hub options have a new step **House Voice Speakers** for the fallback speaker.
+- **Dry run still on:** `HV_DRY_RUN = True`. Nothing is pushed to House Voice until live testing is checked.
+- **Known limitation:** the hub fallback speaker cannot be cleared once set, because options are merged.
+- **Open with House Voice:** `speakers` is not yet listed in contract section 6.2.
 
 ### [2.19.1] - 2026-12-01
 

@@ -1,4 +1,4 @@
-"""Briefing packets for House Voice (contract v2, section 4).
+"""Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
 change detection and cooldown are separate steps.
@@ -16,7 +16,16 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 
-from .const import STATUS_CRITICAL, STATUS_GOOD, STATUS_WARNING
+from .const import (
+    CONF_HV_FALLBACK_SPEAKER,
+    CONF_ROOM_PIR,
+    CONF_ROOM_SPEAKER,
+    HV_PRESENCE_WINDOW_SECONDS,
+    STATUS_CRITICAL,
+    STATUS_GOOD,
+    STATUS_WARNING,
+)
+from .house_voice_hello import HV_STATE_ENTITY
 
 if TYPE_CHECKING:
     from . import IndeklimaDataCoordinator
@@ -277,6 +286,91 @@ def _record_result(status: HvStatus, response: Any, now: datetime) -> None:
         _LOGGER.info("House Voice dropped the briefing: %s", result)
 
 
+# ── Speaker choice (contract section 3.4: the caller always names the speakers) ──
+# Sensor states that drop every push (section 6.1).
+HV_STATE_BLOCKED = ("away", "quiet_hours")
+
+
+def _online_speakers(attributes: Any) -> list[dict[str, Any]]:
+    """Speakers from sensor.house_voice_state that are online. Offline ones are never chosen."""
+    speakers = attributes.get("speakers") or []
+    return [
+        speaker
+        for speaker in speakers
+        if isinstance(speaker, dict) and speaker.get("online") is True and speaker.get("entity_id")
+    ]
+
+
+def _speaker_online(entity_id: str, speakers: list[dict[str, Any]]) -> bool:
+    """True when the entity is in the list of online speakers."""
+    return any(speaker.get("entity_id") == entity_id for speaker in speakers)
+
+
+def _room_speaker(room: dict[str, Any], speakers: list[dict[str, Any]]) -> str | None:
+    """The room's speaker: the chosen override if it is online, otherwise the one whose area is the room's name.
+
+    Two speakers in the same area are ambiguous, so the room then needs an override.
+    """
+    override = room.get(CONF_ROOM_SPEAKER)
+    if override and _speaker_online(override, speakers):
+        return override
+    name = str(room.get("name") or "").strip().casefold()
+    if not name:
+        return None
+    matches = [
+        speaker["entity_id"]
+        for speaker in speakers
+        if str(speaker.get("area") or "").strip().casefold() == name
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _room_active(hass: HomeAssistant, room: dict[str, Any], now: datetime) -> bool:
+    """True when the room has no presence sensor, or it is on, or went off within the presence window.
+
+    An unknown or unavailable sensor counts as active, so a broken sensor never silences a room.
+    """
+    sensor = room.get(CONF_ROOM_PIR)
+    if not sensor:
+        return True
+    state = hass.states.get(sensor)
+    if state is None or state.state in ("unknown", "unavailable"):
+        return True
+    if state.state == "on":
+        return True
+    return now - state.last_changed <= timedelta(seconds=HV_PRESENCE_WINDOW_SECONDS)
+
+
+def _worst_room(rooms_data: dict[str, Any]) -> str | None:
+    """Name of the room with the highest severity among the rooms that are not good."""
+    problem = {name: data for name, data in rooms_data.items() if data.get("status") != STATUS_GOOD}
+    if not problem:
+        return None
+    return max(problem, key=lambda name: problem[name].get("severity", 0.0))
+
+
+def _speakers_for_push(hass: HomeAssistant, coordinator: Any, now: datetime) -> list[str]:
+    """Choose the speaker for this briefing. An empty list means nothing is spoken.
+
+    The room with the highest severity is spoken to, on its speaker, when someone is
+    there. Otherwise, and when the room has no speaker, the hub fallback speaker is used.
+    """
+    state = hass.states.get(HV_STATE_ENTITY)
+    if state is None:
+        return []
+    speakers = _online_speakers(state.attributes)
+    room_name = _worst_room((coordinator.data or {}).get("rooms", {}))
+    room = next((r for r in coordinator.rooms if r.get("name") == room_name), None) if room_name else None
+    if room is not None and _room_active(hass, room, now):
+        target = _room_speaker(room, speakers)
+        if target:
+            return [target]
+    fallback = coordinator.entry.options.get(CONF_HV_FALLBACK_SPEAKER)
+    if fallback and _speaker_online(fallback, speakers):
+        return [fallback]
+    return []
+
+
 async def async_send_briefing(
     hass: HomeAssistant,
     coordinator: IndeklimaDataCoordinator,
@@ -285,9 +379,23 @@ async def async_send_briefing(
     now: datetime,
 ) -> None:
     """Decide, validate and push this cycle's briefing. Errors are logged, never raised."""
+    hello = getattr(coordinator, "hv_hello", None)
+    if hello is None or not hello.registered:
+        return  # no answered hello yet: House Voice does not accept pushes from us (section 8.4)
+
+    state = hass.states.get(HV_STATE_ENTITY)
+    if state is not None and state.state in HV_STATE_BLOCKED:
+        _LOGGER.info("House Voice is %s, briefing not sent", state.state)
+        return
+
     texts = coordinator.hv_texts
     if not texts:
         return  # the sensor platform has not loaded the texts yet
+
+    speakers = _speakers_for_push(hass, coordinator, now)
+    if not speakers:
+        _LOGGER.info("No online speaker for the briefing (room or fallback), briefing not sent")
+        return
 
     rooms, house = build_signals(coordinator, texts)
     items = decide_items(rooms, house, memory, now)
@@ -303,7 +411,7 @@ async def async_send_briefing(
         return
 
     if HV_DRY_RUN:
-        _LOGGER.info("House Voice dry run, briefing not sent: %s", packet)
+        _LOGGER.info("House Voice dry run, briefing not sent: %s to %s", packet, speakers)
         return
 
     if not hass.services.has_service(HV_DOMAIN, HV_SERVICE):
@@ -313,16 +421,26 @@ async def async_send_briefing(
             _LOGGER.warning("House Voice is not loaded; Indeklima keeps running without speech")
         return
 
-    try:
-        response = await hass.services.async_call(
-            HV_DOMAIN,
-            HV_SERVICE,
-            {"packet": packet},
-            blocking=True,
-            return_response=True,
-        )
-    except Exception as err:  # noqa: BLE001 -- a failed push must not break the sensor update
-        status.last_error = str(err)
-        _LOGGER.error("House Voice push failed: %s", err)
+    # Section 8.4: on not_registered, say hello again and send once more. Only one retry.
+    for attempt in range(2):
+        try:
+            response = await hass.services.async_call(
+                HV_DOMAIN,
+                HV_SERVICE,
+                {"packet": packet, "speakers": speakers},
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001 -- a failed push must not break the sensor update
+            status.last_error = str(err)
+            _LOGGER.error("House Voice push failed: %s", err)
+            return
+        if attempt == 0 and isinstance(response, dict) and response.get("error") == "not_registered":
+            hello.mark_unregistered()
+            await hello.async_hello()
+            if hello.registered:
+                continue
+            status.last_error = "not_registered: House Voice did not accept the hello"
+            return
+        _record_result(status, response, now)
         return
-    _record_result(status, response, now)

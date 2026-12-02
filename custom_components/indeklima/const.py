@@ -1,12 +1,12 @@
 """Constants for Indeklima integration.
 
-Version: 2.19.1
+Version: 2.20.0
 """
 from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "2.19.1"
+__version__ = "2.20.0"
 
 DOMAIN: Final = "indeklima"
 
@@ -66,6 +66,16 @@ CONF_ROOM_ID: Final = "room_id"
 # PM filter auto-off duration (per room, stored on the room dict)
 CONF_PM_FILTER_DEVICE: Final = "pm_filter_device"
 CONF_PM_FILTER_ON_DURATION: Final = "pm_filter_on_duration"
+
+# House Voice speaker routing (contract v2.1). Per room, stored on the room dict:
+# the speaker to use for the room (optional override; otherwise matched by area name)
+# and an optional presence/PIR sensor that tells whether anyone is in the room.
+CONF_ROOM_SPEAKER: Final = "house_voice_speaker"
+CONF_ROOM_PIR: Final = "presence_sensor"
+# Hub-level fallback speaker, used when the room has no speaker or no activity (entry.options)
+CONF_HV_FALLBACK_SPEAKER: Final = "hv_fallback_speaker"
+# A room counts as occupied for this many seconds after its presence sensor went off
+HV_PRESENCE_WINDOW_SECONDS: Final = 600
 # ── Defaults ──────────────────────────────────────────────────────────────────
 DEFAULT_HUMIDITY_SUMMER_MAX: Final = 60   # %
 DEFAULT_HUMIDITY_WINTER_MAX: Final = 55   # %

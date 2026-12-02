@@ -20,6 +20,9 @@ from .const import (
     CONF_ROOMS,
     CONF_ROOM_AREA_ID,
     CONF_ROOM_ID,
+    CONF_ROOM_SPEAKER,
+    CONF_ROOM_PIR,
+    CONF_HV_FALLBACK_SPEAKER,
     get_room_id,
     normalize_room_id,
     CONF_HUMIDITY_SENSORS,
@@ -180,8 +183,8 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if val:
                     self._temp_room_config[key] = val if isinstance(val, list) else [val]
             
-            # Store devices - ONLY if valid
-            for key in [CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON]:
+            # Store devices - ONLY if valid (House Voice speaker and presence sensor are devices too)
+            for key in [CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_ROOM_SPEAKER, CONF_ROOM_PIR]:
                 val = user_input.get(key)
                 if val and isinstance(val, str) and "." in val:
                     self._temp_room_config[key] = val
@@ -314,6 +317,17 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ),
         }
         
+        # House Voice: speaker for this room (optional, otherwise matched by its area name)
+        # and an optional presence sensor (PIR) that tells whether anyone is in the room
+        schema_dict[vol.Optional(
+            CONF_ROOM_SPEAKER,
+            description={"suggested_value": defaults.get(CONF_ROOM_SPEAKER)},
+        )] = selector.EntitySelector(selector.EntitySelectorConfig(domain=["media_player"]))
+        schema_dict[vol.Optional(
+            CONF_ROOM_PIR,
+            description={"suggested_value": defaults.get(CONF_ROOM_PIR)},
+        )] = selector.EntitySelector(selector.EntitySelectorConfig(domain=["binary_sensor"]))
+
         # Add device selectors - NO default if value doesn't exist
         if CONF_DEHUMIDIFIER in defaults and defaults[CONF_DEHUMIDIFIER]:
             schema_dict[vol.Optional(CONF_DEHUMIDIFIER, default=defaults[CONF_DEHUMIDIFIER])] = selector.EntitySelector(
@@ -425,6 +439,8 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                 return await self.async_step_weather_config()
             elif menu_choice == "quiet_hours":
                 return await self.async_step_quiet_hours()
+            elif menu_choice == "voice":
+                return await self.async_step_voice()
 
         return self.async_show_form(
             step_id="main_menu",
@@ -436,6 +452,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                             selector.SelectOptionDict(label="\U0001f3e0 Administrer rum", value="rooms"),
                             selector.SelectOptionDict(label="\u2601\ufe0f Vejr integration", value="weather"),
                             selector.SelectOptionDict(label="Stilletid (affugter)", value="quiet_hours"),
+                            selector.SelectOptionDict(label="Højttalere (House Voice)", value="voice"),
                         ],
                         mode=selector.SelectSelectorMode.LIST,
                     )
@@ -469,6 +486,27 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             }),
             description_placeholders={
                 "info": "Affugtere tændes ikke automatisk i dette tidsrum, medmindre mold-risiko er høj eller kritisk. Enkelte rum kan overstyre dette individuelt."
+            },
+        )
+
+    async def async_step_voice(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Hub fallback speaker for House Voice briefings.
+
+        Used when a room has no online speaker, or nobody is in the room. Rooms set their own speaker in the room settings.
+        """
+        if user_input is not None:
+            return self.async_create_entry(title="", data={**self._config_entry.options, **user_input})
+
+        return self.async_show_form(
+            step_id="voice",
+            data_schema=vol.Schema({
+                vol.Optional(
+                    CONF_HV_FALLBACK_SPEAKER,
+                    description={"suggested_value": self._config_entry.options.get(CONF_HV_FALLBACK_SPEAKER)},
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["media_player"])),
+            }),
+            description_placeholders={
+                "info": "Briefinger fra House Voice spilles her, når rummet med problemet ikke har en højttaler eller ingen er i rummet."
             },
         )
 
@@ -543,6 +581,11 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             self._temp_room_config[CONF_ROOM_ID] = normalize_room_id(user_input["name"])
             if area := user_input.get(CONF_ROOM_AREA_ID):
                 self._temp_room_config[CONF_ROOM_AREA_ID] = area
+            # House Voice speaker override and presence sensor (both optional)
+            for key in [CONF_ROOM_SPEAKER, CONF_ROOM_PIR]:
+                val = user_input.get(key)
+                if val and isinstance(val, str) and "." in val:
+                    self._temp_room_config[key] = val
             
             for key in [CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS]:
                 val = user_input.get(key)
@@ -593,6 +636,11 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         """Edit an existing room - step 1."""
         if user_input is not None:
             self._temp_room_config = {"name": user_input["name"]}
+            # House Voice speaker override and presence sensor (both optional)
+            for key in [CONF_ROOM_SPEAKER, CONF_ROOM_PIR]:
+                val = user_input.get(key)
+                if val and isinstance(val, str) and "." in val:
+                    self._temp_room_config[key] = val
             # Renaming keeps the stored room ID, so entities and devices keep their IDs
             self._temp_room_config[CONF_ROOM_ID] = get_room_id(self._rooms[self._selected_index()])
             if area := user_input.get(CONF_ROOM_AREA_ID):

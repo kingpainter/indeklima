@@ -36,7 +36,9 @@
           "quiet_hours_start": "Stilletid start (overstyring, valgfri)",
           "quiet_hours_end": "Stilletid slut (overstyring, valgfri)",
           "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)",
-          "area_id": "Område"
+          "area_id": "Område",
+          "house_voice_speaker": "House Voice-højttaler (valgfri, ellers findes den via områdenavn)",
+          "presence_sensor": "Tilstedeværelsessensor (valgfri, PIR)"
         }
       },
       "window_config": {
@@ -130,7 +132,9 @@
           "quiet_hours_start": "Stilletid start (overstyring, valgfri)",
           "quiet_hours_end": "Stilletid slut (overstyring, valgfri)",
           "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)",
-          "area_id": "Område"
+          "area_id": "Område",
+          "house_voice_speaker": "House Voice-højttaler (valgfri, ellers findes den via områdenavn)",
+          "presence_sensor": "Tilstedeværelsessensor (valgfri, PIR)"
         }
       },
       "edit_room": {
@@ -154,7 +158,9 @@
           "quiet_hours_start": "Stilletid start (overstyring, valgfri)",
           "quiet_hours_end": "Stilletid slut (overstyring, valgfri)",
           "led_critical_severity": "LED rød-alarm-tærskel (overstyring, valgfri, 1-100)",
-          "area_id": "Område"
+          "area_id": "Område",
+          "house_voice_speaker": "House Voice-højttaler (valgfri, ellers findes den via områdenavn)",
+          "presence_sensor": "Tilstedeværelsessensor (valgfri, PIR)"
         }
       },
       "weather_config": {
@@ -170,6 +176,13 @@
         "data": {
           "quiet_hours_start": "Stilletid start (time, 0-23)",
           "quiet_hours_end": "Stilletid slut (time, 0-23)"
+        }
+      },
+      "voice": {
+        "title": "Højttalere til House Voice",
+        "description": "{info}",
+        "data": {
+          "hv_fallback_speaker": "Fallback-højttaler"
         }
       }
     }
