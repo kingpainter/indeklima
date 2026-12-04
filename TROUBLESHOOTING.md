@@ -675,7 +675,7 @@ Test if Indeklima loads
 
 **Diagnostic Steps:**
 
-1. Check the **House Voice connected** sensor on the hub. Off means House Voice has not accepted Indeklima's hello. Check that House Voice is loaded.
+1. Check the **House Voice connected** sensor on the hub. Off means House Voice has not accepted Indeklima's hello. Check that House Voice is loaded. To test the path, press **Send House Voice test briefing** on the hub. The button is only available while House Voice is connected.
 2. Download diagnostics (**Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**) and check `house_voice.last_result` and `house_voice.last_error`.
 3. `house_voice.contract_dry_run` shows whether Indeklima asks House Voice for a dry run. Whether House Voice speaks is set in House Voice. If its dry run mode is on, `last_result` is `dry_run`.
 

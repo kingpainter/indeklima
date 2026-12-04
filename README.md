@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.21.2-blue)
+![Version](https://img.shields.io/badge/version-2.22.0-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -96,6 +96,7 @@ Indeklima has no services or actions. Everything is read through sensors, attrib
 - Ventilation recommendation
 - Trends for humidity, CO₂ and severity (diagnostic entities)
 - House Voice connected (v2.20.1+): on when House Voice has accepted Indeklima's hello, so briefings can be sent
+- **Send House Voice test briefing** (v2.22.0+): a button, available only while House Voice is connected. It sends one fixed test briefing to one speaker: the fallback speaker, or the first online speaker
 
 **Per room** (device `Indeklima <room>`):
 

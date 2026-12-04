@@ -1,6 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 2.21.2
+## Current Version: 2.22.0
+
+### [2.22.0] - 2026-12-04
+
+**Type:** Feature Release — House Voice test briefing button
+
+- **New button:** `button.indeklima_hub_send_house_voice_test_briefing` on the hub device. It sends one fixed test briefing (`warn`, in the Home Assistant language) to one speaker: the fallback speaker if it is online, otherwise the first online speaker.
+- **Only while connected:** the button is unavailable until House Voice has accepted Indeklima's hello. It follows the same state as the House Voice connected sensor.
+- **Same path:** the test goes through the normal push and result handling. It does not change what was announced, so it does not block the next real briefing.
+- **Tests:** new `tests/test_button.py`.
 
 ### [2.21.2] - 2026-12-04
 

@@ -485,3 +485,61 @@ async def async_send_briefing(
         if result not in _KEEP_ANNOUNCED:
             _restore_memory(memory, snapshot)
         return
+
+
+# ── Test briefing (the hub button, only while House Voice is connected) ─────────────────────────
+HV_TEST_TEXTS = {
+    "da": "Dette er en testbriefing fra Indeklima.",
+    "en": "This is a test briefing from Indeklima.",
+}
+
+
+def _test_briefing_speaker(hass: HomeAssistant, coordinator: Any) -> str | None:
+    """The fallback speaker if it is online, otherwise the first online speaker. None if there is none."""
+    state = hass.states.get(HV_STATE_ENTITY)
+    speakers = _online_speakers(state.attributes) if state is not None else []
+    fallback = coordinator.entry.options.get(CONF_HV_FALLBACK_SPEAKER)
+    if fallback and _speaker_online(fallback, speakers):
+        return str(fallback)
+    return str(speakers[0]["entity_id"]) if speakers else None
+
+
+async def async_send_test_briefing(
+    hass: HomeAssistant,
+    coordinator: Any,
+    status: HvStatus,
+    now: datetime,
+) -> str:
+    """Send one fixed test briefing to one speaker. Returns the outcome, for the log.
+
+    It uses the same push and result handling as a real briefing. It does not change what was
+    announced, so it cannot block the next real briefing.
+    """
+    hello = getattr(coordinator, "hv_hello", None)
+    if hello is None or not hello.registered:
+        return "not connected to House Voice, nothing sent"
+    speaker = _test_briefing_speaker(hass, coordinator)
+    if speaker is None:
+        return "no online speaker, nothing sent"
+    if not hass.services.has_service(HV_DOMAIN, HV_SERVICE):
+        return f"{HV_DOMAIN}.{HV_SERVICE} is not registered, nothing sent"
+    language = (hass.config.language or "en").lower().split("-")[0]
+    text = HV_TEST_TEXTS.get(language, HV_TEST_TEXTS["en"])
+    packet = build_packet([HvItem(HV_WARN, text)], language)
+    payload: dict[str, Any] = {"packet": packet, "speakers": [speaker]}
+    if HV_CONTRACT_DRY_RUN:
+        payload["dry_run"] = True
+    try:
+        response = await hass.services.async_call(
+            HV_DOMAIN,
+            HV_SERVICE,
+            payload,
+            blocking=True,
+            return_response=True,
+        )
+    except Exception as err:  # noqa: BLE001 -- a failed test must not break Home Assistant
+        status.last_error = str(err)
+        _LOGGER.error("House Voice test briefing failed: %s", err)
+        return f"failed: {err}"
+    _record_result(status, response, now)
+    return status.last_result or status.last_error or "no result"

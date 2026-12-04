@@ -1,6 +1,6 @@
 """Indeklima integration for Home Assistant.
 
-Version: 2.21.2
+Version: 2.22.0
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ from .repairs import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
 
 # Sensors are converted to mg/m³ (the unit of the limits).
 # Formaldehyde reported in micrograms per cubic metre: divide by 1000.

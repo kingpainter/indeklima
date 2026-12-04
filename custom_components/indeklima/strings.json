@@ -193,6 +193,11 @@
         "name": "House Voice connected"
       }
     },
+    "button": {
+      "hv_test_briefing": {
+        "name": "Send House Voice test briefing"
+      }
+    },
     "sensor": {
       "humidity_avg": {
         "name": "Average humidity"
