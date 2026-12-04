@@ -49,7 +49,6 @@ def _coordinator() -> SimpleNamespace:
 @pytest.fixture
 def live(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sending is on, and the packet is fixed so only the push is under test."""
-    monkeypatch.setattr(house_voice, "HV_DRY_RUN", False)
     monkeypatch.setattr(house_voice, "build_signals", lambda coordinator, texts: ([], HouseSignal(level=STATUS_GOOD)))
     monkeypatch.setattr(house_voice, "decide_items", lambda rooms, house, memory, now: list(ITEMS))
 
@@ -102,12 +101,11 @@ async def test_unknown_speaker_with_the_same_choice_is_recorded_not_retried(live
     assert status.last_error == "unknown_speaker"
 
 
-# ── 2.21.1: a situation counts as announced only when House Voice speaks it ──────────────────
+# ── 2.21.2: a situation counts as announced only when House Voice speaks it ──────────────────
 
 
 def _real_decisions(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sending is on, and one critical room is the situation. decide_items is the real one."""
-    monkeypatch.setattr(house_voice, "HV_DRY_RUN", False)
     monkeypatch.setattr(
         house_voice,
         "build_signals",

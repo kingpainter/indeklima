@@ -669,20 +669,20 @@ Test if Indeklima loads
 
 ---
 
-### 10. House Voice Shows "Unknown" or Speech Is Not Heard
+### 10. Briefings Are Not Spoken
 
-**Symptom:** `hv_status` is `unknown` on a room or the house, or no briefing is spoken.
+**Symptom:** a room or the house is critical, but House Voice does not speak.
 
 **Diagnostic Steps:**
 
-1. `unknown` means a configured sensor is missing or unavailable, or there is no usable data. Check **Settings → System → Repairs** for `sensor_unavailable`.
-2. Speech is off by default. Download diagnostics (**Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**) and check `house_voice.dry_run`. `true` means briefings are only logged, not sent.
-3. If `dry_run` is `false` and nothing is spoken, check `house_voice.last_error`. A message that `house_voice.push_briefing` is not registered means House Voice is not loaded.
+1. Check the **House Voice connected** sensor on the hub. Off means House Voice has not accepted Indeklima's hello. Check that House Voice is loaded.
+2. Download diagnostics (**Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**) and check `house_voice.last_result` and `house_voice.last_error`.
+3. `house_voice.contract_dry_run` shows whether Indeklima asks House Voice for a dry run. Whether House Voice speaks is set in House Voice. If its dry run mode is on, `last_result` is `dry_run`.
 
 **Solutions:**
 
-- Fix the unavailable sensor. The `unknown` verdict clears when every configured sensor gives a reading.
-- Sending is switched on in code (`HV_DRY_RUN = False` in `house_voice.py`) only after a live test. Until then, the status text sensors still give the sentences.
+- If `last_error` names a field, the packet broke the contract. Report it with the diagnostics.
+- If `last_result` is `dropped_quiet_hours` or `dropped_nobody_home`, House Voice held the briefing on purpose.
 - House Voice is optional. Indeklima keeps running without it.
 
 ### 11. Device of a Removed Room Still Shows

@@ -221,14 +221,14 @@ def decide_items(
     return None
 
 
-# ── Sending (contract sections 3.2 and 5) ───────────────────────────────────────────────────────
-# While HV_DRY_RUN is True, packets are only logged and never sent.
-# Set it to False when the first live test has been checked in Home Assistant.
-HV_DRY_RUN = True
+# ── Sending (contract sections 3.2, 3.3 and 5) ──────────────────────────────────────────────────
+# Indeklima has no dry run switch of its own. House Voice's dry run mode (its integration page,
+# contract v2.4 section 9, decision 14) decides whether speech happens: while it is on, House
+# Voice answers dry_run to every push. The sensor does not show that switch, so Indeklima sees it
+# only in the result.
 HV_DOMAIN = "house_voice"
 HV_SERVICE = "push_briefing"
-# Contract v2.3, section 3.3: when True, House Voice checks the packet and speaks nothing.
-# Separate from HV_DRY_RUN above: HV_DRY_RUN keeps Indeklima from calling House Voice at all.
+# Contract v2.3, section 3.3: when True, this push asks House Voice for a dry run.
 HV_CONTRACT_DRY_RUN = False
 HV_RESULTS = ("spoken", "dry_run", "dropped_quiet_hours", "dropped_nobody_home", "rejected")
 
@@ -435,11 +435,6 @@ async def async_send_briefing(
         _restore_memory(memory, snapshot)
         status.last_error = "; ".join(errors)
         _LOGGER.error("House Voice briefing not sent, it breaks the contract: %s", status.last_error)
-        return
-
-    if HV_DRY_RUN:
-        _restore_memory(memory, snapshot)
-        _LOGGER.info("House Voice dry run, briefing not sent: %s to %s", packet, speakers)
         return
 
     if not hass.services.has_service(HV_DOMAIN, HV_SERVICE):

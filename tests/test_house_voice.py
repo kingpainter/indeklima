@@ -241,17 +241,7 @@ def _use_signals(monkeypatch: pytest.MonkeyPatch, rooms: list[RoomSignal], house
 
 @pytest.fixture
 def live(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(house_voice, "HV_DRY_RUN", False)
     _use_signals(monkeypatch, [CRITICAL_ROOM], SIGNAL_HOUSE)
-
-
-@pytest.mark.asyncio
-async def test_dry_run_never_calls_the_service(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(house_voice, "HV_DRY_RUN", True)
-    _use_signals(monkeypatch, [CRITICAL_ROOM], SIGNAL_HOUSE)
-    hass = _hass()
-    await async_send_briefing(hass, _coordinator(), HvMemory(), HvStatus(), T0)
-    hass.services.async_call.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -310,7 +300,6 @@ async def test_missing_service_is_logged_once_and_nothing_is_sent(live: None) ->
 
 @pytest.mark.asyncio
 async def test_invalid_packet_is_not_sent(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(house_voice, "HV_DRY_RUN", False)
     _use_signals(monkeypatch, [RoomSignal("Stue", True, "")], SIGNAL_HOUSE)
     hass = _hass(response={"result": "spoken"})
     status = HvStatus()

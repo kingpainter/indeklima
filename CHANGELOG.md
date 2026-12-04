@@ -1,15 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.21.1
+## Current Version: 2.21.2
 
-### [2.21.1] - 2026-12-04
+### [2.21.2] - 2026-12-04
 
 **Type:** Patch — House Voice: a briefing is announced only when it is spoken
 
 - **Announced only when spoken:** the memory of what was announced now changes only when House Voice speaks the packet (`spoken`), or drops it for quiet hours or absence. A `dry_run` result, a rejected packet, a failed push or a validation error restores the memory, so the same situation is tried again in the next cycle. Before, the situation was marked as announced before the push, so it was lost.
 - **Dry run:** a `dry_run` result is not a played message (contract v2.4). After a dry-run test, the first live push is not suppressed.
-- **Tests:** four new tests in `tests/test_house_voice_contract_v23.py`.
-- **Unchanged:** `HV_DRY_RUN` stays True. Nothing is sent to House Voice by default.
+- **No Indeklima dry run switch:** `HV_DRY_RUN` is removed. House Voice's dry run mode (its integration page) decides whether speech happens. Indeklima sees it only in the `dry_run` result, because the sensor does not show the switch.
+- **Diagnostics:** `house_voice.dry_run` is replaced by `house_voice.contract_dry_run`, the `dry_run` flag Indeklima sends with a push.
+- **Tests:** new tests in `tests/test_house_voice_contract_v23.py`. The `HV_DRY_RUN` tests are removed.
 
 ### [2.21.0] - 2026-12-02
 

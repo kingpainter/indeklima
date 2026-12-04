@@ -19,7 +19,7 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN, __version__, get_room_id
-from .house_voice import HV_DRY_RUN, HvStatus
+from .house_voice import HV_CONTRACT_DRY_RUN, HvStatus
 
 if TYPE_CHECKING:
     from . import IndeklimaDataCoordinator
@@ -58,7 +58,7 @@ def _house_voice_diagnostics(coordinator: IndeklimaDataCoordinator | None) -> di
     if not isinstance(status, HvStatus):
         status = HvStatus()
     return {
-        "dry_run": HV_DRY_RUN,
+        "contract_dry_run": HV_CONTRACT_DRY_RUN,
         "results": dict(status.results),
         "last_result": status.last_result,
         "last_error": status.last_error,

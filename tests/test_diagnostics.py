@@ -10,7 +10,7 @@ from custom_components.indeklima.diagnostics import (
     _get_coordinator,
 )
 from custom_components.indeklima.const import __version__
-from custom_components.indeklima.house_voice import HV_DRY_RUN, HvStatus
+from custom_components.indeklima.house_voice import HV_CONTRACT_DRY_RUN, HvStatus
 from .conftest import mock_hass, mock_entry, make_state, ENTRY_DATA, ENTRY_OPTIONS
 
 
@@ -198,7 +198,7 @@ class TestAsyncGetDeviceDiagnostics:
 
 class TestHouseVoiceDiagnostics:
     @pytest.mark.asyncio
-    async def test_reports_dry_run_and_the_last_push(self, mock_entry):
+    async def test_reports_contract_dry_run_and_the_last_push(self, mock_entry):
         hass = _make_hass_with_states({})
         coord = _make_coordinator_with_data()
         coord.hv_status = HvStatus(results={"spoken": 2}, last_result="spoken")
@@ -207,7 +207,7 @@ class TestHouseVoiceDiagnostics:
         result = await async_get_config_entry_diagnostics(hass, mock_entry)
 
         hv = result["house_voice"]
-        assert hv["dry_run"] is HV_DRY_RUN
+        assert hv["contract_dry_run"] is HV_CONTRACT_DRY_RUN
         assert hv["results"] == {"spoken": 2}
         assert hv["last_result"] == "spoken"
         assert hv["last_error"] is None

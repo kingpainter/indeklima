@@ -44,11 +44,10 @@ def _coordinator(texts=None):
     )
 
 
-async def _send(hass, items, *, dry_run=False, status=None, coordinator=None):
+async def _send(hass, items, *, status=None, coordinator=None):
     status = status or HvStatus()
     with patch(f"{MOD}.build_signals", return_value=([], HouseSignal(level=STATUS_GOOD))), \
-         patch(f"{MOD}.decide_items", return_value=items), \
-         patch(f"{MOD}.HV_DRY_RUN", dry_run):
+         patch(f"{MOD}.decide_items", return_value=items):
         await async_send_briefing(hass, coordinator or _coordinator(), HvMemory(), status, NOW)
     return status
 
@@ -71,13 +70,6 @@ async def test_packet_breaking_the_contract_is_logged_and_not_sent():
     status = await _send(hass, [HvItem(HV_ALARM, "<b>markup</b>")])
     hass.services.async_call.assert_not_called()
     assert "breaks the contract" in status.last_error or "markup" in status.last_error
-
-
-async def test_dry_run_builds_but_does_not_call_service():
-    hass = _hass()
-    status = await _send(hass, VALID, dry_run=True)
-    hass.services.async_call.assert_not_called()
-    assert status.last_error is None
 
 
 async def test_missing_service_is_recorded_and_logged_once():

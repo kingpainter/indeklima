@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.21.1-blue)
+![Version](https://img.shields.io/badge/version-2.21.2-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -34,7 +34,7 @@ Since version 2.6.0, Indeklima can also **control a physical dehumidifier direct
 - **Window/door detection** distinguishing between outdoor and internal openings
 - **Translated UI** — English by default, Danish when Home Assistant is set to Danish (`translations/`)
 - **Custom Lovelace panel** with sidebar, room overview, sparklines and interactive cards
-- **House Voice** (v2.19.0+): Indeklima works with House Voice. It gives voice assistants a status sentence for the house and each room, and it speaks briefings about critical rooms and house issues through a speaker in the room that needs attention (v2.20.0+). See [House Voice](#house-voice)
+- **Briefings to House Voice** (v2.20.0+): when a room becomes critical, or the causes for the house change, Indeklima sends a spoken briefing to House Voice. See [Briefings to House Voice](#briefings-to-house-voice)
 - **Working towards the Home Assistant Quality Scale Gold** — diagnostics, repair flow, system health and unit tests. Open items are tracked in `custom_components/indeklima/quality_scale.yaml`
 
 ## Use cases
@@ -43,7 +43,6 @@ Since version 2.6.0, Indeklima can also **control a physical dehumidifier direct
 - **Ventilation at the right time:** the ventilation recommendation says when to open windows, and when outdoor air is too cold or too humid to help.
 - **Automatic dehumidifier:** a dehumidifier switch or button is started and stopped by the integration, with quiet hours at night.
 - **Particle filter:** an air purifier switch turns on when PM2.5 or PM10 is above the seasonal limit.
-- **Voice status:** a voice assistant reads the status sentence for the house or a room, and gets spoken briefings when House Voice is enabled.
 
 ## Installation
 
@@ -76,14 +75,14 @@ For each room you can select:
 - A dehumidifier button (any entity — supports both real button entities and click-count sensors)
 - The dehumidifier's auto-off duration (default 45 minutes)
 - A quiet-hours override for that specific room
-- A House Voice speaker for the room and a presence sensor (both optional, v2.20.0+)
+- A speaker for briefings in the room, and a presence sensor (both optional, v2.20.0+)
 
 ### Global settings (Settings → Indeklima → Configure)
 
 - **Thresholds**: max humidity summer/winter, max CO₂, VOC (default 0.3 mg/m³) and formaldehyde
 - **Weather integration**: optional `weather` entity for ventilation recommendations
 - **Quiet hours**: global time window in which dehumidifiers won't turn on automatically (unless mold risk is high/critical)
-- **House Voice fallback speaker** (v2.20.0+): the speaker used when the room that needs attention has no speaker or nobody is in it. See [House Voice](#house-voice)
+- **Briefing fallback speaker** (v2.20.0+): the speaker used for briefings when the room that needs attention has no speaker or nobody is in it. See [Briefings to House Voice](#briefings-to-house-voice)
 
 ## Entities
 
@@ -96,7 +95,7 @@ Indeklima has no services or actions. Everything is read through sensors, attrib
 - Open windows, air circulation, air quality, mold risk, dehumidifier recommendation
 - Ventilation recommendation
 - Trends for humidity, CO₂ and severity (diagnostic entities)
-- House Voice connected (v2.20.1+): on when House Voice has accepted Indeklima's hello
+- House Voice connected (v2.20.1+): on when House Voice has accepted Indeklima's hello, so briefings can be sent
 
 **Per room** (device `Indeklima <room>`):
 
@@ -104,7 +103,7 @@ Indeklima has no services or actions. Everything is read through sensors, attrib
 - Temperature, humidity, CO₂, pressure, PM1.0, PM2.5, PM10.0 and air quality, when the room has the matching sensors
 - Mold risk and dehumidifier recommendation (with a `mode` attribute showing manual/auto/off)
 
-The status sensors have `hv_status` and `hv_text` attributes for House Voice.
+The status sensors have `hv_status` and `hv_text` attributes.
 
 ## Dashboard
 
@@ -120,7 +119,7 @@ If a sensor drops out or the coordinator fails to update, Indeklima surfaces it 
 
 ## Supported devices and data
 
-- **Measurements:** any Home Assistant sensor with a numeric state can be used for temperature, humidity, CO₂, VOC, formaldehyde, pressure and PM2.5/PM10. Units are described under [House Voice](#house-voice).
+- **Measurements:** any Home Assistant sensor with a numeric state can be used for temperature, humidity, CO₂, VOC, formaldehyde, pressure and PM2.5/PM10. Units are described under [Status levels and units](#status-levels-and-units).
 - **Dehumidifier:** a `switch` or `humidifier` entity.
 - **Dehumidifier LED:** a `light` entity, used for manual/auto/off and alarm feedback.
 - **Dehumidifier button:** any entity that changes state when pressed, such as a `button`, an `event` or a click-count sensor.
@@ -135,7 +134,7 @@ Indeklima reads its sensors every 30 seconds. PM readings are the median of the 
 - **Mold risk and dehumidifier recommendation are calculated**, from humidity and temperature. There is no physical mold sensor.
 - **VOC values in ppb are approximations.** They are converted to mg/m³ with toluene as the reference.
 - **Language:** English and Danish are translated. Any other Home Assistant language falls back to English.
-- **House Voice sending is off** in this version (`HV_DRY_RUN = True`). Status sentences are still available as sensors.
+- **Dry run is set in House Voice.** Indeklima has no dry run switch of its own. When House Voice's dry run mode is on, briefings are checked but not spoken.
 - **Fallback speaker cannot be cleared** once it is set, because the options are merged when saved. Set it to another speaker to change it.
 
 ## Usage example
@@ -146,7 +145,7 @@ A room with a humidity sensor, a CO₂ sensor and a dehumidifier switch is confi
 
 - **Repairs:** check **Settings → System → Repairs** for `sensor_unavailable` and `coordinator_update_failed`.
 - **Logs:** check **Settings → System → Logs** for lines from `indeklima`.
-- **Diagnostics:** download them from **Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**. They include the sensor availability and the last House Voice push.
+- **Diagnostics:** download them from **Settings → Devices & services → Indeklima → ⋮ → Download diagnostics**. They include the sensor availability and the last briefing sent to House Voice.
 - More steps are in [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md).
 
 ## Removing the integration
@@ -171,17 +170,27 @@ Bug reports and pull requests are welcome — see [`CONTRIBUTING.md`](CONTRIBUTI
 
 MIT. See [`LICENSE`](LICENSE).
 
-## House Voice
 
-House Voice reads the Home Assistant states from Indeklima. Temperature has no verdict. Humidity, CO₂, mold risk and air quality do (see the table below).
+## Briefings to House Voice
 
-Verdicts are set as attributes (`hv_status`, `hv_text`). `hv_text` is translated by Indeklima: English by default, and Danish when Home Assistant's language is Danish (`translations/da.json`). Strings live under `house_voice` in `strings.json`, `translations/en.json` and `translations/da.json`.
+Indeklima sends a spoken briefing to House Voice when a room becomes critical, or when the causes for the house change. Each briefing goes to one speaker:
+
+- the speaker in the room with the worst problem, if that room has one and someone is in it
+- otherwise the fallback speaker, if one is set
+
+A briefing is sent only when House Voice has accepted Indeklima's hello. The **House Voice connected** sensor on the hub shows this.
+
+## Status levels and units
+
+Temperature has no verdict. Humidity, CO₂, mold risk and air quality do (see the table below).
+
+Verdicts are set as attributes (`hv_status`, `hv_text`). `hv_text` is translated by Indeklima: English by default, and Danish when Home Assistant's language is Danish (`translations/da.json`).
 
 **Levels per measurement:** `warn` above the limit, `alarm` above 1.5× the limit (same rule as PM). Limits are the severity thresholds (`co2_max`, `voc_max`, `formaldehyde_max`, and the seasonal humidity max). Mold risk: `high` warns, `critical` alarms. Air quality (PM only): `poor` warns, `unhealthy` alarms.
 
 **Units:** all chemical sensors are compared in mg/m³. Formaldehyde sensors reporting µg/m³ are divided by 1000. VOC sensors reporting ppb are converted with toluene as the reference (M = 92.14 g/mol, 20 °C): mg/m³ = ppb × 92.14 / 24050, about 0.0038 mg/m³ per ppb. The default VOC limit is 0.3 mg/m³, so VOC warns above 0.3 and alarms above 0.45 mg/m³.
 
-Details per version: [`CHANGELOG_v2_18_0.md`](CHANGELOG_v2_18_0.md).
+Details per version: [`UPGRADE_HISTORY/CHANGELOG_v2_18_0.md`](UPGRADE_HISTORY/CHANGELOG_v2_18_0.md).
 
 | Entity | Verdict covers |
 |---|---|
@@ -193,11 +202,3 @@ Details per version: [`CHANGELOG_v2_18_0.md`](CHANGELOG_v2_18_0.md).
 | Hub `Air Quality` | Worst room's air quality, or the house-wide PM average if that is worse |
 
 `hv_status` is `ok` and `hv_text` is empty when nothing needs attention. `ok` only means that every sensor the room or house has configured is known and ok. Sensors that are not configured are not counted. `unknown` means a configured sensor is missing or unavailable, or there is no usable data, and it is never reported as `ok`.
-
-### What Indeklima can do with House Voice (v2.20.0+)
-
-- **Status for voice assistants:** the house and each room have a status sentence, so a voice assistant can say how the indoor climate is.
-- **Spoken briefings:** when a room becomes critical, or the causes for the house change, Indeklima asks House Voice to speak about it.
-- **The right speaker:** the briefing goes to the speaker in the room with the worst problem.
-- **Set up per room:** each room can have its own speaker and a presence sensor, so the briefing goes where you are.
-- **Fallback speaker:** one speaker for the whole house, used when the room that needs attention has no speaker or nobody is in it.
