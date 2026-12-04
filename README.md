@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.21.0-blue)
+![Version](https://img.shields.io/badge/version-2.21.1-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 

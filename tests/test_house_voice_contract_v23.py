@@ -11,6 +11,7 @@ from custom_components.indeklima import house_voice
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, STATUS_GOOD
 from custom_components.indeklima.house_voice import (
     HouseSignal,
+    RoomSignal,
     HvItem,
     HvMemory,
     HvStatus,
@@ -99,3 +100,56 @@ async def test_unknown_speaker_with_the_same_choice_is_recorded_not_retried(live
     assert hass.services.async_call.await_count == 1
     assert status.results == {"rejected": 1}
     assert status.last_error == "unknown_speaker"
+
+
+# ── 2.21.1: a situation counts as announced only when House Voice speaks it ──────────────────
+
+
+def _real_decisions(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sending is on, and one critical room is the situation. decide_items is the real one."""
+    monkeypatch.setattr(house_voice, "HV_DRY_RUN", False)
+    monkeypatch.setattr(
+        house_voice,
+        "build_signals",
+        lambda coordinator, texts: (
+            [RoomSignal("Stue", True, "Stue er i kritisk tilstand.")],
+            HouseSignal(level=STATUS_GOOD),
+        ),
+    )
+
+
+async def test_spoken_keeps_the_room_announced(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(response={"result": "spoken"})
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    assert memory.announced_rooms == {"Stue"}
+
+
+async def test_dry_run_is_not_counted_as_announced(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(response={"result": "dry_run", "text": "Stue er i kritisk tilstand."})
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    assert memory.announced_rooms == set()
+    assert memory.last_room_sent == {}
+
+
+async def test_rejected_packet_is_tried_again_in_the_next_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(side_effect=[{"result": "rejected", "error": "no_speakers"}, {"result": "spoken"}])
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    assert hass.services.async_call.await_count == 2
+    assert memory.announced_rooms == {"Stue"}
+
+
+async def test_failed_push_is_tried_again_in_the_next_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(side_effect=[RuntimeError("house voice down"), {"result": "spoken"}])
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    assert memory.announced_rooms == set()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    assert hass.services.async_call.await_count == 2

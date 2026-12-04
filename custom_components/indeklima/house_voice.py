@@ -8,6 +8,7 @@ Indeklima's own log instead of coming back as `rejected` from House Voice.
 """
 from __future__ import annotations
 
+import copy
 import logging
 import re
 from dataclasses import dataclass, field
@@ -376,6 +377,21 @@ def _speakers_for_push(hass: HomeAssistant, coordinator: Any, now: datetime) -> 
     return []
 
 
+def _restore_memory(memory: HvMemory, snapshot: HvMemory) -> None:
+    """Forget what a push tried to announce, so the same situation is tried again in the next cycle."""
+    memory.announced_rooms = snapshot.announced_rooms
+    memory.announced_house = snapshot.announced_house
+    memory.house_level = snapshot.house_level
+    memory.last_room_sent = snapshot.last_room_sent
+    memory.last_house_sent = snapshot.last_house_sent
+
+
+# Results after which the situation counts as announced. A dry_run is not a played message
+# (contract v2.4, sections 3.3 and 5), so it is not in this list. Dropped packets stay announced:
+# House Voice has closed that moment, and a new packet waits for a change in the situation.
+_KEEP_ANNOUNCED = ("spoken", "dropped_quiet_hours", "dropped_nobody_home")
+
+
 async def async_send_briefing(
     hass: HomeAssistant,
     coordinator: IndeklimaDataCoordinator,
@@ -383,7 +399,11 @@ async def async_send_briefing(
     status: HvStatus,
     now: datetime,
 ) -> None:
-    """Decide, validate and push this cycle's briefing. Errors are logged, never raised."""
+    """Decide, validate and push this cycle's briefing. Errors are logged, never raised.
+
+    The memory of what was announced changes only when House Voice speaks the packet (or drops it
+    for quiet hours or absence). Anything else restores it, so the situation is tried again.
+    """
     hello = getattr(coordinator, "hv_hello", None)
     if hello is None or not hello.registered:
         return  # no answered hello yet: House Voice does not accept pushes from us (section 8.4)
@@ -403,6 +423,7 @@ async def async_send_briefing(
         return
 
     rooms, house = build_signals(coordinator, texts)
+    snapshot = copy.deepcopy(memory)
     items = decide_items(rooms, house, memory, now)
     if not items:
         return
@@ -411,15 +432,18 @@ async def async_send_briefing(
     packet = build_packet(items, language)
     errors = validate_packet(packet)
     if errors:
+        _restore_memory(memory, snapshot)
         status.last_error = "; ".join(errors)
         _LOGGER.error("House Voice briefing not sent, it breaks the contract: %s", status.last_error)
         return
 
     if HV_DRY_RUN:
+        _restore_memory(memory, snapshot)
         _LOGGER.info("House Voice dry run, briefing not sent: %s to %s", packet, speakers)
         return
 
     if not hass.services.has_service(HV_DOMAIN, HV_SERVICE):
+        _restore_memory(memory, snapshot)
         status.last_error = f"{HV_DOMAIN}.{HV_SERVICE} is not registered"
         if not status.service_missing_logged:
             status.service_missing_logged = True
@@ -442,6 +466,7 @@ async def async_send_briefing(
                 return_response=True,
             )
         except Exception as err:  # noqa: BLE001 -- a failed push must not break the sensor update
+            _restore_memory(memory, snapshot)
             status.last_error = str(err)
             _LOGGER.error("House Voice push failed: %s", err)
             return
@@ -451,6 +476,7 @@ async def async_send_briefing(
             await hello.async_hello()
             if hello.registered:
                 continue
+            _restore_memory(memory, snapshot)
             status.last_error = "not_registered: House Voice did not accept the hello"
             return
         if attempt == 0 and error == "unknown_speaker":
@@ -460,4 +486,7 @@ async def async_send_briefing(
                 speakers = fresh
                 continue
         _record_result(status, response, now)
+        result = response.get("result") if isinstance(response, dict) else None
+        if result not in _KEEP_ANNOUNCED:
+            _restore_memory(memory, snapshot)
         return
