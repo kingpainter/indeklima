@@ -169,6 +169,8 @@ class HvMemory:
     house_level: str = STATUS_GOOD
     last_room_sent: dict[str, datetime] = field(default_factory=dict)
     last_house_sent: datetime | None = None
+    # Set after a dry run or a field rejection: no push before this time (see _waits_for_cooldown).
+    retry_after: datetime | None = None
 
 
 def _cooldown_over(last: datetime | None, now: datetime) -> bool:
@@ -224,8 +226,8 @@ def decide_items(
 # ── Sending (contract sections 3.2, 3.3 and 5) ──────────────────────────────────────────────────
 # Indeklima has no dry run switch of its own. House Voice's dry run mode (its integration page,
 # contract v2.4 section 9, decision 14) decides whether speech happens: while it is on, House
-# Voice answers dry_run to every push. The sensor does not show that switch, so Indeklima sees it
-# only in the result.
+# Voice answers dry_run to every push. The sensor shows it as the attribute dry_run_mode, which
+# Indeklima records in HvStatus.dry_run_mode.
 HV_DOMAIN = "house_voice"
 HV_SERVICE = "push_briefing"
 # Contract v2.3, section 3.3: when True, this push asks House Voice for a dry run.
@@ -242,6 +244,8 @@ class HvStatus:
     last_error: str | None = None
     last_pushed_at: datetime | None = None
     service_missing_logged: bool = False
+    # Read from sensor.house_voice_state, attribute dry_run_mode (contract v2.4 section 6.2, from 4.5.0).
+    dry_run_mode: bool = False
 
 
 def build_signals(
@@ -347,6 +351,22 @@ def _room_active(hass: HomeAssistant, room: dict[str, Any], now: datetime) -> bo
     return now - state.last_changed <= timedelta(seconds=HV_PRESENCE_WINDOW_SECONDS)
 
 
+def _room_ambiguous(room: dict[str, Any], speakers: list[dict[str, Any]]) -> bool:
+    """True when the room has no valid speaker override and more than one online speaker in its area.
+
+    Then the room must not be guessed at and must not use the hub fallback: the user chooses the
+    speaker in the options flow (contract v2.5, decision 19).
+    """
+    override = room.get(CONF_ROOM_SPEAKER)
+    if override and _speaker_online(str(override), speakers):
+        return False
+    name = str(room.get("name") or "").strip().casefold()
+    if not name:
+        return False
+    matches = [s for s in speakers if str(s.get("area") or "").strip().casefold() == name]
+    return len(matches) > 1
+
+
 def _worst_room(rooms_data: dict[str, Any]) -> str | None:
     """Name of the room with the highest severity among the rooms that are not good."""
     problem = {name: data for name, data in rooms_data.items() if data.get("status") != STATUS_GOOD}
@@ -371,6 +391,8 @@ def _speakers_for_push(hass: HomeAssistant, coordinator: Any, now: datetime) -> 
         target = _room_speaker(room, speakers)
         if target:
             return [target]
+        if _room_ambiguous(room, speakers):
+            return []  # no guess, no fallback: the user must choose the speaker in the options flow
     fallback = coordinator.entry.options.get(CONF_HV_FALLBACK_SPEAKER)
     if fallback and _speaker_online(fallback, speakers):
         return [fallback]
@@ -391,6 +413,20 @@ def _restore_memory(memory: HvMemory, snapshot: HvMemory) -> None:
 # House Voice has closed that moment, and a new packet waits for a change in the situation.
 _KEEP_ANNOUNCED = ("spoken", "dropped_quiet_hours", "dropped_nobody_home")
 
+# A dry run, or a packet House Voice rejects for a field, would come back unchanged in the next
+# cycle (every 30 s). Those wait one cooldown before they are tried again (contract v2.4 section 2.2
+# and section 5). Registration and speaker errors are not in this list: the next cycle is their retry.
+_NOT_SPEAKER_ERRORS = ("not_registered", "unknown_speaker", "no_speakers")
+
+
+def _waits_for_cooldown(response: Any) -> bool:
+    """True for a dry run, or for a rejection that names a packet field."""
+    if not isinstance(response, dict):
+        return False
+    if response.get("result") == "dry_run":
+        return True
+    return response.get("result") == "rejected" and response.get("error") not in _NOT_SPEAKER_ERRORS
+
 
 async def async_send_briefing(
     hass: HomeAssistant,
@@ -409,6 +445,8 @@ async def async_send_briefing(
         return  # no answered hello yet: House Voice does not accept pushes from us (section 8.4)
 
     state = hass.states.get(HV_STATE_ENTITY)
+    if state is not None:
+        status.dry_run_mode = bool(state.attributes.get("dry_run_mode", False))
     if state is not None and state.state in HV_STATE_BLOCKED:
         _LOGGER.info("House Voice is %s, briefing not sent", state.state)
         return
@@ -416,6 +454,8 @@ async def async_send_briefing(
     texts = coordinator.hv_texts
     if not texts:
         return  # the sensor platform has not loaded the texts yet
+    if memory.retry_after is not None and now < memory.retry_after:
+        return  # a dry run or a field rejection: wait for the cooldown
 
     speakers = _speakers_for_push(hass, coordinator, now)
     if not speakers:
@@ -433,6 +473,7 @@ async def async_send_briefing(
     errors = validate_packet(packet)
     if errors:
         _restore_memory(memory, snapshot)
+        memory.retry_after = now + timedelta(seconds=HV_COOLDOWN_SECONDS)
         status.last_error = "; ".join(errors)
         _LOGGER.error("House Voice briefing not sent, it breaks the contract: %s", status.last_error)
         return
@@ -484,6 +525,8 @@ async def async_send_briefing(
         result = response.get("result") if isinstance(response, dict) else None
         if result not in _KEEP_ANNOUNCED:
             _restore_memory(memory, snapshot)
+        if _waits_for_cooldown(response):
+            memory.retry_after = now + timedelta(seconds=HV_COOLDOWN_SECONDS)
         return
 
 

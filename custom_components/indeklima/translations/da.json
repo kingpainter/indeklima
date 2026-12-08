@@ -72,6 +72,9 @@
     }
   },
   "options": {
+    "error": {
+      "speaker_required": "Rummets område har flere højttalere. Vælg den højttaler, der skal bruges til rummet."
+    },
     "step": {
       "init": {
         "title": "Indeklima Indstillinger",

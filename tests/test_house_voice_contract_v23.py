@@ -1,7 +1,7 @@
 """House Voice contract v2.3: dry_run in the push, the dry_run result and unknown_speaker (sections 3.3 and 5)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -141,6 +141,47 @@ async def test_rejected_packet_is_tried_again_in_the_next_cycle(monkeypatch: pyt
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
     assert hass.services.async_call.await_count == 2
     assert memory.announced_rooms == {"Stue"}
+
+
+async def test_dry_run_waits_one_cooldown_before_the_next_push(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(response={"result": "dry_run", "text": "Stue er i kritisk tilstand."})
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=30))
+    assert hass.services.async_call.await_count == 1
+
+
+async def test_dry_run_is_tried_again_after_the_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(response={"result": "dry_run", "text": "Stue er i kritisk tilstand."})
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    later = NOW + timedelta(seconds=house_voice.HV_COOLDOWN_SECONDS)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), later)
+    assert hass.services.async_call.await_count == 2
+
+
+async def test_field_rejection_waits_one_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(response={"result": "rejected", "error": "items[0].text"})
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=30))
+    assert hass.services.async_call.await_count == 1
+
+
+async def test_dry_run_mode_attribute_is_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    _real_decisions(monkeypatch)
+    hass = _hass(response={"result": "spoken"})
+    hass.states.get = MagicMock(return_value=SimpleNamespace(
+        state="ready",
+        attributes={"dry_run_mode": True, "speakers": [{"entity_id": "media_player.stue", "area": "Stue", "online": True}]},
+        last_changed=NOW,
+    ))
+    status = HvStatus()
+    await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
+    assert status.dry_run_mode is True
 
 
 async def test_failed_push_is_tried_again_in_the_next_cycle(monkeypatch: pytest.MonkeyPatch) -> None:

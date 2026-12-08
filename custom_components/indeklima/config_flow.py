@@ -11,7 +11,7 @@ import copy
 import probatio as vol
 
 from homeassistant import config_entries
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 from homeassistant.helpers import entity_registry as er
 
@@ -80,6 +80,28 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _speaker_needed(hass: HomeAssistant, room_name: str, chosen: Any) -> bool:
+    """True when the room's area has more than one online House Voice speaker and no speaker is chosen.
+
+    Speakers are matched to a room by area name, as in house_voice.py. Then the user must choose
+    one in the options flow (contract v2.5, decision 19).
+    """
+    if chosen and isinstance(chosen, str) and "." in chosen:
+        return False
+    key = str(room_name or "").strip().casefold()
+    state = hass.states.get("sensor.house_voice_state")
+    if not key or state is None:
+        return False
+    online = [
+        s
+        for s in (state.attributes.get("speakers") or [])
+        if isinstance(s, dict)
+        and s.get("online") is True
+        and str(s.get("area") or "").strip().casefold() == key
+    ]
+    return len(online) > 1
 
 
 class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -577,6 +599,12 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
     async def async_step_add_room(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Add a new room - step 1."""
         if user_input is not None:
+            if _speaker_needed(self.hass, user_input["name"], user_input.get(CONF_ROOM_SPEAKER)):
+                return self.async_show_form(
+                    step_id="add_room",
+                    data_schema=self._get_room_schema(user_input),
+                    errors={"base": "speaker_required"},
+                )
             self._temp_room_config = {"name": user_input["name"]}
             self._temp_room_config[CONF_ROOM_ID] = normalize_room_id(user_input["name"])
             if area := user_input.get(CONF_ROOM_AREA_ID):
@@ -635,6 +663,12 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
     async def async_step_edit_room(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         """Edit an existing room - step 1."""
         if user_input is not None:
+            if _speaker_needed(self.hass, user_input["name"], user_input.get(CONF_ROOM_SPEAKER)):
+                return self.async_show_form(
+                    step_id="edit_room",
+                    data_schema=self._get_room_schema(user_input),
+                    errors={"base": "speaker_required"},
+                )
             self._temp_room_config = {"name": user_input["name"]}
             # House Voice speaker override and presence sensor (both optional)
             for key in [CONF_ROOM_SPEAKER, CONF_ROOM_PIR]:

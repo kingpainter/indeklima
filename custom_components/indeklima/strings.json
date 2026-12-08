@@ -72,6 +72,9 @@
     }
   },
   "options": {
+    "error": {
+      "speaker_required": "The room's area has more than one speaker. Choose the speaker to use for this room."
+    },
     "step": {
       "init": {
         "title": "Indeklima Options",

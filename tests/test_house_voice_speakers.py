@@ -65,10 +65,11 @@ def test_offline_override_falls_back_to_area_match():
     assert _speakers_for_push(hass, coord, NOW) == ["media_player.kitchen"]
 
 
-def test_ambiguous_area_uses_fallback_speaker():
+def test_ambiguous_area_uses_no_speaker_and_no_fallback():
+    # Two speakers in the room's area: no guess, and the hub fallback is not used (decision 19).
     hass = _hass()
     coord = _coord([{"name": "Stue"}], {"Stue": 70.0}, fallback="media_player.kitchen")
-    assert _speakers_for_push(hass, coord, NOW) == ["media_player.kitchen"]
+    assert _speakers_for_push(hass, coord, NOW) == []
 
 
 def test_empty_when_no_room_speaker_and_no_online_fallback():
@@ -120,5 +121,5 @@ def test_speaker_is_for_the_room_with_highest_severity():
     hass = _hass()
     rooms = [{"name": "Kitchen"}, {"name": "Stue"}]
     coord = _coord(rooms, {"Kitchen": 40.0, "Stue": 80.0}, fallback="media_player.kitchen")
-    # Stue is the worst room but has two speakers, so the fallback is used
-    assert _speakers_for_push(hass, coord, NOW) == ["media_player.kitchen"]
+    # Stue is the worst room but has two speakers: nothing is guessed, and the fallback is not used
+    assert _speakers_for_push(hass, coord, NOW) == []
