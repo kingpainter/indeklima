@@ -165,12 +165,15 @@ async def test_dry_run_is_not_counted_as_announced(monkeypatch: pytest.MonkeyPat
     assert memory.last_room_sent == {}
 
 
-async def test_rejected_packet_is_tried_again_in_the_next_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_rejected_packet_is_tried_again_after_the_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
+    # no_speakers waits one cooldown (G3), so the next try is after the cooldown, not the next cycle.
     _real_decisions(monkeypatch)
     hass = _hass(side_effect=[{"result": "rejected", "error": "no_speakers"}, {"result": "spoken"}])
     memory = HvMemory()
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
-    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=30))
+    assert hass.services.async_call.await_count == 1
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=house_voice.HV_COOLDOWN_SECONDS))
     assert hass.services.async_call.await_count == 2
     assert memory.announced_rooms == {"Stue"}
 
