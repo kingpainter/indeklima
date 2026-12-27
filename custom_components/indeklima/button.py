@@ -1,4 +1,4 @@
-# VERSION: 2.22.3
+# VERSION: 2.22.4
 """Button platform for Indeklima: a test briefing to House Voice (v2.22.0).
 
 The button is unavailable until House Voice has accepted Indeklima's hello. When pressed, it sends

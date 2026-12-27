@@ -1,4 +1,4 @@
-# VERSION: 2.22.3
+# VERSION: 2.22.4
 # File Name: websocket.py
 # Version: 2.19.1
 # Description: WebSocket API for the Indeklima panel.

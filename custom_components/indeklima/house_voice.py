@@ -1,4 +1,4 @@
-# VERSION: 2.22.3
+# VERSION: 2.22.4
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -181,7 +181,7 @@ class HvMemory:
     fingerprints: dict[str | None, tuple[Any, ...]] = field(default_factory=dict)
     last_sent: dict[str | None, datetime] = field(default_factory=dict)
     house_level: str = STATUS_GOOD
-    # Set after a dry run or a field rejection: no push before this time (see _waits_for_cooldown).
+    # Set after a result that is not spoken: no push before this time (see interpret_response).
     retry_after: datetime | None = None
 
 
@@ -312,6 +312,8 @@ class HvStatus:
     service_missing_logged: bool = False
     # Read from sensor.house_voice_state, attribute dry_run_mode (contract v2.4 section 6.2, from 4.5.0).
     dry_run_mode: bool = False
+    # Set while House Voice is away: a mobile push would reach the user. Not sent yet (decision 4).
+    mobile_suggested: str | None = None
 
 
 def build_signals(
@@ -364,7 +366,18 @@ def _record_result(status: HvStatus, response: Any, now: datetime) -> None:
 
 # ── Speaker choice (contract section 3.4: the caller always names the speakers) ──
 # Sensor states that drop every push (section 6.1).
-HV_STATE_BLOCKED = ("away", "quiet_hours")
+HV_GATE_SPEAK = "speak"
+HV_GATE_SILENT = "silent"  # quiet hours: House Voice decides, no mobile push (plan B5)
+HV_GATE_MOBILE = "suggest_mobile"  # away: nobody is home to hear it, a mobile push is recommended
+
+
+def hv_state_gate(state: str | None) -> str:
+    """What the state of sensor.house_voice_state allows. Pure, so it can be tested without HA."""
+    if state == "quiet_hours":
+        return HV_GATE_SILENT
+    if state == "away":
+        return HV_GATE_MOBILE
+    return HV_GATE_SPEAK
 
 
 def _online_speakers(attributes: Any) -> list[dict[str, Any]]:
@@ -467,24 +480,61 @@ def _restore_memory(memory: HvMemory, snapshot: HvMemory) -> None:
     memory.last_sent = snapshot.last_sent
 
 
-# Results after which the situation counts as announced. A dry_run is not a played message
-# (contract v2.4, sections 3.3 and 5), so it is not in this list. Dropped packets stay announced:
-# House Voice has closed that moment, and a new packet waits for a change in the situation.
-_KEEP_ANNOUNCED = ("spoken", "dropped_quiet_hours", "dropped_nobody_home")
+@dataclass(frozen=True)
+class HvOutcome:
+    """What the integration does after one push result (contract section 5.2)."""
 
-# A dry run, a rejected packet, unknown_speaker or no_speakers would come back the same way in the
-# next cycle (every 30 s). All of them wait one cooldown before they are tried again (contract v2.4
-# sections 2.2 and 5). Only not_registered is retried in the next cycle, because the hello fixes it.
-_RETRY_NEXT_CYCLE_ERRORS = ("not_registered",)
+    counts_as_spoken: bool
+    # No push before this time. None means the next cycle may try again.
+    wait_until: datetime | None
 
 
-def _waits_for_cooldown(response: Any) -> bool:
-    """True for a dry run, or for a rejection other than not_registered."""
+_CLOCK = re.compile(r"(\d{1,2}):(\d{2})")
+
+
+def _quiet_hours_end(response: dict[str, Any], now: datetime) -> datetime | None:
+    """The next time quiet hours end, from `rules` in a dropped_quiet_hours result. None if not readable."""
+    rules = response.get("rules")
+    quiet = rules.get("quiet_hours") if isinstance(rules, dict) else None
+    end = quiet.get("end") if isinstance(quiet, dict) else None
+    match = _CLOCK.fullmatch(end) if isinstance(end, str) else None
+    if match is None:
+        return None
+    hour, minute = int(match.group(1)), int(match.group(2))
+    if hour > 23 or minute > 59:
+        return None
+    end_at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    return end_at if end_at > now else end_at + timedelta(days=1)
+
+
+def interpret_response(response: Any, now: datetime) -> HvOutcome | None:
+    """Contract section 5.2 as a table. None for a response that is not a known result.
+
+    Only spoken counts as announced. Every other result restores the memory, so the situation is
+    tried again later. The wait is one cooldown, except after quiet hours: then the wait is at least
+    until quiet hours end (rules). not_registered is the only result retried in the next cycle, after
+    the hello has been said again (section 8.4).
+    """
     if not isinstance(response, dict):
-        return False
-    if response.get("result") == "dry_run":
-        return True
-    return response.get("result") == "rejected" and response.get("error") not in _RETRY_NEXT_CYCLE_ERRORS
+        return None
+    result = response.get("result")
+    cooldown_end = now + timedelta(seconds=HV_COOLDOWN_SECONDS)
+    if result == "spoken":
+        return HvOutcome(counts_as_spoken=True, wait_until=None)
+    if result == "dry_run":
+        return HvOutcome(counts_as_spoken=False, wait_until=cooldown_end)
+    if result == "dropped_quiet_hours":
+        quiet_end = _quiet_hours_end(response, now)
+        wait = max(cooldown_end, quiet_end) if quiet_end is not None else cooldown_end
+        return HvOutcome(counts_as_spoken=False, wait_until=wait)
+    if result == "dropped_nobody_home":
+        return HvOutcome(counts_as_spoken=False, wait_until=cooldown_end)
+    if result == "rejected":
+        if response.get("error") == "not_registered":
+            return HvOutcome(counts_as_spoken=False, wait_until=None)
+        # unknown_speaker (after its one retry), no_speakers and field errors
+        return HvOutcome(counts_as_spoken=False, wait_until=cooldown_end)
+    return None
 
 
 async def async_send_briefing(
@@ -506,7 +556,9 @@ async def async_send_briefing(
     state = hass.states.get(HV_STATE_ENTITY)
     if state is not None:
         status.dry_run_mode = bool(state.attributes.get("dry_run_mode", False))
-    if state is not None and state.state in HV_STATE_BLOCKED:
+    gate = hv_state_gate(state.state if state is not None else None)
+    status.mobile_suggested = state.state if gate == HV_GATE_MOBILE else None
+    if gate != HV_GATE_SPEAK:
         _LOGGER.info("House Voice is %s, briefing not sent", state.state)
         return
 
@@ -588,11 +640,11 @@ async def async_send_briefing(
                 memory.fingerprints[briefing.room] = briefing.base + (tuple(fresh),)
                 continue
         _record_result(status, response, now)
-        result = response.get("result") if isinstance(response, dict) else None
-        if result not in _KEEP_ANNOUNCED:
+        outcome = interpret_response(response, now)
+        if outcome is None or not outcome.counts_as_spoken:
             _restore_memory(memory, snapshot)
-        if _waits_for_cooldown(response):
-            memory.retry_after = now + timedelta(seconds=HV_COOLDOWN_SECONDS)
+        if outcome is not None and outcome.wait_until is not None:
+            memory.retry_after = outcome.wait_until
         return
 
 

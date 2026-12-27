@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.22.3
+## Current Version: 2.22.4
+
+### [2.22.4] - 2026-12-27
+
+**Type:** Patch — House Voice: result table per contract 5.2, and state gate
+
+- **Result table:** `interpret_response()` holds the table from contract v2.7 section 5.2. Each result and error maps to one action: counted as spoken or not, and when the next push may come. The old helpers `_KEEP_ANNOUNCED`, `_RETRY_NEXT_CYCLE_ERRORS` and `_waits_for_cooldown` are removed.
+- **Quiet hours:** `dropped_quiet_hours` is no longer counted as spoken. The next push waits until quiet hours end (`rules`), and at least one cooldown.
+- **Nobody home:** `dropped_nobody_home` is no longer counted as spoken. The next push waits one cooldown.
+- **State gate:** `quiet_hours` sends nothing and clears the mobile suggestion. `away` sends nothing and sets `mobile_suggested` in the diagnostic status. No mobile push is sent yet.
+- **Tests:** one test per result and error code in `tests/test_house_voice_interpret.py`; state gate tests in `tests/test_house_voice_gate.py`; hello state tests in `tests/test_house_voice_hello_states.py`.
 
 ### [2.22.3] - 2026-12-27
 
