@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 """Tests for the House Voice test briefing button (v2.22.0)."""
 from __future__ import annotations
 

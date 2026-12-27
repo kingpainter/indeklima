@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-2.22.0-blue)
+![Version](https://img.shields.io/badge/version-3.0.0-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -180,6 +180,16 @@ Indeklima sends a spoken briefing to House Voice when a room becomes critical, o
 - otherwise the fallback speaker, if one is set
 
 A briefing is sent only when House Voice has accepted Indeklima's hello. The **House Voice connected** sensor on the hub shows this.
+
+House Voice's state (`sensor.house_voice_state`) decides what happens:
+
+- `ready`: briefings are sent.
+- `quiet_hours`: nothing is spoken. The next briefing waits until the quiet hours in House Voice's `rules` end. Indeklima sends no mobile push.
+- `away`: nothing is spoken. Indeklima records that a mobile push would be recommended. No mobile push is sent yet.
+
+A briefing counts as spoken only when House Voice speaks it. A dry run, a briefing dropped because nobody is home, and a rejected briefing are tried again after a cooldown. The cooldown is 2 hours by default. You can set it between 15 minutes and 12 hours in the House Voice options of the Indeklima integration. A spoken briefing is not repeated until the situation or its speaker changes.
+
+Indeklima sends only alarm and warn items to House Voice. Items with the ok level are never sent.
 
 ## Status levels and units
 

@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 """Constants for Indeklima integration.
 
 Version: 2.22.0
@@ -7,7 +7,7 @@ from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "2.22.4"
+__version__ = "3.0.0"
 
 DOMAIN: Final = "indeklima"
 
@@ -75,6 +75,9 @@ CONF_ROOM_SPEAKER: Final = "house_voice_speaker"
 CONF_ROOM_PIR: Final = "presence_sensor"
 # Hub-level fallback speaker, used when the room has no speaker or no activity (entry.options)
 CONF_HV_FALLBACK_SPEAKER: Final = "hv_fallback_speaker"
+# Minutes before a changed briefing is spoken again for the same room or house (entry.options)
+CONF_HV_COOLDOWN_MINUTES: Final = "hv_cooldown_minutes"
+DEFAULT_HV_COOLDOWN_MINUTES: Final = 120
 # A room counts as occupied for this many seconds after its presence sensor went off
 HV_PRESENCE_WINDOW_SECONDS: Final = 600
 # ── Defaults ──────────────────────────────────────────────────────────────────

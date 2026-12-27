@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 """Config flow for Indeklima integration.
 
 Version: 2.19.1
@@ -23,7 +23,9 @@ from .const import (
     CONF_ROOM_ID,
     CONF_ROOM_SPEAKER,
     CONF_ROOM_PIR,
+    CONF_HV_COOLDOWN_MINUTES,
     CONF_HV_FALLBACK_SPEAKER,
+    DEFAULT_HV_COOLDOWN_MINUTES,
     get_room_id,
     normalize_room_id,
     CONF_HUMIDITY_SENSORS,
@@ -527,6 +529,12 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                     CONF_HV_FALLBACK_SPEAKER,
                     description={"suggested_value": self._config_entry.options.get(CONF_HV_FALLBACK_SPEAKER)},
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["media_player"])),
+                vol.Optional(
+                    CONF_HV_COOLDOWN_MINUTES,
+                    default=self._config_entry.options.get(CONF_HV_COOLDOWN_MINUTES, DEFAULT_HV_COOLDOWN_MINUTES),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=15, max=720, step=15, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
+                ),
             }),
             description_placeholders={
                 "info": "Briefinger fra House Voice spilles her, når rummet med problemet ikke har en højttaler eller ingen er i rummet."

@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 """Indeklima integration for Home Assistant.
 
 Version: 2.22.0

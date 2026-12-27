@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 # File Name: panel.py
 # Version: 2.19.1
 # Description: Panel and Lovelace card registration for Indeklima.

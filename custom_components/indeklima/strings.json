@@ -185,7 +185,8 @@
         "title": "House Voice Speakers",
         "description": "{info}",
         "data": {
-          "hv_fallback_speaker": "Fallback speaker"
+          "hv_fallback_speaker": "Fallback speaker",
+          "hv_cooldown_minutes": "Minutes before a changed briefing is spoken again (15 to 720)"
         }
       }
     }

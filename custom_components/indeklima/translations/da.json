@@ -185,7 +185,8 @@
         "title": "Højttalere til House Voice",
         "description": "{info}",
         "data": {
-          "hv_fallback_speaker": "Fallback-højttaler"
+          "hv_fallback_speaker": "Fallback-højttaler",
+          "hv_cooldown_minutes": "Minutter før en ændret briefing siges igen (15 til 720)"
         }
       }
     }

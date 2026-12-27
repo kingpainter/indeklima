@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 """Sensor platform for Indeklima integration.
 
 Version: 2.19.1

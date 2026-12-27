@@ -1,4 +1,4 @@
-# VERSION: 2.22.4
+# VERSION: 3.0.0
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -20,7 +20,9 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import HomeAssistant
 
 from .const import (
+    CONF_HV_COOLDOWN_MINUTES,
     CONF_HV_FALLBACK_SPEAKER,
+    DEFAULT_HV_COOLDOWN_MINUTES,
     CONF_ROOM_PIR,
     CONF_ROOM_SPEAKER,
     HV_PRESENCE_WINDOW_SECONDS,
@@ -148,7 +150,18 @@ def validate_packet(packet: dict[str, Any]) -> list[str]:
 # message every minute. A situation is pending until it has been spoken once.
 # Cooldown is the minimum gap between two packets for the same key (room or
 # house). A rise in house status skips the cooldown.
-HV_COOLDOWN_SECONDS = 7200
+HV_COOLDOWN_SECONDS = 7200  # default: DEFAULT_HV_COOLDOWN_MINUTES
+HV_MIN_COOLDOWN_SECONDS = 15 * 60
+HV_MAX_COOLDOWN_SECONDS = 12 * 60 * 60
+
+
+def hv_cooldown_seconds(options: Any) -> int:
+    """The cooldown from entry.options, in seconds, kept between 15 minutes and 12 hours. Default 2 hours."""
+    try:
+        minutes = int(options.get(CONF_HV_COOLDOWN_MINUTES, DEFAULT_HV_COOLDOWN_MINUTES))
+    except (AttributeError, TypeError, ValueError):
+        return HV_COOLDOWN_SECONDS
+    return max(HV_MIN_COOLDOWN_SECONDS, min(HV_MAX_COOLDOWN_SECONDS, minutes * 60))
 
 _LEVEL_RANK = {STATUS_GOOD: 0, STATUS_WARNING: 1, STATUS_CRITICAL: 2}
 
@@ -185,9 +198,9 @@ class HvMemory:
     retry_after: datetime | None = None
 
 
-def _cooldown_over(last: datetime | None, now: datetime) -> bool:
+def _cooldown_over(last: datetime | None, now: datetime, seconds: int = HV_COOLDOWN_SECONDS) -> bool:
     """True if no packet was sent for this key yet, or the cooldown has passed."""
-    return last is None or now - last >= timedelta(seconds=HV_COOLDOWN_SECONDS)
+    return last is None or now - last >= timedelta(seconds=seconds)
 
 
 @dataclass(frozen=True)
@@ -225,6 +238,7 @@ def decide_briefing(
     memory: HvMemory,
     now: datetime,
     speakers_for: Callable[[str | None], list[str]] | None = None,
+    cooldown_seconds: int = HV_COOLDOWN_SECONDS,
 ) -> HvBriefing | None:
     """Return this cycle's briefing, or None. Updates memory when a briefing is returned.
 
@@ -252,7 +266,7 @@ def decide_briefing(
             house_base: tuple[Any, ...] = (house.level, tuple(sorted(house.issues)))
             fingerprint = (*house_base, tuple(house_speakers))
             due = memory.fingerprints.get(None) != fingerprint and (
-                house_rose or _cooldown_over(memory.last_sent.get(None), now)
+                house_rose or _cooldown_over(memory.last_sent.get(None), now, cooldown_seconds)
             )
             if due:
                 memory.fingerprints[None] = fingerprint
@@ -270,7 +284,7 @@ def decide_briefing(
         fingerprint = (*room_base, tuple(room_speakers))
         if memory.fingerprints.get(room.name) == fingerprint:
             continue
-        if not _cooldown_over(memory.last_sent.get(room.name), now):
+        if not _cooldown_over(memory.last_sent.get(room.name), now, cooldown_seconds):
             continue
         memory.fingerprints[room.name] = fingerprint
         memory.last_sent[room.name] = now
@@ -507,7 +521,7 @@ def _quiet_hours_end(response: dict[str, Any], now: datetime) -> datetime | None
     return end_at if end_at > now else end_at + timedelta(days=1)
 
 
-def interpret_response(response: Any, now: datetime) -> HvOutcome | None:
+def interpret_response(response: Any, now: datetime, cooldown_seconds: int = HV_COOLDOWN_SECONDS) -> HvOutcome | None:
     """Contract section 5.2 as a table. None for a response that is not a known result.
 
     Only spoken counts as announced. Every other result restores the memory, so the situation is
@@ -518,7 +532,7 @@ def interpret_response(response: Any, now: datetime) -> HvOutcome | None:
     if not isinstance(response, dict):
         return None
     result = response.get("result")
-    cooldown_end = now + timedelta(seconds=HV_COOLDOWN_SECONDS)
+    cooldown_end = now + timedelta(seconds=cooldown_seconds)
     if result == "spoken":
         return HvOutcome(counts_as_spoken=True, wait_until=None)
     if result == "dry_run":
@@ -568,6 +582,7 @@ async def async_send_briefing(
     if memory.retry_after is not None and now < memory.retry_after:
         return  # a dry run or a field rejection: wait for the cooldown
 
+    cooldown = hv_cooldown_seconds(getattr(getattr(coordinator, "entry", None), "options", None) or {})
     rooms, house = build_signals(coordinator, texts)
     snapshot = copy.deepcopy(memory)
     briefing = decide_briefing(
@@ -576,6 +591,7 @@ async def async_send_briefing(
         memory,
         now,
         lambda key: _speakers_for_briefing(hass, coordinator, now, key),
+        cooldown,
     )
     if briefing is None:
         return
@@ -590,7 +606,7 @@ async def async_send_briefing(
     errors = validate_packet(packet)
     if errors:
         _restore_memory(memory, snapshot)
-        memory.retry_after = now + timedelta(seconds=HV_COOLDOWN_SECONDS)
+        memory.retry_after = now + timedelta(seconds=cooldown)
         status.last_error = "; ".join(errors)
         _LOGGER.error("House Voice briefing not sent, it breaks the contract: %s", status.last_error)
         return
@@ -640,7 +656,7 @@ async def async_send_briefing(
                 memory.fingerprints[briefing.room] = briefing.base + (tuple(fresh),)
                 continue
         _record_result(status, response, now)
-        outcome = interpret_response(response, now)
+        outcome = interpret_response(response, now, cooldown)
         if outcome is None or not outcome.counts_as_spoken:
             _restore_memory(memory, snapshot)
         if outcome is not None and outcome.wait_until is not None:
