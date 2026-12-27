@@ -1,4 +1,4 @@
-# VERSION: 2.22.1
+# VERSION: 2.22.2
 """Unit conversion of formaldehyde (µg/m³) and VOC (ppb) sensor readings.
 
 The coordinator stores every chemical measurement in mg/m³, the unit of the

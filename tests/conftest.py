@@ -1,4 +1,4 @@
-# VERSION: 2.22.1
+# VERSION: 2.22.2
 """Shared pytest fixtures for Indeklima tests."""
 from __future__ import annotations
 

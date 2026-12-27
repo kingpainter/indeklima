@@ -1,4 +1,4 @@
-# VERSION: 2.22.1
+# VERSION: 2.22.2
 """Packet building and validation for House Voice (contract v2, section 4)."""
 from __future__ import annotations
 
@@ -118,6 +118,33 @@ def test_two_sentences_in_one_item_are_rejected() -> None:
 
 def test_subscript_two_is_not_markup_or_emoji() -> None:
     assert validate_packet(_packet(_item("warn", "Stuen har for meget CO₂."))) == []
+
+
+def test_ten_items_are_allowed_and_eleven_are_rejected() -> None:
+    assert validate_packet(_packet(*[_item("warn", f"Rum {n} er varmt.") for n in range(10)])) == []
+    errors = validate_packet(_packet(*[_item("warn", f"Rum {n} er varmt.") for n in range(11)]))
+    assert "items must contain at most 10 items" in errors
+
+
+@pytest.mark.parametrize("lang", ["da", "en"])
+def test_two_lowercase_letters_are_a_valid_lang(lang: str) -> None:
+    assert validate_packet(_packet(_item(), lang=lang)) == []
+
+
+@pytest.mark.parametrize("lang", ["DA", "dan", "da-DK", "d", ""])
+def test_other_lang_values_are_rejected(lang: str) -> None:
+    assert "lang must be two lowercase letters" in validate_packet(_packet(_item(), lang=lang))
+
+
+def test_missing_lang_is_rejected() -> None:
+    packet = _packet(_item())
+    del packet["lang"]
+    assert "lang must be a string" in validate_packet(packet)
+
+
+def test_line_break_in_text_is_rejected() -> None:
+    errors = validate_packet(_packet(_item("warn", "Stuen har for meget CO₂\nKøkkenet er varmt")))
+    assert "items[0].text contains a line break" in errors
 
 
 # ── Decisions: what to speak now ───────────────────────────────────────────

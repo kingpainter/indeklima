@@ -1,4 +1,4 @@
-# VERSION: 2.22.1
+# VERSION: 2.22.2
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -37,6 +37,9 @@ _LOGGER = logging.getLogger(__name__)
 HV_SOURCE = "indeklima"
 HV_PACKET_VERSION = 1
 HV_MAX_TEXT_LENGTH = 200
+HV_MAX_ITEMS = 10
+# Contract v2.7 section 4: lang is a two-letter ISO 639-1 code in lower case.
+_LANG = re.compile(r"[a-z]{2}")
 
 HV_ALARM = "alarm"
 HV_WARN = "warn"
@@ -87,6 +90,8 @@ def _text_problems(text: str) -> list[str]:
         problems.append(f"is longer than {HV_MAX_TEXT_LENGTH} characters")
     if any(char in _MARKUP_CHARS for char in text):
         problems.append("contains markup or a placeholder")
+    if "\n" in text or "\r" in text:
+        problems.append("contains a line break")
     if _ENTITY_ID.search(text):
         problems.append("contains a raw entity ID")
     if _has_emoji(text):
@@ -104,13 +109,17 @@ def validate_packet(packet: dict[str, Any]) -> list[str]:
     if not packet.get("source"):
         errors.append("source is missing")
     lang = packet.get("lang")
-    if lang is not None and not isinstance(lang, str):
+    if not isinstance(lang, str):
         errors.append("lang must be a string")
+    elif not _LANG.fullmatch(lang):
+        errors.append("lang must be two lowercase letters")
 
     items = packet.get("items")
     if not isinstance(items, list) or not items:
         errors.append("items must contain at least one item")
         return errors
+    if len(items) > HV_MAX_ITEMS:
+        errors.append(f"items must contain at most {HV_MAX_ITEMS} items")
 
     statuses: list[Any] = []
     for index, item in enumerate(items):

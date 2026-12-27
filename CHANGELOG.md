@@ -1,6 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 2.22.1
+## Current Version: 2.22.2
+
+### [2.22.2] - 2026-12-27
+
+**Type:** Patch — House Voice: packet checks match contract v2.7 section 4
+
+- **Item limit:** a packet with more than 10 items is rejected before it is sent. The error names `items`.
+- **Language:** `lang` must be two lowercase letters (for example `da`). Before, any string was accepted, and a missing `lang` passed. The error names `lang`.
+- **Line breaks:** an item text with a line break is rejected. The error names the item, for example `items[0].text`.
+- **Tests:** new tests for each rule in `tests/test_house_voice.py`, with the field path in each error.
 
 ### [2.22.1] - 2026-12-27
 
