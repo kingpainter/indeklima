@@ -1,3 +1,4 @@
+# VERSION: 2.22.1
 """Tests for diagnostics.py."""
 from __future__ import annotations
 

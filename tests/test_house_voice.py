@@ -1,3 +1,4 @@
+# VERSION: 2.22.1
 """Packet building and validation for House Voice (contract v2, section 4)."""
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ import pytest
 from custom_components.indeklima import house_voice
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER
 from custom_components.indeklima.house_voice import (
+    HvBriefing,
     HvStatus,
     async_send_briefing,
     HV_COOLDOWN_SECONDS,
@@ -19,6 +21,7 @@ from custom_components.indeklima.house_voice import (
     HvMemory,
     RoomSignal,
     build_packet,
+    decide_briefing,
     decide_items,
     validate_packet,
 )
@@ -176,18 +179,32 @@ def test_rising_house_level_skips_the_cooldown() -> None:
     assert decide_items([OK_ROOM], critical, memory, T0 + timedelta(minutes=5)) == [HvItem("alarm", critical.text)]
 
 
-def test_critical_room_goes_in_the_house_packet_not_on_its_own() -> None:
+def test_critical_room_is_not_in_the_house_packet() -> None:
+    # 6.4: a room's text goes only to that room's speaker. The house packet is house text only.
     memory = HvMemory()
     house = HouseSignal(
         "critical",
         "Husets indeklima er dårligt: stuen har for meget CO₂.",
         frozenset({("Stue", "for meget CO₂")}),
     )
-    assert decide_items([CRITICAL_ROOM], house, memory, T0) == [
-        HvItem("alarm", "Stue er i kritisk tilstand."),
-        HvItem("alarm", house.text),
-    ]
-    assert decide_items([CRITICAL_ROOM], house, memory, T0 + timedelta(minutes=1)) is None
+    assert decide_briefing([CRITICAL_ROOM], house, memory, T0) == HvBriefing(None, [HvItem("alarm", house.text)])
+    # The room is then spoken on its own, in the next cycle, to its own speaker.
+    assert decide_briefing([CRITICAL_ROOM], house, memory, T0 + timedelta(minutes=1)) == HvBriefing(
+        "Stue", [HvItem("alarm", "Stue er i kritisk tilstand.")]
+    )
+    assert decide_briefing([CRITICAL_ROOM], house, memory, T0 + timedelta(minutes=2)) is None
+
+
+def test_two_critical_rooms_are_spoken_one_per_cycle() -> None:
+    # One packet goes to one speaker, so one room's text per cycle.
+    memory = HvMemory()
+    kitchen = RoomSignal("Køkken", True, "Køkkenet er kritisk.")
+    stue = RoomSignal("Stue", True, "Stue er i kritisk tilstand.")
+    assert decide_briefing([kitchen, stue], NO_HOUSE, memory, T0) == HvBriefing("Køkken", [HvItem("alarm", kitchen.alarm_text)])
+    assert decide_briefing([kitchen, stue], NO_HOUSE, memory, T0 + timedelta(minutes=1)) == HvBriefing(
+        "Stue", [HvItem("alarm", stue.alarm_text)]
+    )
+    assert decide_briefing([kitchen, stue], NO_HOUSE, memory, T0 + timedelta(minutes=2)) is None
 
 
 def test_good_house_speaks_nothing() -> None:
@@ -254,7 +271,9 @@ async def test_live_push_sends_a_valid_packet_and_records_the_result(live: None)
     packet = args.args[2]["packet"]
     assert packet["source"] == "indeklima"
     assert packet["lang"] == "da"
-    assert [item["status"] for item in packet["items"]] == ["alarm", "alarm"]
+    # The house overview goes first, alone, to the fallback speaker. The room follows in its own packet.
+    assert [item["status"] for item in packet["items"]] == ["alarm"]
+    assert args.args[2]["speakers"] == ["media_player.stue"]
     assert status.results == {"spoken": 1}
     assert status.last_result == "spoken"
     assert status.last_pushed_at == T0
@@ -300,7 +319,7 @@ async def test_missing_service_is_logged_once_and_nothing_is_sent(live: None) ->
 
 @pytest.mark.asyncio
 async def test_invalid_packet_is_not_sent(monkeypatch: pytest.MonkeyPatch) -> None:
-    _use_signals(monkeypatch, [RoomSignal("Stue", True, "")], SIGNAL_HOUSE)
+    _use_signals(monkeypatch, [RoomSignal("Stue", True, "")], NO_HOUSE)
     hass = _hass(response={"result": "spoken"})
     status = HvStatus()
     await async_send_briefing(hass, _coordinator(), HvMemory(), status, T0)

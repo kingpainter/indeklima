@@ -1,3 +1,4 @@
+# VERSION: 2.22.1
 """House Voice contract v2.3: dry_run in the push, the dry_run result and unknown_speaker (sections 3.3 and 5)."""
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, STATUS_G
 from custom_components.indeklima.house_voice import (
     HouseSignal,
     RoomSignal,
+    HvBriefing,
     HvItem,
     HvMemory,
     HvStatus,
@@ -50,7 +52,7 @@ def _coordinator() -> SimpleNamespace:
 def live(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sending is on, and the packet is fixed so only the push is under test."""
     monkeypatch.setattr(house_voice, "build_signals", lambda coordinator, texts: ([], HouseSignal(level=STATUS_GOOD)))
-    monkeypatch.setattr(house_voice, "decide_items", lambda rooms, house, memory, now: list(ITEMS))
+    monkeypatch.setattr(house_voice, "decide_briefing", lambda rooms, house, memory, now: HvBriefing(None, list(ITEMS)))
 
 
 async def test_dry_run_result_is_counted_and_is_not_an_error(live: None) -> None:
@@ -82,7 +84,7 @@ async def test_contract_dry_run_flag_is_sent_with_the_push(live: None, monkeypat
 async def test_unknown_speaker_chooses_again_and_sends_once(live: None, monkeypatch: pytest.MonkeyPatch) -> None:
     hass = _hass(side_effect=[{"result": "rejected", "error": "unknown_speaker"}, {"result": "spoken"}])
     choices = iter([["media_player.gone"], ["media_player.stue"]])
-    monkeypatch.setattr(house_voice, "_speakers_for_push", lambda hass, coordinator, now: next(choices))
+    monkeypatch.setattr(house_voice, "_speakers_for_briefing", lambda hass, coordinator, now, room: next(choices))
     status = HvStatus()
     await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
     assert hass.services.async_call.await_count == 2
@@ -93,12 +95,42 @@ async def test_unknown_speaker_chooses_again_and_sends_once(live: None, monkeypa
 
 async def test_unknown_speaker_with_the_same_choice_is_recorded_not_retried(live: None, monkeypatch: pytest.MonkeyPatch) -> None:
     hass = _hass(side_effect=[{"result": "rejected", "error": "unknown_speaker"}])
-    monkeypatch.setattr(house_voice, "_speakers_for_push", lambda hass, coordinator, now: ["media_player.stue"])
+    monkeypatch.setattr(house_voice, "_speakers_for_briefing", lambda hass, coordinator, now, room: ["media_player.stue"])
     status = HvStatus()
     await async_send_briefing(hass, _coordinator(), HvMemory(), status, NOW)
     assert hass.services.async_call.await_count == 1
     assert status.results == {"rejected": 1}
     assert status.last_error == "unknown_speaker"
+
+
+async def test_unknown_speaker_with_the_same_choice_waits_one_cooldown(live: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    # G3: no retry in the next 30 s cycle with the same speaker choice. It waits one cooldown.
+    hass = _hass(side_effect=[{"result": "rejected", "error": "unknown_speaker"}, {"result": "spoken"}])
+    monkeypatch.setattr(house_voice, "_speakers_for_briefing", lambda hass, coordinator, now, room: ["media_player.stue"])
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=30))
+    assert hass.services.async_call.await_count == 1
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=house_voice.HV_COOLDOWN_SECONDS))
+    assert hass.services.async_call.await_count == 2
+
+
+async def test_no_speakers_waits_one_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
+    # G3: no_speakers is not retried in the next cycle either.
+    monkeypatch.setattr(
+        house_voice,
+        "build_signals",
+        lambda coordinator, texts: ([RoomSignal("Stue", True, "Stue er i kritisk tilstand.")], HouseSignal(level=STATUS_GOOD)),
+    )
+    hass = _hass(side_effect=[{"result": "rejected", "error": "no_speakers"}, {"result": "spoken"}])
+    memory = HvMemory()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=30))
+    assert hass.services.async_call.await_count == 1
+    assert memory.announced_rooms == set()
+    await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=house_voice.HV_COOLDOWN_SECONDS))
+    assert hass.services.async_call.await_count == 2
+    assert memory.announced_rooms == {"Stue"}
 
 
 # ── 2.21.2: a situation counts as announced only when House Voice speaks it ──────────────────

@@ -1,3 +1,4 @@
+# VERSION: 2.22.1
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -178,16 +179,25 @@ def _cooldown_over(last: datetime | None, now: datetime) -> bool:
     return last is None or now - last >= timedelta(seconds=HV_COOLDOWN_SECONDS)
 
 
-def decide_items(
+@dataclass(frozen=True)
+class HvBriefing:
+    """One push: the items it says, and the room they are for (None for the house overview)."""
+
+    room: str | None
+    items: list[HvItem]
+
+
+def decide_briefing(
     rooms: list[RoomSignal],
     house: HouseSignal,
     memory: HvMemory,
     now: datetime,
-) -> list[HvItem] | None:
-    """Return the items to speak this cycle, or None. Updates memory when items are returned.
+) -> HvBriefing | None:
+    """Return this cycle's briefing, or None. Updates memory when a briefing is returned.
 
-    Rule B: when the house speaks, critical rooms that are not yet spoken are
-    included in the house packet and are not spoken on their own.
+    One push is either one room's alarm or the house overview, never both. A room's text
+    goes only to that room's speaker (contract section 6.4), so it is never in the house
+    packet. Pending rooms are spoken one per cycle, which is about 30 s apart.
     """
     critical_now = {room.name for room in rooms if room.critical}
     # A room that left critical may be announced again the next time it becomes critical.
@@ -199,28 +209,33 @@ def decide_items(
     house_rose = _LEVEL_RANK.get(house.level, 0) > _LEVEL_RANK.get(memory.house_level, 0)
     memory.house_level = house.level
 
-    pending = [room for room in rooms if room.critical and room.name not in memory.announced_rooms]
     house_pending = house_active and memory.announced_house != (house.level, house.issues)
     house_due = house_pending and (house_rose or _cooldown_over(memory.last_house_sent, now))
-
     if house_due:
-        items = [HvItem(HV_ALARM, room.alarm_text) for room in pending]
-        items.append(HvItem(HV_ALARM if house.level == STATUS_CRITICAL else HV_WARN, house.text))
-        for room in pending:
-            memory.announced_rooms.add(room.name)
-            memory.last_room_sent[room.name] = now
         memory.announced_house = (house.level, house.issues)
         memory.last_house_sent = now
-        return items
+        return HvBriefing(None, [HvItem(HV_ALARM if house.level == STATUS_CRITICAL else HV_WARN, house.text)])
 
-    room_due = [room for room in pending if _cooldown_over(memory.last_room_sent.get(room.name), now)]
-    if room_due:
-        for room in room_due:
-            memory.announced_rooms.add(room.name)
-            memory.last_room_sent[room.name] = now
-        return [HvItem(HV_ALARM, room.alarm_text) for room in room_due]
-
+    for room in rooms:
+        if not room.critical or room.name in memory.announced_rooms:
+            continue
+        if not _cooldown_over(memory.last_room_sent.get(room.name), now):
+            continue
+        memory.announced_rooms.add(room.name)
+        memory.last_room_sent[room.name] = now
+        return HvBriefing(room.name, [HvItem(HV_ALARM, room.alarm_text)])
     return None
+
+
+def decide_items(
+    rooms: list[RoomSignal],
+    house: HouseSignal,
+    memory: HvMemory,
+    now: datetime,
+) -> list[HvItem] | None:
+    """The items of decide_briefing, for callers that do not need the room. Same memory rules."""
+    briefing = decide_briefing(rooms, house, memory, now)
+    return briefing.items if briefing is not None else None
 
 
 # ── Sending (contract sections 3.2, 3.3 and 5) ──────────────────────────────────────────────────
@@ -367,32 +382,27 @@ def _room_ambiguous(room: dict[str, Any], speakers: list[dict[str, Any]]) -> boo
     return len(matches) > 1
 
 
-def _worst_room(rooms_data: dict[str, Any]) -> str | None:
-    """Name of the room with the highest severity among the rooms that are not good."""
-    problem = {name: data for name, data in rooms_data.items() if data.get("status") != STATUS_GOOD}
-    if not problem:
-        return None
-    return max(problem, key=lambda name: problem[name].get("severity", 0.0))
+def _speakers_for_briefing(hass: HomeAssistant, coordinator: Any, now: datetime, room_name: str | None) -> list[str]:
+    """Choose the speaker for one briefing. An empty list means nothing is spoken.
 
-
-def _speakers_for_push(hass: HomeAssistant, coordinator: Any, now: datetime) -> list[str]:
-    """Choose the speaker for this briefing. An empty list means nothing is spoken.
-
-    The room with the highest severity is spoken to, on its speaker, when someone is
-    there. Otherwise, and when the room has no speaker, the hub fallback speaker is used.
+    A room's briefing goes to that room's speaker when someone is there. Otherwise, and when
+    the room has no speaker, the hub fallback speaker is used. The house overview (room_name
+    None) always goes to the fallback speaker. An ambiguous room gets no speaker at all: the
+    user chooses it in the options flow (decision 19), so the fallback is not used there.
     """
     state = hass.states.get(HV_STATE_ENTITY)
     if state is None:
         return []
     speakers = _online_speakers(state.attributes)
-    room_name = _worst_room((coordinator.data or {}).get("rooms", {}))
-    room = next((r for r in coordinator.rooms if r.get("name") == room_name), None) if room_name else None
+    room = None
+    if room_name is not None:
+        room = next((r for r in coordinator.rooms if r.get("name") == room_name), None)
     if room is not None and _room_active(hass, room, now):
         target = _room_speaker(room, speakers)
         if target:
             return [target]
         if _room_ambiguous(room, speakers):
-            return []  # no guess, no fallback: the user must choose the speaker in the options flow
+            return []
     fallback = coordinator.entry.options.get(CONF_HV_FALLBACK_SPEAKER)
     if fallback and _speaker_online(fallback, speakers):
         return [fallback]
@@ -413,19 +423,19 @@ def _restore_memory(memory: HvMemory, snapshot: HvMemory) -> None:
 # House Voice has closed that moment, and a new packet waits for a change in the situation.
 _KEEP_ANNOUNCED = ("spoken", "dropped_quiet_hours", "dropped_nobody_home")
 
-# A dry run, or a packet House Voice rejects for a field, would come back unchanged in the next
-# cycle (every 30 s). Those wait one cooldown before they are tried again (contract v2.4 section 2.2
-# and section 5). Registration and speaker errors are not in this list: the next cycle is their retry.
-_NOT_SPEAKER_ERRORS = ("not_registered", "unknown_speaker", "no_speakers")
+# A dry run, a rejected packet, unknown_speaker or no_speakers would come back the same way in the
+# next cycle (every 30 s). All of them wait one cooldown before they are tried again (contract v2.4
+# sections 2.2 and 5). Only not_registered is retried in the next cycle, because the hello fixes it.
+_RETRY_NEXT_CYCLE_ERRORS = ("not_registered",)
 
 
 def _waits_for_cooldown(response: Any) -> bool:
-    """True for a dry run, or for a rejection that names a packet field."""
+    """True for a dry run, or for a rejection other than not_registered."""
     if not isinstance(response, dict):
         return False
     if response.get("result") == "dry_run":
         return True
-    return response.get("result") == "rejected" and response.get("error") not in _NOT_SPEAKER_ERRORS
+    return response.get("result") == "rejected" and response.get("error") not in _RETRY_NEXT_CYCLE_ERRORS
 
 
 async def async_send_briefing(
@@ -457,19 +467,20 @@ async def async_send_briefing(
     if memory.retry_after is not None and now < memory.retry_after:
         return  # a dry run or a field rejection: wait for the cooldown
 
-    speakers = _speakers_for_push(hass, coordinator, now)
-    if not speakers:
-        _LOGGER.info("No online speaker for the briefing (room or fallback), briefing not sent")
-        return
-
     rooms, house = build_signals(coordinator, texts)
     snapshot = copy.deepcopy(memory)
-    items = decide_items(rooms, house, memory, now)
-    if not items:
+    briefing = decide_briefing(rooms, house, memory, now)
+    if briefing is None:
+        return
+
+    speakers = _speakers_for_briefing(hass, coordinator, now, briefing.room)
+    if not speakers:
+        _restore_memory(memory, snapshot)
+        _LOGGER.info("No online speaker for this briefing (room or fallback), briefing not sent")
         return
 
     language = (hass.config.language or "en").lower().split("-")[0]
-    packet = build_packet(items, language)
+    packet = build_packet(briefing.items, language)
     errors = validate_packet(packet)
     if errors:
         _restore_memory(memory, snapshot)
@@ -516,7 +527,7 @@ async def async_send_briefing(
             status.last_error = "not_registered: House Voice did not accept the hello"
             return
         if attempt == 0 and error == "unknown_speaker":
-            fresh = _speakers_for_push(hass, coordinator, now)
+            fresh = _speakers_for_briefing(hass, coordinator, now, briefing.room)
             if fresh and fresh != speakers:
                 _LOGGER.info("House Voice does not know the speaker, choosing again")
                 speakers = fresh

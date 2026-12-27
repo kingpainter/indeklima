@@ -1,3 +1,4 @@
+# VERSION: 2.22.1
 """House Voice send path: async_send_briefing branches that the contract checks and push result handling."""
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, STATUS_GOOD
 from custom_components.indeklima.house_voice import (
     HV_ALARM,
+    HvBriefing,
     HvItem,
     HvMemory,
     HvStatus,
@@ -47,7 +49,7 @@ def _coordinator(texts=None):
 async def _send(hass, items, *, status=None, coordinator=None):
     status = status or HvStatus()
     with patch(f"{MOD}.build_signals", return_value=([], HouseSignal(level=STATUS_GOOD))), \
-         patch(f"{MOD}.decide_items", return_value=items):
+         patch(f"{MOD}.decide_briefing", return_value=HvBriefing(None, items)):
         await async_send_briefing(hass, coordinator or _coordinator(), HvMemory(), status, NOW)
     return status
 

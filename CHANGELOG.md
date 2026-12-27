@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.22.0
+## Current Version: 2.22.1
+
+### [2.22.1] - 2026-12-27
+
+**Type:** Patch — House Voice: one room per packet, and no fast retry after no speaker
+
+- **One room per packet:** a room's alarm is spoken only on that room's speaker (contract section 6.4). Before, the house packet could hold alarms from several rooms and was sent to one speaker. The house overview now has no room alarms in it and goes to the hub fallback speaker. Pending rooms are spoken one per cycle, about 30 s apart.
+- **Room without a speaker:** the room's alarm goes to the fallback speaker, with the room name in the text. An ambiguous room (two speakers in its area, no override) still gets no speaker and no fallback.
+- **No fast retry after no speaker:** `no_speakers` and `unknown_speaker` with the same speaker choice now wait one cooldown (2 hours) before they are tried again. Before, they were retried every 30 s. `not_registered` is still retried in the next cycle.
+- **Version marker:** every Python file in the integration and in `tests/` has `# VERSION: 2.22.1` on line 1. `tests/test_version_marker.py` checks it.
+- **Tests:** updated for the new behaviour, plus new tests for one room per packet, the house overview's speaker, and the cooldown after `no_speakers` and `unknown_speaker`.
 
 ### [2.22.0] - 2026-12-04
 

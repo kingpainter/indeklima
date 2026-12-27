@@ -1,3 +1,4 @@
+# VERSION: 2.22.1
 """Tests for const.py — normalize_room_id and version."""
 from __future__ import annotations
 
@@ -33,9 +34,9 @@ class TestVersion:
         assert all(p.isdigit() for p in parts)
 
     def test_version_value(self):
-        # NOTE: bump this alongside const.py's __version__ / manifest.json on
+        # NOTE: bump this alongside const.py's __version__ / manifest.json / # VERSION lines on
         # every release -- this simply pins the expected current version.
-        assert __version__ == "2.22.0"
+        assert __version__ == "2.22.1"
 
 
 class TestConstants:
