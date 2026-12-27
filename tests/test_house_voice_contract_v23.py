@@ -52,7 +52,7 @@ def _coordinator() -> SimpleNamespace:
 def live(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sending is on, and the packet is fixed so only the push is under test."""
     monkeypatch.setattr(house_voice, "build_signals", lambda coordinator, texts: ([], HouseSignal(level=STATUS_GOOD)))
-    def decide(rooms, house, memory, now, speakers_for=None):  # noqa: ANN001, ANN202
+    def decide(rooms, house, memory, now, speakers_for=None, cooldown_seconds=None):  # noqa: ANN001, ANN202
         speakers = tuple(speakers_for(None)) if speakers_for else ()
         return HvBriefing(None, list(ITEMS), speakers)
 

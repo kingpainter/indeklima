@@ -520,7 +520,11 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         Used when a room has no online speaker, or nobody is in the room. Rooms set their own speaker in the room settings.
         """
         if user_input is not None:
-            return self.async_create_entry(title="", data={**self._config_entry.options, **user_input})
+            options = {**self._config_entry.options, **user_input}
+            if not user_input.get(CONF_HV_FALLBACK_SPEAKER):
+                # A cleared selector is missing from user_input, so the old speaker would stay. Remove it.
+                options.pop(CONF_HV_FALLBACK_SPEAKER, None)
+            return self.async_create_entry(title="", data=options)
 
         return self.async_show_form(
             step_id="voice",

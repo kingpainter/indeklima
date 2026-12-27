@@ -15,6 +15,7 @@
 - **README:** version badge and the rules for each House Voice state and for the retry after a cooldown.
 - **Cooldown setting:** the cooldown is set in the House Voice options, from 15 minutes to 12 hours. The default is 2 hours, as before. A broken value falls back to the default (`tests/test_house_voice_cooldown.py`).
 - **Levels:** Indeklima sends only alarm and warn items, so no setting for levels is needed.
+- **Fallback speaker:** clearing the fallback speaker in the House Voice options now removes it. Before, the old speaker stayed (`tests/test_house_voice_options.py`).
 
 ### [2.22.3] - 2026-12-27
 

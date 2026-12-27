@@ -570,10 +570,11 @@ async def async_send_briefing(
     state = hass.states.get(HV_STATE_ENTITY)
     if state is not None:
         status.dry_run_mode = bool(state.attributes.get("dry_run_mode", False))
-    gate = hv_state_gate(state.state if state is not None else None)
-    status.mobile_suggested = state.state if gate == HV_GATE_MOBILE else None
+    state_name = state.state if state is not None else None
+    gate = hv_state_gate(state_name)
+    status.mobile_suggested = state_name if gate == HV_GATE_MOBILE else None
     if gate != HV_GATE_SPEAK:
-        _LOGGER.info("House Voice is %s, briefing not sent", state.state)
+        _LOGGER.info("House Voice is %s, briefing not sent", state_name)
         return
 
     texts = coordinator.hv_texts
