@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 2.22.2
+## Current Version: 2.22.3
+
+### [2.22.3] - 2026-12-27
+
+**Type:** Patch — House Voice: memory per key, and speaker changes are spoken again
+
+- **Memory per key:** what was spoken is now remembered per key, the house overview or one room, as a fingerprint of the situation and the speakers it went to. It replaces the separate room and house sets.
+- **Memory changes with the result:** the decision and the send work on the same memory, so a result that is not kept (dry run, rejection, failed push) restores it.
+- **Speaker change:** a new speaker for a situation that was already spoken is spoken again after the cooldown (2 hours), not on the next cycle.
+- **No speaker:** a situation without a speaker is skipped and remembered as not spoken.
+- **Tests:** new tests for a changed speaker and for no speaker; the tests that read the old memory fields now read the fingerprints.
 
 ### [2.22.2] - 2026-12-27
 

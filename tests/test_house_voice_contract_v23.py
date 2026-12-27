@@ -1,4 +1,4 @@
-# VERSION: 2.22.2
+# VERSION: 2.22.3
 """House Voice contract v2.3: dry_run in the push, the dry_run result and unknown_speaker (sections 3.3 and 5)."""
 from __future__ import annotations
 
@@ -52,7 +52,11 @@ def _coordinator() -> SimpleNamespace:
 def live(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sending is on, and the packet is fixed so only the push is under test."""
     monkeypatch.setattr(house_voice, "build_signals", lambda coordinator, texts: ([], HouseSignal(level=STATUS_GOOD)))
-    monkeypatch.setattr(house_voice, "decide_briefing", lambda rooms, house, memory, now: HvBriefing(None, list(ITEMS)))
+    def decide(rooms, house, memory, now, speakers_for=None):  # noqa: ANN001, ANN202
+        speakers = tuple(speakers_for(None)) if speakers_for else ()
+        return HvBriefing(None, list(ITEMS), speakers)
+
+    monkeypatch.setattr(house_voice, "decide_briefing", decide)
 
 
 async def test_dry_run_result_is_counted_and_is_not_an_error(live: None) -> None:
@@ -127,10 +131,10 @@ async def test_no_speakers_waits_one_cooldown(monkeypatch: pytest.MonkeyPatch) -
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=30))
     assert hass.services.async_call.await_count == 1
-    assert memory.announced_rooms == set()
+    assert "Stue" not in memory.fingerprints
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=house_voice.HV_COOLDOWN_SECONDS))
     assert hass.services.async_call.await_count == 2
-    assert memory.announced_rooms == {"Stue"}
+    assert "Stue" in memory.fingerprints
 
 
 # ── 2.21.2: a situation counts as announced only when House Voice speaks it ──────────────────
@@ -153,7 +157,7 @@ async def test_spoken_keeps_the_room_announced(monkeypatch: pytest.MonkeyPatch) 
     hass = _hass(response={"result": "spoken"})
     memory = HvMemory()
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
-    assert memory.announced_rooms == {"Stue"}
+    assert "Stue" in memory.fingerprints
 
 
 async def test_dry_run_is_not_counted_as_announced(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -161,8 +165,8 @@ async def test_dry_run_is_not_counted_as_announced(monkeypatch: pytest.MonkeyPat
     hass = _hass(response={"result": "dry_run", "text": "Stue er i kritisk tilstand."})
     memory = HvMemory()
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
-    assert memory.announced_rooms == set()
-    assert memory.last_room_sent == {}
+    assert "Stue" not in memory.fingerprints
+    assert memory.last_sent == {}
 
 
 async def test_rejected_packet_is_tried_again_after_the_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -175,7 +179,7 @@ async def test_rejected_packet_is_tried_again_after_the_cooldown(monkeypatch: py
     assert hass.services.async_call.await_count == 1
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW + timedelta(seconds=house_voice.HV_COOLDOWN_SECONDS))
     assert hass.services.async_call.await_count == 2
-    assert memory.announced_rooms == {"Stue"}
+    assert "Stue" in memory.fingerprints
 
 
 async def test_dry_run_waits_one_cooldown_before_the_next_push(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -224,6 +228,6 @@ async def test_failed_push_is_tried_again_in_the_next_cycle(monkeypatch: pytest.
     hass = _hass(side_effect=[RuntimeError("house voice down"), {"result": "spoken"}])
     memory = HvMemory()
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
-    assert memory.announced_rooms == set()
+    assert "Stue" not in memory.fingerprints
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
     assert hass.services.async_call.await_count == 2

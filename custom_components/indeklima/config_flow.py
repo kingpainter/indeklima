@@ -1,4 +1,4 @@
-# VERSION: 2.22.2
+# VERSION: 2.22.3
 """Config flow for Indeklima integration.
 
 Version: 2.19.1

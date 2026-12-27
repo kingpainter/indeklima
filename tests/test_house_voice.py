@@ -1,4 +1,4 @@
-# VERSION: 2.22.2
+# VERSION: 2.22.3
 """Packet building and validation for House Voice (contract v2, section 4)."""
 from __future__ import annotations
 
@@ -232,6 +232,26 @@ def test_two_critical_rooms_are_spoken_one_per_cycle() -> None:
         "Stue", [HvItem("alarm", stue.alarm_text)]
     )
     assert decide_briefing([kitchen, stue], NO_HOUSE, memory, T0 + timedelta(minutes=2)) is None
+
+
+def test_a_changed_speaker_is_spoken_again_after_the_cooldown() -> None:
+    # B3: the fingerprint holds the speakers. A new speaker is a new push, but only after the cooldown.
+    memory = HvMemory()
+    first = decide_briefing([CRITICAL_ROOM], NO_HOUSE, memory, T0, lambda key: ["media_player.a"])
+    assert first is not None
+    assert first.speakers == ("media_player.a",)
+    assert decide_briefing([CRITICAL_ROOM], NO_HOUSE, memory, T0 + timedelta(minutes=1), lambda key: ["media_player.a"]) is None
+    assert decide_briefing([CRITICAL_ROOM], NO_HOUSE, memory, T0 + timedelta(minutes=1), lambda key: ["media_player.b"]) is None
+    again = decide_briefing([CRITICAL_ROOM], NO_HOUSE, memory, T0 + COOLDOWN, lambda key: ["media_player.b"])
+    assert again is not None
+    assert again.speakers == ("media_player.b",)
+
+
+def test_no_speaker_means_nothing_is_said_or_remembered() -> None:
+    memory = HvMemory()
+    assert decide_briefing([CRITICAL_ROOM], NO_HOUSE, memory, T0, lambda key: []) is None
+    assert memory.fingerprints == {}
+    assert decide_briefing([CRITICAL_ROOM], NO_HOUSE, memory, T0, lambda key: ["media_player.a"]) is not None
 
 
 def test_good_house_speaks_nothing() -> None:

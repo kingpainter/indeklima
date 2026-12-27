@@ -1,4 +1,4 @@
-# VERSION: 2.22.2
+# VERSION: 2.22.3
 """House Voice send path: async_send_briefing branches that the contract checks and push result handling."""
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def _coordinator(texts=None):
 async def _send(hass, items, *, status=None, coordinator=None):
     status = status or HvStatus()
     with patch(f"{MOD}.build_signals", return_value=([], HouseSignal(level=STATUS_GOOD))), \
-         patch(f"{MOD}.decide_briefing", return_value=HvBriefing(None, items)):
+         patch(f"{MOD}.decide_briefing", return_value=HvBriefing(None, items, ("media_player.stue",))):
         await async_send_briefing(hass, coordinator or _coordinator(), HvMemory(), status, NOW)
     return status
 

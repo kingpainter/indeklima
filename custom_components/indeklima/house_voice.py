@@ -1,4 +1,4 @@
-# VERSION: 2.22.2
+# VERSION: 2.22.3
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
@@ -172,13 +173,14 @@ class HouseSignal:
 
 @dataclass
 class HvMemory:
-    """What has already been spoken. Kept between cycles, not persisted."""
+    """What has already been spoken, per key: None for the house overview, otherwise the room name.
 
-    announced_rooms: set[str] = field(default_factory=set)
-    announced_house: tuple[str, frozenset[tuple[str, str]]] | None = None
+    A fingerprint is what was spoken and to which speakers. Kept between cycles, not persisted.
+    """
+
+    fingerprints: dict[str | None, tuple[Any, ...]] = field(default_factory=dict)
+    last_sent: dict[str | None, datetime] = field(default_factory=dict)
     house_level: str = STATUS_GOOD
-    last_room_sent: dict[str, datetime] = field(default_factory=dict)
-    last_house_sent: datetime | None = None
     # Set after a dry run or a field rejection: no push before this time (see _waits_for_cooldown).
     retry_after: datetime | None = None
 
@@ -190,10 +192,31 @@ def _cooldown_over(last: datetime | None, now: datetime) -> bool:
 
 @dataclass(frozen=True)
 class HvBriefing:
-    """One push: the items it says, and the room they are for (None for the house overview)."""
+    """One push: the items it says, and the room they are for (None for the house overview).
+
+    speakers is the choice made for this push, and base is the fingerprint without speakers.
+    Neither is part of equality: a briefing is compared by what it says and for whom.
+    """
 
     room: str | None
     items: list[HvItem]
+    speakers: tuple[str, ...] = field(default=(), compare=False)
+    base: tuple[Any, ...] = field(default=(), compare=False)
+
+
+def _speakers_for_key(
+    key: str | None,
+    speakers_for: Callable[[str | None], list[str]] | None,
+) -> list[str] | None:
+    """The speakers for one key. None means no speaker, so the key is skipped.
+
+    Without speakers_for nothing is chosen and nothing is skipped, which is how the decisions
+    are tested on their own.
+    """
+    if speakers_for is None:
+        return []
+    chosen = speakers_for(key)
+    return list(chosen) if chosen else None
 
 
 def decide_briefing(
@@ -201,38 +224,57 @@ def decide_briefing(
     house: HouseSignal,
     memory: HvMemory,
     now: datetime,
+    speakers_for: Callable[[str | None], list[str]] | None = None,
 ) -> HvBriefing | None:
     """Return this cycle's briefing, or None. Updates memory when a briefing is returned.
 
     One push is either one room's alarm or the house overview, never both. A room's text
     goes only to that room's speaker (contract section 6.4), so it is never in the house
     packet. Pending rooms are spoken one per cycle, which is about 30 s apart.
+
+    A situation counts as spoken to a set of speakers (its fingerprint). A change of speakers
+    is spoken again after the cooldown, the same as a change of the situation.
     """
     critical_now = {room.name for room in rooms if room.critical}
-    # A room that left critical may be announced again the next time it becomes critical.
-    memory.announced_rooms &= critical_now
+    # A room that left critical may be spoken again the next time it becomes critical.
+    for key in [key for key in memory.fingerprints if key is not None and key not in critical_now]:
+        del memory.fingerprints[key]
 
     house_active = house.level in (STATUS_WARNING, STATUS_CRITICAL)
     if not house_active:
-        memory.announced_house = None
+        memory.fingerprints.pop(None, None)
     house_rose = _LEVEL_RANK.get(house.level, 0) > _LEVEL_RANK.get(memory.house_level, 0)
     memory.house_level = house.level
 
-    house_pending = house_active and memory.announced_house != (house.level, house.issues)
-    house_due = house_pending and (house_rose or _cooldown_over(memory.last_house_sent, now))
-    if house_due:
-        memory.announced_house = (house.level, house.issues)
-        memory.last_house_sent = now
-        return HvBriefing(None, [HvItem(HV_ALARM if house.level == STATUS_CRITICAL else HV_WARN, house.text)])
+    if house_active:
+        house_speakers = _speakers_for_key(None, speakers_for)
+        if house_speakers is not None:
+            house_base: tuple[Any, ...] = (house.level, tuple(sorted(house.issues)))
+            fingerprint = (*house_base, tuple(house_speakers))
+            due = memory.fingerprints.get(None) != fingerprint and (
+                house_rose or _cooldown_over(memory.last_sent.get(None), now)
+            )
+            if due:
+                memory.fingerprints[None] = fingerprint
+                memory.last_sent[None] = now
+                level = HV_ALARM if house.level == STATUS_CRITICAL else HV_WARN
+                return HvBriefing(None, [HvItem(level, house.text)], tuple(house_speakers), house_base)
 
     for room in rooms:
-        if not room.critical or room.name in memory.announced_rooms:
+        if not room.critical:
             continue
-        if not _cooldown_over(memory.last_room_sent.get(room.name), now):
+        room_speakers = _speakers_for_key(room.name, speakers_for)
+        if room_speakers is None:
             continue
-        memory.announced_rooms.add(room.name)
-        memory.last_room_sent[room.name] = now
-        return HvBriefing(room.name, [HvItem(HV_ALARM, room.alarm_text)])
+        room_base: tuple[Any, ...] = (room.alarm_text,)
+        fingerprint = (*room_base, tuple(room_speakers))
+        if memory.fingerprints.get(room.name) == fingerprint:
+            continue
+        if not _cooldown_over(memory.last_sent.get(room.name), now):
+            continue
+        memory.fingerprints[room.name] = fingerprint
+        memory.last_sent[room.name] = now
+        return HvBriefing(room.name, [HvItem(HV_ALARM, room.alarm_text)], tuple(room_speakers), room_base)
     return None
 
 
@@ -420,11 +462,9 @@ def _speakers_for_briefing(hass: HomeAssistant, coordinator: Any, now: datetime,
 
 def _restore_memory(memory: HvMemory, snapshot: HvMemory) -> None:
     """Forget what a push tried to announce, so the same situation is tried again in the next cycle."""
-    memory.announced_rooms = snapshot.announced_rooms
-    memory.announced_house = snapshot.announced_house
+    memory.fingerprints = snapshot.fingerprints
     memory.house_level = snapshot.house_level
-    memory.last_room_sent = snapshot.last_room_sent
-    memory.last_house_sent = snapshot.last_house_sent
+    memory.last_sent = snapshot.last_sent
 
 
 # Results after which the situation counts as announced. A dry_run is not a played message
@@ -478,14 +518,19 @@ async def async_send_briefing(
 
     rooms, house = build_signals(coordinator, texts)
     snapshot = copy.deepcopy(memory)
-    briefing = decide_briefing(rooms, house, memory, now)
+    briefing = decide_briefing(
+        rooms,
+        house,
+        memory,
+        now,
+        lambda key: _speakers_for_briefing(hass, coordinator, now, key),
+    )
     if briefing is None:
         return
 
-    speakers = _speakers_for_briefing(hass, coordinator, now, briefing.room)
-    if not speakers:
+    speakers = list(briefing.speakers)
+    if not speakers:  # decide_briefing skips every key without a speaker, so this is a guard only
         _restore_memory(memory, snapshot)
-        _LOGGER.info("No online speaker for this briefing (room or fallback), briefing not sent")
         return
 
     language = (hass.config.language or "en").lower().split("-")[0]
@@ -540,6 +585,7 @@ async def async_send_briefing(
             if fresh and fresh != speakers:
                 _LOGGER.info("House Voice does not know the speaker, choosing again")
                 speakers = fresh
+                memory.fingerprints[briefing.room] = briefing.base + (tuple(fresh),)
                 continue
         _record_result(status, response, now)
         result = response.get("result") if isinstance(response, dict) else None
