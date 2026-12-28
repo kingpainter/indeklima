@@ -5,7 +5,7 @@ Version: 3.0.4
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TypeVar, cast
 import logging
 import weakref
 from collections.abc import Callable
@@ -35,7 +35,10 @@ PARALLEL_UPDATES = 0
 _HV_MEMO: weakref.WeakKeyDictionary[Any, tuple[Any, Any, dict[tuple[Any, ...], Any]]] = weakref.WeakKeyDictionary()
 
 
-def _hv_once(coordinator: Any, key: tuple[Any, ...], compute: Callable[[], Any]) -> Any:
+_T = TypeVar("_T")
+
+
+def _hv_once(coordinator: Any, key: tuple[Any, ...], compute: Callable[[], _T]) -> _T:
     """Return the cached result for key, computing it on the first call in this update."""
     data, texts = coordinator.data, coordinator.hv_texts
     entry = _HV_MEMO.get(coordinator)
@@ -45,7 +48,7 @@ def _hv_once(coordinator: Any, key: tuple[Any, ...], compute: Callable[[], Any])
     cache = entry[2]
     if key not in cache:
         cache[key] = compute()
-    return cache[key]
+    return cast(_T, cache[key])
 
 
 async def async_setup_entry(
