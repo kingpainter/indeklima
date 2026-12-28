@@ -1,6 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 4.0.0
+## Current Version: 4.0.1
+
+### [4.0.1] - 2026-12-28
+
+**Type:** Patch — Translations, plus one change in attribute text (see below).
+
+- **Translations:** the labels and descriptions of the configuration and options flows are in `strings.json` and `translations/en.json` (English), and `translations/da.json` (Danish). The hard-coded Danish labels in `config_flow.py` and `options_flow.py` are removed. Missing options-step translations for the window steps are added.
+- **Attribute text (behaviour change):** the room issue texts `"Høj fugtighed"`, `"Høj CO2"`, `"Høj VOC"` and `"Vinduer allerede åbne"` are now English: `"High humidity"`, `"High CO2"`, `"High VOC"` and `"Windows already open"`. Automations that compare against the Danish text must be updated.
+- **Not yet translated:** the room list in the options flow (`Add new room`, `Delete <room>`, `Back to main menu`) is English in the code and not yet in `da.json`. The placeholder text shown when no rooms are added is also English. The Danish text in the frontend cards and panel is unchanged.
+- **Tests:** new `tests/test_translations.py` checks that `en.json` matches `strings.json`, that `da.json` has no keys missing from `strings.json`, that no `{info}` placeholders are left, and that every `translation_key` used in the code exists.
 
 ### [4.0.0] - 2026-12-28
 

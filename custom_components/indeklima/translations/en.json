@@ -36,22 +36,24 @@
           "quiet_hours_start": "Quiet hours start (override, optional)",
           "quiet_hours_end": "Quiet hours end (override, optional)",
           "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
-          "area_id": "Area"
+          "area_id": "Area",
+          "house_voice_speaker": "House Voice speaker (optional, otherwise matched by area name)",
+          "presence_sensor": "Presence sensor (optional, PIR)"
         }
       },
       "window_config": {
         "title": "Configure Windows & Doors",
-        "description": "{info}",
+        "description": "Mark which windows and doors lead outdoors. Internal doors between rooms must NOT be marked.",
         "data": {}
       },
       "add_room_windows": {
         "title": "Configure Windows & Doors",
-        "description": "{info}",
+        "description": "Mark which windows and doors lead outdoors. Internal doors between rooms must NOT be marked.",
         "data": {}
       },
       "edit_room_windows": {
         "title": "Configure Windows & Doors",
-        "description": "{info}",
+        "description": "Mark which windows and doors lead outdoors. Internal doors between rooms must NOT be marked.",
         "data": {}
       },
       "reconfigure": {
@@ -133,7 +135,9 @@
           "quiet_hours_start": "Quiet hours start (override, optional)",
           "quiet_hours_end": "Quiet hours end (override, optional)",
           "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
-          "area_id": "Area"
+          "area_id": "Area",
+          "house_voice_speaker": "House Voice speaker (optional, otherwise matched by area name)",
+          "presence_sensor": "Presence sensor (optional, PIR)"
         }
       },
       "edit_room": {
@@ -157,23 +161,43 @@
           "quiet_hours_start": "Quiet hours start (override, optional)",
           "quiet_hours_end": "Quiet hours end (override, optional)",
           "led_critical_severity": "LED critical-alarm severity threshold (override, optional, 1-100)",
-          "area_id": "Area"
+          "area_id": "Area",
+          "house_voice_speaker": "House Voice speaker (optional, otherwise matched by area name)",
+          "presence_sensor": "Presence sensor (optional, PIR)"
         }
       },
       "weather_config": {
         "title": "Weather Integration",
-        "description": "{info}",
+        "description": "If no weather entity is selected, Home Assistant's default weather data is used.",
         "data": {
           "weather_entity": "Weather entity"
         }
       },
       "quiet_hours": {
         "title": "Quiet Hours",
-        "description": "{info}",
+        "description": "Dehumidifiers are not switched on automatically during this time, unless mold risk is high or critical. Individual rooms can override this.",
         "data": {
           "quiet_hours_start": "Quiet hours start (hour, 0-23)",
           "quiet_hours_end": "Quiet hours end (hour, 0-23)"
         }
+      },
+      "voice": {
+        "title": "House Voice Speakers",
+        "description": "House Voice briefings are played here when the room with the problem has no speaker or nobody is in the room.",
+        "data": {
+          "hv_fallback_speaker": "Fallback speaker",
+          "hv_cooldown_minutes": "Minutes before a changed briefing is spoken again (15 to 720)"
+        }
+      },
+      "add_room_windows": {
+        "title": "Configure Windows & Doors",
+        "description": "Mark which windows and doors lead outdoors. Internal doors between rooms must NOT be marked.",
+        "data": {}
+      },
+      "edit_room_windows": {
+        "title": "Configure Windows & Doors",
+        "description": "Mark which windows and doors lead outdoors.",
+        "data": {}
       }
     }
   },
@@ -391,6 +415,23 @@
     "coordinator_update_failed": {
       "title": "Indeklima failed to update",
       "description": "The coordinator could not fetch sensor data. Error: {error}\n\nTry reloading the integration from Settings → Devices & Services → Indeklima → ⋮ → Reload."
+    }
+  },
+  "selector": {
+    "room_menu_action": {
+      "options": {
+        "add": "Add new room",
+        "done": "Done - save configuration"
+      }
+    },
+    "options_main_menu": {
+      "options": {
+        "thresholds": "⚙️ Threshold values",
+        "rooms": "🏠 Manage rooms",
+        "weather": "☁️ Weather integration",
+        "quiet_hours": "Quiet hours (dehumidifier)",
+        "voice": "House Voice speakers"
+      }
     }
   }
 }

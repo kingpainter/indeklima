@@ -1,4 +1,4 @@
-# VERSION: 4.0.0
+# VERSION: 4.0.1
 """Options flow for Indeklima: the menu, the House Voice and weather settings, and the room list."""
 from __future__ import annotations
 
@@ -71,13 +71,8 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             data_schema=vol.Schema({
                 vol.Required("menu"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=[
-                            selector.SelectOptionDict(label="\u2699\ufe0f Gr\u00e6nsev\u00e6rdier", value="thresholds"),
-                            selector.SelectOptionDict(label="\U0001f3e0 Administrer rum", value="rooms"),
-                            selector.SelectOptionDict(label="\u2601\ufe0f Vejr integration", value="weather"),
-                            selector.SelectOptionDict(label="Stilletid (affugter)", value="quiet_hours"),
-                            selector.SelectOptionDict(label="Højttalere (House Voice)", value="voice"),
-                        ],
+                        options=["thresholds", "rooms", "weather", "quiet_hours", "voice"],
+                        translation_key="options_main_menu",
                         mode=selector.SelectSelectorMode.LIST,
                     )
                 ),
@@ -108,9 +103,6 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                     selector.NumberSelectorConfig(min=0, max=23, step=1, mode=selector.NumberSelectorMode.BOX)
                 ),
             }),
-            description_placeholders={
-                "info": "Affugtere tændes ikke automatisk i dette tidsrum, medmindre mold-risiko er høj eller kritisk. Enkelte rum kan overstyre dette individuelt."
-            },
         )
 
     async def async_step_voice(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -139,9 +131,6 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                     selector.NumberSelectorConfig(min=15, max=720, step=15, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
                 ),
             }),
-            description_placeholders={
-                "info": "Briefinger fra House Voice spilles her, når rummet med problemet ikke har en højttaler eller ingen er i rummet."
-            },
         )
 
     async def async_step_thresholds(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -191,13 +180,13 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             elif action == "done":
                 return await self.async_step_main_menu()
 
-        options = [selector.SelectOptionDict(label="Tilf\u00f8j nyt rum", value="add")]
+        options = [selector.SelectOptionDict(label="Add new room", value="add")]
         
         for idx, room in enumerate(self._rooms):
             options.append(selector.SelectOptionDict(label=f"{room['name']}", value=f"edit_{idx}"))
-            options.append(selector.SelectOptionDict(label=f"Slet {room['name']}", value=f"delete_{idx}"))
+            options.append(selector.SelectOptionDict(label=f"Delete {room['name']}", value=f"delete_{idx}"))
         
-        options.append(selector.SelectOptionDict(label="Tilbage til hovedmenu", value="done"))
+        options.append(selector.SelectOptionDict(label="Back to main menu", value="done"))
 
         return self.async_show_form(
             step_id="room_list",
@@ -268,8 +257,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         
         return self.async_show_form(
             step_id="add_room_windows",
-            data_schema=self._get_window_schema(self._temp_window_sensors),
-            description_placeholders={"info": "Marker hvilke vinduer/d\u00f8re der f\u00f8rer til udend\u00f8rs. Interne d\u00f8re mellem rum skal IKKE markeres."}
+            data_schema=self._get_window_schema(self._temp_window_sensors)
         )
 
     async def async_step_edit_room(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -340,8 +328,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         
         return self.async_show_form(
             step_id="edit_room_windows",
-            data_schema=self._get_window_schema(self._temp_window_sensors, existing_config),
-            description_placeholders={"info": "Marker hvilke vinduer/d\u00f8re der f\u00f8rer til udend\u00f8rs."}
+            data_schema=self._get_window_schema(self._temp_window_sensors, existing_config)
         )
 
     async def async_step_weather_config(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -356,7 +343,6 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                     selector.EntitySelectorConfig(domain=["weather"])
                 ),
             }),
-            description_placeholders={"info": "Hvis ingen vejr-entity er valgt, bruges Home Assistants standard vejrdata."},
         )
 
     def _get_room_schema(self, defaults: dict[str, Any] | None = None) -> vol.Schema:

@@ -43,17 +43,17 @@
       },
       "window_config": {
         "title": "Konfigurer Vinduer & Døre",
-        "description": "{info}",
+        "description": "Marker hvilke vinduer/døre der fører til udendørs. Interne døre mellem rum skal IKKE markeres.",
         "data": {}
       },
       "add_room_windows": {
         "title": "Konfigurer Vinduer & Døre",
-        "description": "{info}",
+        "description": "Marker hvilke vinduer/døre der fører til udendørs. Interne døre mellem rum skal IKKE markeres.",
         "data": {}
       },
       "edit_room_windows": {
         "title": "Konfigurer Vinduer & Døre",
-        "description": "{info}",
+        "description": "Marker hvilke vinduer/døre der fører til udendørs. Interne døre mellem rum skal IKKE markeres.",
         "data": {}
       },
       "reconfigure": {
@@ -168,14 +168,14 @@
       },
       "weather_config": {
         "title": "Vejr Integration",
-        "description": "{info}",
+        "description": "Hvis ingen vejr-entity er valgt, bruges Home Assistants standard vejrdata.",
         "data": {
           "weather_entity": "Vejr entity"
         }
       },
       "quiet_hours": {
         "title": "Stilletid",
-        "description": "{info}",
+        "description": "Affugtere tændes ikke automatisk i dette tidsrum, medmindre mold-risiko er høj eller kritisk. Enkelte rum kan overstyre dette individuelt.",
         "data": {
           "quiet_hours_start": "Stilletid start (time, 0-23)",
           "quiet_hours_end": "Stilletid slut (time, 0-23)"
@@ -183,11 +183,21 @@
       },
       "voice": {
         "title": "Højttalere til House Voice",
-        "description": "{info}",
+        "description": "Briefinger fra House Voice spilles her, når rummet med problemet ikke har en højttaler eller ingen er i rummet.",
         "data": {
           "hv_fallback_speaker": "Fallback-højttaler",
           "hv_cooldown_minutes": "Minutter før en ændret briefing siges igen (15 til 720)"
         }
+      },
+      "add_room_windows": {
+        "title": "Konfigurer Vinduer & Døre",
+        "description": "Marker hvilke vinduer/døre der fører til udendørs. Interne døre mellem rum skal IKKE markeres.",
+        "data": {}
+      },
+      "edit_room_windows": {
+        "title": "Konfigurer Vinduer & Døre",
+        "description": "Marker hvilke vinduer/døre der fører til udendørs.",
+        "data": {}
       }
     }
   },
@@ -243,12 +253,29 @@
   },
   "issues": {
     "sensor_unavailable": {
-      "title": "Sensor utilg\u00e6ngelig: {entity_id}",
-      "description": "Sensoren **{entity_id}** konfigureret for rum **{room_name}** er utilg\u00e6ngelig. Kontroll\u00e9r at enheden er t\u00e6ndt og tilg\u00e6ngelig, og afvis derefter denne fejl."
+      "title": "Sensor utilgængelig: {entity_id}",
+      "description": "Sensoren **{entity_id}** konfigureret for rum **{room_name}** er utilgængelig. Kontrollér at enheden er tændt og tilgængelig, og afvis derefter denne fejl."
     },
     "coordinator_update_failed": {
       "title": "Indeklima kunne ikke opdatere",
-      "description": "Koordinatoren kunne ikke hente sensordata. Fejl: {error}\n\nFors\u00f8g at genindl\u00e6se integrationen fra Indstillinger \u2192 Enheder & tjenester \u2192 Indeklima \u2192 \u22ee \u2192 Genindl\u00e6s."
+      "description": "Koordinatoren kunne ikke hente sensordata. Fejl: {error}\n\nForsøg at genindlæse integrationen fra Indstillinger → Enheder & tjenester → Indeklima → ⋮ → Genindlæs."
+    }
+  },
+  "selector": {
+    "room_menu_action": {
+      "options": {
+        "add": "Tilføj nyt rum",
+        "done": "Færdig - Gem konfiguration"
+      }
+    },
+    "options_main_menu": {
+      "options": {
+        "thresholds": "⚙️ Grænseværdier",
+        "rooms": "🏠 Administrer rum",
+        "weather": "☁️ Vejr integration",
+        "quiet_hours": "Stilletid (affugter)",
+        "voice": "Højttalere (House Voice)"
+      }
     }
   }
 }

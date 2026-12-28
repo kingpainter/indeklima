@@ -1,4 +1,4 @@
-# VERSION: 4.0.0
+# VERSION: 4.0.1
 """Config flow for Indeklima."""
 from __future__ import annotations
 
@@ -75,17 +75,15 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         },
                     )
 
-        rooms_text = "\n".join([f"{r['name']}" for r in self.rooms]) if self.rooms else "Ingen rum tilf\u00f8jet"
+        rooms_text = "\n".join([f"{r['name']}" for r in self.rooms]) if self.rooms else "No rooms added"
 
         return self.async_show_form(
             step_id="room_menu",
             data_schema=vol.Schema({
                 vol.Required("action", default="add" if not self.rooms else "done"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=[
-                            selector.SelectOptionDict(label="Tilf\u00f8j nyt rum", value="add"),
-                            selector.SelectOptionDict(label="F\u00e6rdig - Gem konfiguration", value="done"),
-                        ],
+                        options=["add", "done"],
+                        translation_key="room_menu_action",
                         mode=selector.SelectSelectorMode.LIST,
                     )
                 ),
@@ -172,10 +170,7 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="window_config",
-            data_schema=vol.Schema(schema_dict),
-            description_placeholders={
-                "info": "Marker hvilke vinduer/d\u00f8re der f\u00f8rer til udend\u00f8rs. Interne d\u00f8re mellem rum skal IKKE markeres."
-            }
+            data_schema=vol.Schema(schema_dict)
         )
 
     async def async_step_reconfigure(

@@ -1,7 +1,7 @@
-# VERSION: 4.0.0
+# VERSION: 4.0.1
 """Coordinator layer: mold risk, air quality, severity, trend and recommendations.
 
-Version: 4.0.0
+Version: 4.0.1
 """
 
 from __future__ import annotations
@@ -236,7 +236,7 @@ class CoordinatorCalculations(CoordinatorReadings):
         # Check if any outdoor windows are open
         if data.get("open_windows"):
             recommendation["status"] = VENTILATION_OPTIONAL
-            recommendation["reason"].append("Vinduer allerede \u00e5bne")
+            recommendation["reason"].append("Windows already open")
             return recommendation
 
         # Analyze indoor climate issues
@@ -249,13 +249,13 @@ class CoordinatorCalculations(CoordinatorReadings):
             room_issues = []
 
             if "humidity" in room_data and room_data["humidity"] > humidity_max:
-                room_issues.append("H\u00f8j fugtighed")
+                room_issues.append("High humidity")
 
             if "co2" in room_data and room_data["co2"] > self.co2_max:
-                room_issues.append("H\u00f8j CO2")
+                room_issues.append("High CO2")
 
             if "voc" in room_data and room_data["voc"] > self.voc_max:
-                room_issues.append("H\u00f8j VOC")
+                room_issues.append("High VOC")
 
             if room_issues:
                 issues.extend(room_issues)
