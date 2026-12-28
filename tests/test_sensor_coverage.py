@@ -561,11 +561,11 @@ def test_room_status_attributes_round_values_and_count_sensors():
     assert attrs["humidity"] == 55.6
     assert attrs["humidity_sensors"] == 2
     assert attrs["temperatur"] == 21.3
-    assert attrs["temperatur_sensorer"] == 1
+    assert attrs["temperature_sensors"] == 1
     assert attrs["co2"] == 800.0
     assert attrs["voc"] == 13.0
     assert attrs["formaldehyd"] == 0.0
-    assert attrs["lufttryk"] == 1012.3
+    assert attrs["pressure"] == 1012.3
     assert attrs["air_circulation_bonus"] is True
     assert attrs["hv_status"] == HV_OK
 
@@ -574,7 +574,7 @@ def test_room_status_no_circulation_bonus_without_open_doors():
     data = {"rooms": {"Stue": {"status": STATUS_GOOD, "internal_doors_open": 0}}}
     attrs = _room_status(_coord(data=data)).extra_state_attributes
     assert "air_circulation_bonus" not in attrs
-    assert attrs["d\u00f8re_interne_\u00e5bne"] == 0
+    assert attrs["internal_doors_open"] == 0
 
 
 def test_room_status_attributes_name_room_when_critical():

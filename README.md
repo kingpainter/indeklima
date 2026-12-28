@@ -144,6 +144,15 @@ Version 4.0.0 renames entity attributes to English. It is a breaking change: aut
 | Room metric | `sensorer_brugt` | `sensors_used` |
 | Dehumidifier | `tilstand` | `mode` |
 | Ventilation recommendation | `begrundelse` | `reason` |
+| Room status | `temperatur` | `temperature` |
+| Room status | `temperatur_sensorer` | `temperature_sensors` |
+| Room status | `co2_sensorer` | `co2_sensors` |
+| Room status | `voc_sensorer` | `voc_sensors` |
+| Room status | `formaldehyd` | `formaldehyde` |
+| Room status | `formaldehyd_sensorer` | `formaldehyde_sensors` |
+| Room status | `lufttryk` | `pressure` |
+| Room status | `lufttryk_sensorer` | `pressure_sensors` |
+| Room status | `vinduer_udendørs_åbne` | `outdoor_windows_open` |
 | Ventilation recommendation | `rum` | `rooms` |
 | Ventilation recommendation | `ude_temperatur` | `outdoor_temperature` |
 | Ventilation recommendation | `ude_fugtighed` | `outdoor_humidity` |

@@ -423,33 +423,33 @@ class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEnt
                 attrs["humidity_sensors"] = room_data["humidity_sensors_count"]
         
         if "temperature" in room_data:
-            attrs["temperatur"] = round(room_data["temperature"], 1)
+            attrs["temperature"] = round(room_data["temperature"], 1)
             if "temperature_sensors_count" in room_data:
-                attrs["temperatur_sensorer"] = room_data["temperature_sensors_count"]
+                attrs["temperature_sensors"] = room_data["temperature_sensors_count"]
         
         if "co2" in room_data:
             attrs["co2"] = round(room_data["co2"], 0)
             if "co2_sensors_count" in room_data:
-                attrs["co2_sensorer"] = room_data["co2_sensors_count"]
+                attrs["co2_sensors"] = room_data["co2_sensors_count"]
         
         if "voc" in room_data:
             attrs["voc"] = round(room_data["voc"], 0)
             if "voc_sensors_count" in room_data:
-                attrs["voc_sensorer"] = room_data["voc_sensors_count"]
+                attrs["voc_sensors"] = room_data["voc_sensors_count"]
         
         if "formaldehyde" in room_data:
-            attrs["formaldehyd"] = round(room_data["formaldehyde"], 0)
+            attrs["formaldehyde"] = round(room_data["formaldehyde"], 0)
             if "formaldehyde_sensors_count" in room_data:
-                attrs["formaldehyd_sensorer"] = room_data["formaldehyde_sensors_count"]
+                attrs["formaldehyde_sensors"] = room_data["formaldehyde_sensors_count"]
         
         if "pressure" in room_data:
-            attrs["lufttryk"] = round(room_data["pressure"], 1)
+            attrs["pressure"] = round(room_data["pressure"], 1)
             if "pressure_sensors_count" in room_data:
-                attrs["lufttryk_sensorer"] = room_data["pressure_sensors_count"]
+                attrs["pressure_sensors"] = room_data["pressure_sensors_count"]
         
         # Add window/door status
         if "outdoor_windows_open" in room_data:
-            attrs["vinduer_udend\u00f8rs_\u00e5bne"] = room_data["outdoor_windows_open"]
+            attrs["outdoor_windows_open"] = room_data["outdoor_windows_open"]
         
         if "internal_doors_open" in room_data:
             attrs["internal_doors_open"] = room_data["internal_doors_open"]

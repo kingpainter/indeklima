@@ -28,7 +28,7 @@ def test_room_status_reports_sensor_counts_for_co2_voc_formaldehyde_and_pressure
 
     attrs = _room_status(coord).extra_state_attributes
 
-    assert attrs["co2_sensorer"] == 2
-    assert attrs["voc_sensorer"] == 1
-    assert attrs["formaldehyd_sensorer"] == 3
-    assert attrs["lufttryk_sensorer"] == 4
+    assert attrs["co2_sensors"] == 2
+    assert attrs["voc_sensors"] == 1
+    assert attrs["formaldehyde_sensors"] == 3
+    assert attrs["pressure_sensors"] == 4
