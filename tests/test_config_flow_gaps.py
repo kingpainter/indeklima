@@ -1,4 +1,4 @@
-# VERSION: 3.0.3
+# VERSION: 3.0.4
 """Coverage tests for config_flow.py: the House Voice speaker check, the first
 room step of the config flow, the room schema defaults, the options menu and
 the room add/edit branches for speakers, areas, sensors and devices."""
@@ -30,7 +30,7 @@ from custom_components.indeklima.config_flow import (
     _speaker_needed,
 )
 
-PATCH_NEEDED = "custom_components.indeklima.config_flow._speaker_needed"
+PATCH_NEEDED = "custom_components.indeklima.options_flow._speaker_needed"
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

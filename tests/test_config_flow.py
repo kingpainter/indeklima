@@ -1,4 +1,4 @@
-# VERSION: 3.0.3
+# VERSION: 3.0.4
 """Tests for the Indeklima config flow and options flow.
 
 These tests instantiate the flow handlers directly (bypassing the real HA

@@ -1,4 +1,4 @@
-# VERSION: 3.0.3
+# VERSION: 3.0.4
 """Coverage tests for the per-sensor count attributes on the room status sensor
 (co2, voc, formaldehyde and pressure sensors reported next to their values)."""
 from __future__ import annotations

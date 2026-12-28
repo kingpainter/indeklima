@@ -1,4 +1,4 @@
-# VERSION: 3.0.3
+# VERSION: 3.0.4
 """House Voice response handling: how a push result is counted and logged."""
 from __future__ import annotations
 
