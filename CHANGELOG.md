@@ -7,6 +7,8 @@
 **Type:** Patch — Tests and coverage: total coverage is 98.23 %, above the 95 % Gold threshold. No change in behaviour.
 
 - **Coverage:** new test files `tests/test_config_flow_gaps.py`, `tests/test_button_websocket_gaps.py`, `tests/test_repairs_shims.py` and `tests/test_sensor_room_counts.py` cover the remaining branches of `config_flow.py`, `button.py`, `websocket.py`, `repairs.py` and `sensor.py`.
+- **Test structure:** `tests/test_coordinator.py` is split by subject. The update cycle and quiet hours are in `test_coordinator_update.py`, dehumidifier control in `test_coordinator_dehumidifier.py`, the LED and critical LED alarm in `test_coordinator_led.py`, and ventilation in `test_coordinator_ventilation.py`. The same 75 tests are kept.
+- **Binary sensor:** `async_setup_entry` for the House Voice connection sensor is tested (`tests/test_binary_sensor.py`).
 - **Tests:** `test_button_handler_schedules_button_press` now awaits the LED update that the button press schedules. Before, the coroutine was left un-awaited, which gave a `RuntimeWarning` in the test output.
 
 ### [3.0.2] - 2026-12-28

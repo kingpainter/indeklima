@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 
-from custom_components.indeklima.binary_sensor import IndeklimaHouseVoiceConnected
+from custom_components.indeklima.binary_sensor import IndeklimaHouseVoiceConnected, async_setup_entry
 from custom_components.indeklima.const import DOMAIN
 from custom_components.indeklima.house_voice_hello import HouseVoiceHello
 
@@ -71,3 +71,18 @@ def test_setting_the_same_state_does_not_notify():
     hello.registered = True
     hello.registered = True
     assert calls == [1]
+
+
+async def test_setup_entry_adds_the_connection_sensor_to_the_hub():
+    coordinator = SimpleNamespace(hv_hello=_hello())
+    entry = MagicMock()
+    entry.runtime_data = coordinator
+    entry.entry_id = "entry1"
+    add_entities = MagicMock()
+
+    await async_setup_entry(MagicMock(), entry, add_entities)
+
+    add_entities.assert_called_once()
+    (entities,) = add_entities.call_args[0]
+    assert len(entities) == 1
+    assert isinstance(entities[0], IndeklimaHouseVoiceConnected)
