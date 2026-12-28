@@ -1,4 +1,4 @@
-# VERSION: 4.0.1
+# VERSION: 4.0.3
 """Options flow for Indeklima: the menu, the House Voice and weather settings, and the room list."""
 from __future__ import annotations
 
@@ -42,6 +42,7 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         """Initialize options flow."""
         self._config_entry = config_entry
         self._rooms = copy.deepcopy(list(config_entry.data.get(CONF_ROOMS, [])))
+        self._room_action: str = ""
         self._selected_room_idx: int | None = None
         self._temp_window_sensors: list[str] = []
         self._temp_room_config: dict[str, Any] = {}
@@ -162,37 +163,56 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
         """Show list of rooms with actions."""
         if user_input is not None:
             action = str(user_input.get("action") or "")
-            
             if action == "add":
                 return await self.async_step_add_room()
-            elif action.startswith("edit_"):
-                self._selected_room_idx = int(action.split("_")[1])
-                return await self.async_step_edit_room()
-            elif action.startswith("delete_"):
-                idx = int(action.split("_")[1])
-                self._rooms.pop(idx)
-                self.hass.config_entries.async_update_entry(
-                    self._config_entry,
-                    data={**self._config_entry.data, CONF_ROOMS: self._rooms},
-                )
-                # Reload is triggered automatically by the update listener
-                return await self.async_step_room_list()
-            elif action == "done":
+            if action in ("edit", "delete"):
+                self._room_action = action
+                return await self.async_step_pick_room()
+            if action == "done":
                 return await self.async_step_main_menu()
-
-        options = [selector.SelectOptionDict(label="Add new room", value="add")]
-        
-        for idx, room in enumerate(self._rooms):
-            options.append(selector.SelectOptionDict(label=f"{room['name']}", value=f"edit_{idx}"))
-            options.append(selector.SelectOptionDict(label=f"Delete {room['name']}", value=f"delete_{idx}"))
-        
-        options.append(selector.SelectOptionDict(label="Back to main menu", value="done"))
 
         return self.async_show_form(
             step_id="room_list",
             data_schema=vol.Schema({
                 vol.Required("action"): selector.SelectSelector(
-                    selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.LIST)
+                    selector.SelectSelectorConfig(
+                        options=["add", "edit", "delete", "done"],
+                        translation_key="room_list_action",
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
+                ),
+            }),
+        )
+
+    async def async_step_pick_room(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Choose which room to edit or delete."""
+        if user_input is not None:
+            idx = int(user_input["room"])
+            if self._room_action == "edit":
+                self._selected_room_idx = idx
+                return await self.async_step_edit_room()
+            self._rooms.pop(idx)
+            self.hass.config_entries.async_update_entry(
+                self._config_entry,
+                data={**self._config_entry.data, CONF_ROOMS: self._rooms},
+            )
+            # Reload is triggered automatically by the update listener
+            return await self.async_step_room_list()
+
+        if not self._rooms:
+            return await self.async_step_room_list()
+
+        return self.async_show_form(
+            step_id="pick_room",
+            data_schema=vol.Schema({
+                vol.Required("room"): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[
+                            selector.SelectOptionDict(label=room["name"], value=str(idx))
+                            for idx, room in enumerate(self._rooms)
+                        ],
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
                 ),
             }),
         )

@@ -1,3 +1,14 @@
+// Translated UI text: Home Assistant serves the integration's "frontend" strings.
+// English is used until they are loaded.
+let _tr = (key, fallback) => fallback;
+let _trRequested = false;
+function _ensureTr(hass) {
+  if (_trRequested || !hass || !hass.loadBackendTranslation) return;
+  _trRequested = true;
+  hass.loadBackendTranslation("frontend", "indeklima").then((loc) => {
+    _tr = (key, fallback) => loc(`component.indeklima.frontend.${key}`) || fallback;
+  }).catch(() => {});
+}
 import { ICONS } from "/api/indeklima-icons";
 // Indeklima – Custom Lovelace Cards (FIXED VERSION)
 // Version: 2.19.1 (with security, performance, and accessibility fixes)
@@ -45,9 +56,9 @@ function statusColor(status) {
 }
 
 function statusLabel(status) {
-  if (status === "critical") return "Kritisk";
-  if (status === "warning")  return "Advarsel";
-  return "God";
+  if (status === "critical") return _tr("crit", "Critical");
+  if (status === "warning")  return _tr("warn", "Warning");
+  return _tr("good", "Good");
 }
 
 function trendIcon(trend) {
@@ -72,9 +83,9 @@ function trendLabel(trend) {
 }
 
 function circLabel(c) {
-  if (c === "good")     return "God luftcirkulation";
-  if (c === "moderate") return "Moderat";
-  return "Dårlig cirkulation";
+  if (c === "good")     return _tr("air_good", "Good air circulation");
+  if (c === "moderate") return _tr("moderate", "Moderate");
+  return _tr("air_poor", "Poor circulation");
 }
 
 function circColor(c) {
@@ -87,7 +98,7 @@ function circColor(c) {
 }
 
 function ventLabel(v) {
-  if (v === "yes")      return "Luft ud nu!";
+  if (v === "yes")      return _tr("ventilate_now", "Ventilate now!");
   if (v === "optional") return "Valgfrit";
   return "Vent";
 }
@@ -102,10 +113,10 @@ function ventColor(v) {
 }
 
 function moldLabel(m) {
-  if (m === "critical") return "Kritisk skimmelrisiko";
-  if (m === "high")     return "Høj skimmelrisiko";
-  if (m === "moderate") return "Moderat skimmelrisiko";
-  return "Lav skimmelrisiko";
+  if (m === "critical") return _tr("mold_critical", "Critical mold risk");
+  if (m === "high")     return _tr("mold_high", "High mold risk");
+  if (m === "moderate") return _tr("mold_moderate", "Moderate mold risk");
+  return _tr("mold_low", "Low mold risk");
 }
 
 function moldColor(m) {
@@ -121,8 +132,8 @@ function moldColor(m) {
 function airQualityLabel(aq) {
   const labels = {
     "good":       "Godt",
-    "moderate":   "Moderat",
-    "poor":       "Dårligt",
+    "moderate":   _tr("moderate", "Moderate"),
+    "poor":       _tr("poor", "Poor"),
     "unhealthy":  "Usundt"
   };
   return labels[aq] ?? "Ukendt";
@@ -139,9 +150,9 @@ function airQualityColor(aq) {
 }
 
 function dehumLabel(v) {
-  if (v === "yes")      return "Tænd affugter";
-  if (v === "optional") return "Overvæg affugter";
-  return "Affugter ikke nødvendig";
+  if (v === "yes")      return _tr("dehum_on", "Turn on dehumidifier");
+  if (v === "optional") return _tr("dehum_consider", "Consider dehumidifier");
+  return _tr("dehum_not_needed", "Dehumidifier not needed");
 }
 
 function dehumIcon(v) {
@@ -237,7 +248,7 @@ class IndeklimaRoomCard extends HTMLElement {
     this._render();
   }
 
-  set hass(h) {
+  set hass(h) { _ensureTr(h);
     const first = !this._hass;
     this._hass = h;
     if (first) this._load();
@@ -293,7 +304,7 @@ class IndeklimaRoomCard extends HTMLElement {
 
     const metrics = r ? [
       (r?.temperature_sensors_count ?? 0) > 0 ? metric("&#127777;&#65039;", fmtNum(r.temperature,"°C",1), "Temp") : "",
-      (r?.humidity_sensors_count ?? 0) > 0 ? metric("&#128167;", fmtNum(r.humidity,"%"), "Fugt") : "",
+      (r?.humidity_sensors_count ?? 0) > 0 ? metric("&#128167;", fmtNum(r.humidity,"%"), _tr("humidity_short", "Humidity")) : "",
       (r?.co2_sensors_count ?? 0) > 0 ? metric("&#127787;&#65039;", fmtNum(r.co2,"ppm"), "CO₂") : "",
       (showP && (r?.pressure_sensors_count ?? 0) > 0) ? metric("&#129517;", fmtNum(r.pressure,"hPa"), "Tryk") : "",
     ].filter(Boolean).join("") : "";
@@ -358,7 +369,7 @@ class IndeklimaRoomCard extends HTMLElement {
             <div class="room-name">${esc(title)}</div>
             <div class="status-pill">${r ? statusLabel(status) : "..."}</div>
           </div>
-          ${r && status === "critical" && r.critical_since ? `<div class="crit-since">${ICONS.WARN} Kritisk siden ${fmtTimeSince(r.critical_since)}</div>` : ""}
+          ${r && status === "critical" && r.critical_since ? `<div class="crit-since">${ICONS.WARN} ${_tr("critical_since","Critical since")} ${fmtTimeSince(r.critical_since)}</div>` : ""}
           ${!r ? '<div class="loading">Henter data...</div>' : `
             <div class="metrics">${metrics}</div>
             <div class="sev-row">
@@ -370,13 +381,13 @@ class IndeklimaRoomCard extends HTMLElement {
             <div class="footer">
               ${r.led_alarm_active ? `<span class="chip alarm">${ICONS.RED} LED alarm aktiv</span>` : ""}
               ${r.outdoor_windows_open > 0 ? `<span class="chip open">${ICONS.WINDOW} ${r.outdoor_windows_open} vindue${r.outdoor_windows_open>1?"r":""}</span>` : ""}
-              ${r.internal_doors_open  > 0 ? `<span class="chip open">${ICONS.DOOR} ${r.internal_doors_open} dør${r.internal_doors_open>1?"e":""}</span>` : ""}
+              ${r.internal_doors_open  > 0 ? `<span class="chip open">${ICONS.DOOR} ${r.internal_doors_open} ${r.internal_doors_open>1 ? _tr("doors_pl","doors") : _tr("door","door")}</span>` : ""}
               ${r.air_circulation_bonus    ? `<span class="chip open">${ICONS.WIND} Bonus aktiv</span>` : ""}
             </div>` : ""}
             <div class="rc-status">
               <div class="rc-sc-cell" style="border-bottom-color:${moldColor(r.mold_risk||'low')}">
                 <div class="rc-sc-ico">${moldIcon(r.mold_risk)}</div>
-                <div class="rc-sc-val" style="color:${moldColor(r.mold_risk||'low')}">${r.mold_risk==="low"?"Lav":r.mold_risk==="moderate"?"Moderat":r.mold_risk==="high"?"Høj":"Kritisk"}</div>
+                <div class="rc-sc-val" style="color:${moldColor(r.mold_risk||'low')}">${r.mold_risk==="low"?_tr("low", "Low"):r.mold_risk==="moderate"?_tr("moderate", "Moderate"):r.mold_risk==="high"?_tr("high", "High"):_tr("crit", "Critical")}</div>
                 <div class="rc-sc-lbl">Skimmel</div>
               </div>
               ${r.has_dehumidifier ? `
@@ -433,7 +444,7 @@ class IndeklimaHubCard extends HTMLElement {
     this._render();
   }
 
-  set hass(h) {
+  set hass(h) { _ensureTr(h);
     const first = !this._hass;
     this._hass = h;
     if (first) this._load();
@@ -495,7 +506,7 @@ class IndeklimaHubCard extends HTMLElement {
       const rc = statusColor(r.status);
       const metrics = [
         (r?.temperature_sensors_count ?? 0) > 0 ? `<div class="rc-metric"><div class="rc-val">${fmtNum(r.temperature,"°C",1)}</div><div class="rc-lbl">Temp</div></div>` : "",
-        (r?.humidity_sensors_count ?? 0) > 0 ? `<div class="rc-metric"><div class="rc-val">${fmtNum(r.humidity,"%")}</div><div class="rc-lbl">Fugt</div></div>` : "",
+        (r?.humidity_sensors_count ?? 0) > 0 ? `<div class="rc-metric"><div class="rc-val">${fmtNum(r.humidity,"%")}</div><div class="rc-lbl">${_tr("humidity_short", "Humidity")}</div></div>` : "",
         (r?.co2_sensors_count ?? 0) > 0 ? `<div class="rc-metric"><div class="rc-val">${fmtNum(r.co2,"ppm")}</div><div class="rc-lbl">CO₂</div></div>` : "",
       ].filter(Boolean).join("");
       return `<div class="room-card" style="border-left-color:${rc};background-image:linear-gradient(90deg,${rc}0e 0%,transparent 40%);">
@@ -661,15 +672,15 @@ class IndeklimaHubCard extends HTMLElement {
 
             ${!compact ? `
               <div class="divider"></div>
-              <div class="section-lbl">Gennemsnit</div>
+              <div class="section-lbl">${_tr("average", "Average")}</div>
               <div class="avgs">
                 ${(avgs?.temperature ?? null) != null ? `<div class="avg-chip"><div class="avg-val">${fmtNum(avgs.temperature,"°C",1)}</div><div class="avg-lbl">Temp</div></div>` : ""}
-                ${(avgs?.humidity ?? null) != null ? `<div class="avg-chip"><div class="avg-val">${fmtNum(avgs.humidity,"%")}</div><div class="avg-lbl">Fugt</div></div>` : ""}
+                ${(avgs?.humidity ?? null) != null ? `<div class="avg-chip"><div class="avg-val">${fmtNum(avgs.humidity,"%")}</div><div class="avg-lbl">${_tr("humidity_short", "Humidity")}</div></div>` : ""}
                 ${(avgs?.co2 ?? null) != null ? `<div class="avg-chip"><div class="avg-val">${fmtNum(avgs.co2,"ppm")}</div><div class="avg-lbl">CO₂</div></div>` : ""}
               </div>
 
               <div class="divider"></div>
-              <div class="section-lbl">Tendenser (15 min)</div>
+              <div class="section-lbl">${_tr("trends_15", "Trends (15 min)")}</div>
               <div class="trends-row">
                 <div class="trend-chip">
                   <div class="trend-header">${ICONS.WATER} Fugtighed</div>
@@ -689,36 +700,36 @@ class IndeklimaHubCard extends HTMLElement {
               </div>` : ""}
 
             <div class="divider"></div>
-            <div class="section-lbl">Indeklima Status</div>
+            <div class="section-lbl">${_tr("status_title", "Indoor climate status")}</div>
             <div class="status-center">
               <div class="sc-cell" style="border-bottom-color:${moldColor(d.mold_risk||'low')}">
                 <div class="sc-icon">${moldIcon(d.mold_risk)}</div>
-                <div class="sc-val" style="color:${moldColor(d.mold_risk||'low')}">${d.mold_risk==="low"?"Lav":d.mold_risk==="moderate"?"Moderat":d.mold_risk==="high"?"Høj":"Kritisk"}</div>
+                <div class="sc-val" style="color:${moldColor(d.mold_risk||'low')}">${d.mold_risk==="low"?_tr("low", "Low"):d.mold_risk==="moderate"?_tr("moderate", "Moderate"):d.mold_risk==="high"?_tr("high", "High"):_tr("crit", "Critical")}</div>
                 <div class="sc-lbl">Skimmel</div>
               </div>
               <div class="sc-divider"></div>
               <div class="sc-cell" style="border-bottom-color:${vColor}">
                 <div class="sc-icon">${vent.status==="yes"?ICONS.VENT_YES:vent.status==="optional"?ICONS.THINK:ICONS.CLOCK}</div>
                 <div class="sc-val" style="color:${vColor}">${ventLabel(vent.status)}</div>
-                <div class="sc-lbl">Udluftning</div>
+                <div class="sc-lbl">${_tr("ventilation", "Ventilation")}</div>
               </div>
               <div class="sc-divider"></div>
               <div class="sc-cell" style="border-bottom-color:${circColor(d.air_circulation)}">
                 <div class="sc-icon">${d.air_circulation==="good"?ICONS.WIND:d.air_circulation==="moderate"?ICONS.TORNADO:ICONS.WIND}</div>
-                <div class="sc-val" style="color:${circColor(d.air_circulation)}">${d.air_circulation==="good"?"God":d.air_circulation==="moderate"?"Moderat":"Dårlig"}</div>
-                <div class="sc-lbl">Cirkulation</div>
+                <div class="sc-val" style="color:${circColor(d.air_circulation)}">${d.air_circulation==="good"?_tr("good", "Good"):d.air_circulation==="moderate"?_tr("moderate", "Moderate"):_tr("poor_short", "Poor")}</div>
+                <div class="sc-lbl">${_tr("circulation", "Circulation")}</div>
               </div>
               ${rooms.some(r => r.has_dehumidifier) ? `
               <div class="sc-divider"></div>
               <div class="sc-cell" style="border-bottom-color:${dehumColor(d.dehumidifier_recommendation||'no')}">
                 <div class="sc-icon">${dehumIcon(d.dehumidifier_recommendation||'no') || ICONS.WATER}</div>
                 <div class="sc-val" style="color:${dehumColor(d.dehumidifier_recommendation||'no')}">${d.dehumidifier_recommendation==='yes'?'Tænd':d.dehumidifier_recommendation==='optional'?'Overvej':'OK'}</div>
-                <div class="sc-lbl">Affugter</div>
+                <div class="sc-lbl">${_tr("dehumidifier", "Dehumidifier")}</div>
               </div>` : ""}
             </div>
 
             <div class="divider"></div>
-            <div class="section-lbl">Rum</div>
+            <div class="section-lbl">${_tr("rooms", "Rooms")}</div>
             <div class="rooms-list">${roomCards}</div>
           `}
         </div>
@@ -766,7 +777,7 @@ class IndeklimaTabletCard extends HTMLElement {
     this._render();
   }
 
-  set hass(h) {
+  set hass(h) { _ensureTr(h);
     const first = !this._hass;
     this._hass = h;
     if (first) this._load();
@@ -825,9 +836,9 @@ class IndeklimaTabletCard extends HTMLElement {
         </div>
       </div>
 
-      <div class="sec-lbl mt10">Tendenser (15 min)</div>
+      <div class="sec-lbl mt10">${_tr("trends_15", "Trends (15 min)")}</div>
       <div class="trends-col">
-        ${[[ICONS.WATER,"Fugtighed",trends.humidity],[ICONS.FOG,"CO₂",trends.co2],[ICONS.CHART,"Score",trends.severity]]
+        ${[[ICONS.WATER,_tr("humidity", "Humidity"),trends.humidity],[ICONS.FOG,"CO₂",trends.co2],[ICONS.CHART,"Score",trends.severity]]
           .map(([ico, lbl, tr]) => `
             <div class="trend-row">
               <div class="trend-row-left">
@@ -842,10 +853,10 @@ class IndeklimaTabletCard extends HTMLElement {
       </div>
 
       <div class="divider"></div>
-      <div class="sec-lbl">Vinduer / døre</div>
+      <div class="sec-lbl">${_tr("windows_doors", "Windows / doors")}</div>
       ${(d?.open_windows && d.open_windows.length)
         ? `<div class="win-list">${d.open_windows.map(w=>`<div class="win-chip">${ICONS.WINDOW} ${esc(w)}</div>`).join("")}</div>`
-        : `<div class="no-win">Ingen åbne vinduer</div>`}
+        : `<div class="no-win">${_tr("no_open_windows", "No open windows")}</div>`}
     `;
 
     const roomRows = rooms.map(r => {
@@ -861,7 +872,7 @@ class IndeklimaTabletCard extends HTMLElement {
           </div>
           <div class="rr-metrics">
             ${(r?.temperature_sensors_count ?? 0) > 0 ? `<div class="rrm"><div class="rrm-v">${fmtNum(r.temperature,"°C",1)}</div><div class="rrm-l">Temp</div></div>` : ""}
-            ${(r?.humidity_sensors_count ?? 0) > 0 ? `<div class="rrm"><div class="rrm-v">${fmtNum(r.humidity,"%")}</div><div class="rrm-l">Fugt</div></div>` : ""}
+            ${(r?.humidity_sensors_count ?? 0) > 0 ? `<div class="rrm"><div class="rrm-v">${fmtNum(r.humidity,"%")}</div><div class="rrm-l">${_tr("humidity_short", "Humidity")}</div></div>` : ""}
             ${(r?.co2_sensors_count ?? 0) > 0 ? `<div class="rrm"><div class="rrm-v">${fmtNum(r.co2,"ppm")}</div><div class="rrm-l">CO2</div></div>` : ""}
             ${(r?.pm2_5_sensors_count ?? 0) > 0 ? `<div class="rrm"><div class="rrm-v">${fmtNum(r.pm2_5,"µg/m³")}</div><div class="rrm-l">PM2.5</div></div>` : ""}
             ${(r?.pm10_0_sensors_count ?? 0) > 0 ? `<div class="rrm"><div class="rrm-v">${fmtNum(r.pm10_0,"µg/m³")}</div><div class="rrm-l">PM10</div></div>` : ""}
@@ -875,14 +886,14 @@ class IndeklimaTabletCard extends HTMLElement {
 
     const col2 = `
       <div class="sec-lbl">${rooms.length} rum</div>
-      <div class="rooms-list">${roomRows || '<div class="loading">Ingen rum konfigureret</div>'}</div>
+      <div class="rooms-list">${roomRows || '<div class="loading">${_tr("no_rooms", "No rooms configured")}</div>'}</div>
     `;
 
     const col3 = !d ? "" : `
-      <div class="sec-lbl">Gennemsnit</div>
+      <div class="sec-lbl">${_tr("average", "Average")}</div>
       <div class="avg-grid">
         ${avgCell(avgs?.temperature, ICONS.THERMO, fmtNum(avgs.temperature,"°C",1), "Temp", statusColor(d.status))}
-        ${avgCell(avgs?.humidity, ICONS.WATER, fmtNum(avgs.humidity,"%"), "Fugt", statusColor(d.status))}
+        ${avgCell(avgs?.humidity, ICONS.WATER, fmtNum(avgs.humidity,"%"), _tr("humidity_short", "Humidity"), statusColor(d.status))}
         ${avgCell(avgs?.co2, ICONS.FOG, fmtNum(avgs.co2,"ppm"), "CO2", statusColor(d.status))}
         ${avgCell(avgs?.pressure, ICONS.CHART, fmtNum(avgs.pressure,"hPa"), "Tryk", statusColor(d.status))}
         ${avgCell(avgs?.pm2_5, ICONS.WIND, fmtNum(avgs.pm2_5,"µg/m³"), "PM2.5", statusColor(d.status))}
@@ -892,33 +903,33 @@ class IndeklimaTabletCard extends HTMLElement {
       </div>
 
       <div class="divider"></div>
-      <div class="sec-lbl">Status</div>
+      <div class="sec-lbl">${_tr("status", "Status")}</div>
       <div class="stat-grid">
         <div class="stat-cell" style="border-bottom-color:${vColor}">
           <div class="stat-ico">${vent.status==="yes"?ICONS.VENT_YES:vent.status==="optional"?ICONS.THINK:ICONS.CLOCK}</div>
           <div class="stat-val" style="color:${vColor}">${ventLabel(vent.status)}</div>
-          <div class="stat-lbl">Udluftning</div>
+          <div class="stat-lbl">${_tr("ventilation", "Ventilation")}</div>
         </div>
         <div class="stat-cell" style="border-bottom-color:${moldColor(d.mold_risk||'low')}">
           <div class="stat-ico">${moldIcon(d.mold_risk)}</div>
-          <div class="stat-val" style="color:${moldColor(d.mold_risk||'low')}">${d.mold_risk==="low"?"Lav":d.mold_risk==="moderate"?"Moderat":d.mold_risk==="high"?"Høj":"Kritisk"}</div>
+          <div class="stat-val" style="color:${moldColor(d.mold_risk||'low')}">${d.mold_risk==="low"?_tr("low", "Low"):d.mold_risk==="moderate"?_tr("moderate", "Moderate"):d.mold_risk==="high"?_tr("high", "High"):_tr("crit", "Critical")}</div>
           <div class="stat-lbl">Skimmel</div>
         </div>
         <div class="stat-cell" style="border-bottom-color:${circColor(d.air_circulation)}">
           <div class="stat-ico">${d.air_circulation==="good"?ICONS.WIND:d.air_circulation==="moderate"?ICONS.TORNADO:ICONS.WIND}</div>
-          <div class="stat-val" style="color:${circColor(d.air_circulation)}">${d.air_circulation==="good"?"God":d.air_circulation==="moderate"?"Moderat":"Dårlig"}</div>
-          <div class="stat-lbl">Cirkulation</div>
+          <div class="stat-val" style="color:${circColor(d.air_circulation)}">${d.air_circulation==="good"?_tr("good", "Good"):d.air_circulation==="moderate"?_tr("moderate", "Moderate"):_tr("poor_short", "Poor")}</div>
+          <div class="stat-lbl">${_tr("circulation", "Circulation")}</div>
         </div>
         ${rooms.some(r => r.has_dehumidifier) ? `
         <div class="stat-cell" style="border-bottom-color:${dehumColor(d.dehumidifier_recommendation||'no')}">
           <div class="stat-ico">${dehumIcon(d.dehumidifier_recommendation||'no') || ICONS.WATER}</div>
           <div class="stat-val" style="color:${dehumColor(d.dehumidifier_recommendation||'no')}">${d.dehumidifier_recommendation==='yes'?'Tænd':d.dehumidifier_recommendation==='optional'?'Overvej':'OK'}</div>
-          <div class="stat-lbl">Affugter</div>
+          <div class="stat-lbl">${_tr("dehumidifier", "Dehumidifier")}</div>
         </div>` : ""}
         <div class="stat-cell" style="border-bottom-color:${airQualityColor(d.air_quality||'good')}">
           <div class="stat-ico">${d.air_quality==="good"?ICONS.LEAF:d.air_quality==="moderate"?ICONS.WIND:d.air_quality==="poor"?ICONS.BLOCK:ICONS.SKULL}</div>
           <div class="stat-val" style="color:${airQualityColor(d.air_quality||'good')}">${airQualityLabel(d.air_quality||'good')}</div>
-          <div class="stat-lbl">Luftkvalitet</div>
+          <div class="stat-lbl">${_tr("air_quality", "Air quality")}</div>
         </div>
       </div>
     `;
@@ -1106,7 +1117,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
     this._render();
   }
 
-  set hass(h) {
+  set hass(h) { _ensureTr(h);
     const first = !this._hass;
     this._hass = h;
     if (first) this._load();
@@ -1165,7 +1176,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
   _render() {
     const r       = this._room;
     const cl      = this._climate;
-    const title   = this._config.title ?? (this._config.room ? esc(this._config.room) : "Rum");
+    const title   = this._config.title ?? (this._config.room ? esc(this._config.room) : _tr("rooms", "Rooms"));
     const compact = this._config.compact ?? false;
 
     const status  = r?.status || "good";
@@ -1188,13 +1199,13 @@ class IndeklimaRoomDetailCard extends HTMLElement {
 
     const metrics = r ? [
       (r?.temperature_sensors_count ?? 0) > 0
-        ? metricCell(ICONS.THERMO, fmtNum(r.temperature, "°C", 1), "Temperatur", "#0ea5e9") : "",
+        ? metricCell(ICONS.THERMO, fmtNum(r.temperature, "°C", 1), _tr("temperature", "Temperature"), "#0ea5e9") : "",
       (r?.humidity_sensors_count ?? 0) > 0
-        ? metricCell(ICONS.WATER, fmtNum(r.humidity, "%"), "Fugtighed", color) : "",
+        ? metricCell(ICONS.WATER, fmtNum(r.humidity, "%"), _tr("humidity", "Humidity"), color) : "",
       (r?.co2_sensors_count ?? 0) > 0
         ? metricCell(ICONS.FOG, fmtNum(r.co2, "ppm"), "CO₂", color) : "",
       (r?.pressure_sensors_count ?? 0) > 0
-        ? metricCell(ICONS.COMPASS, fmtNum(r.pressure, "hPa"), "Lufttryk", "#8b5cf6") : "",
+        ? metricCell(ICONS.COMPASS, fmtNum(r.pressure, "hPa"), _tr("pressure", "Pressure"), "#8b5cf6") : "",
     ].filter(Boolean).join("") : "";
 
     const sevPct = Math.min(100, sev);
@@ -1204,18 +1215,18 @@ class IndeklimaRoomDetailCard extends HTMLElement {
     const bonusActive = r?.air_circulation_bonus ?? false;
 
     const statusChips = [
-      winCount  > 0 ? `<span class="chip chip-blue">${ICONS.WINDOW} ${winCount} vindue${winCount > 1 ? "r" : ""} åbent</span>` : "",
-      doorCount > 0 ? `<span class="chip chip-blue">${ICONS.DOOR} ${doorCount} dør${doorCount > 1 ? "e" : ""} åben</span>` : "",
+      winCount  > 0 ? `<span class="chip chip-blue">${ICONS.WINDOW} ${winCount} ${winCount > 1 ? _tr("windows_pl","windows") : _tr("window","window")} ${_tr("window_open_word","open")}</span>` : "",
+      doorCount > 0 ? `<span class="chip chip-blue">${ICONS.DOOR} ${doorCount} ${doorCount > 1 ? _tr("doors_pl","doors") : _tr("door","door")} ${_tr("door_open_word","open")}</span>` : "",
       bonusActive    ? `<span class="chip chip-green">${ICONS.WIND} Cirkulations-bonus aktiv</span>` : "",
       winCount === 0 && doorCount === 0
-        ? `<span class="chip chip-sub">Ingen åbne vinduer eller døre</span>` : "",
+        ? `<span class="chip chip-sub">${_tr("no_open_windows_doors", "No open windows or doors")}</span>` : "",
     ].filter(Boolean).join("");
 
     const moldDesc =
-      mold === "critical" ? "Fugtniveau er kritisk — skimmel vokser aktivt. Udluft straks og undersøg kolde flader."
-      : mold === "high"   ? "Høj risiko for skimmelvækst. Reducer fugtighed hurtigst muligt."
-      : mold === "moderate" ? "Moderat risiko. Hold øje med fugtighed og sørg for udluftning."
-      : "Fugtindhold er på et sikkert niveau.";
+      mold === "critical" ? _tr("mold_msg_critical", "Humidity is critical — mould is growing actively. Ventilate immediately and check cold surfaces.")
+      : mold === "high"   ? _tr("mold_msg_high", "High risk of mould growth. Reduce humidity as quickly as possible.")
+      : mold === "moderate" ? _tr("mold_msg_moderate", "Moderate risk. Keep an eye on humidity and make sure there is ventilation.")
+      : _tr("mold_msg_low", "Humidity is at a safe level.");
 
     const html = `
       <style>
@@ -1361,7 +1372,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
             <div class="load-error">
               <div class="err-icon">${ICONS.WARN}</div>
               <div class="err-title">Kunne ikke hente rum-data</div>
-              <div class="err-sub">Tjek at rum-navnet matcher præcist:<br><code>${esc(this._config.room || "ukendt")}</code></div>
+              <div class="err-sub">${_tr("check_room_name","Check that the room name matches exactly:")}<br><code>${esc(this._config.room || "ukendt")}</code></div>
               <div class="err-detail">${esc(this._loadError)}</div>
             </div>
           ` : !r ? '<div class="loading">Henter data…</div>' : `
@@ -1378,7 +1389,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
             </div>
 
             ${r.led_alarm_active ? `<div class="alarm-banner">${ICONS.RED} LED alarm aktiv i dette rum</div>` : ""}
-            ${status === "critical" && r.critical_since ? `<div class="crit-since-row">${ICONS.WARN} Kritisk siden ${fmtTimeSince(r.critical_since)}</div>` : ""}
+            ${status === "critical" && r.critical_since ? `<div class="crit-since-row">${ICONS.WARN} ${_tr("critical_since","Critical since")} ${fmtTimeSince(r.critical_since)}</div>` : ""}
 
             <div class="sev-wrap">
               <div class="sev-label-row">
@@ -1391,12 +1402,12 @@ class IndeklimaRoomDetailCard extends HTMLElement {
               </div>
             </div>
 
-            <div class="section-lbl">Målinger</div>
-            <div class="metrics-grid">${metrics || '<span style="color:var(--sub);font-size:12px;">Ingen sensorer konfigureret</span>'}</div>
+            <div class="section-lbl">${_tr("measurements", "Measurements")}</div>
+            <div class="metrics-grid">${metrics || '<span style="color:var(--sub);font-size:12px;">${_tr("no_sensors", "No sensors configured")}</span>'}</div>
 
             ${!compact ? `
               <div class="divider"></div>
-              <div class="section-lbl">Tendenser (15 min)</div>
+              <div class="section-lbl">${_tr("trends_15", "Trends (15 min)")}</div>
               <div class="trends-row">
                 <div class="trend-chip">
                   <div class="trend-header">${ICONS.WATER} Fugtighed</div>
@@ -1416,7 +1427,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
               </div>` : ""}
 
             <div class="divider"></div>
-            <div class="section-lbl">Indeklima Status</div>
+            <div class="section-lbl">${_tr("status_title", "Indoor climate status")}</div>
             <div class="detail-status-grid">
 
               <div class="ds-cell" style="border-left-color:${vColor}">
@@ -1424,18 +1435,18 @@ class IndeklimaRoomDetailCard extends HTMLElement {
                   <span class="ds-icon">${vent.status === "yes" ? ICONS.VENT_YES : vent.status === "optional" ? ICONS.THINK : ICONS.CLOCK}</span>
                   <span class="ds-title" style="color:${vColor}">${ventLabel(vent.status)}</span>
                 </div>
-                <div class="ds-sub">Udluftning</div>
+                <div class="ds-sub">${_tr("ventilation", "Ventilation")}</div>
                 <div class="ds-detail">${(vent.reason || []).join(", ") || "Indeklima er OK"}</div>
               </div>
 
               <div class="ds-cell" style="border-left-color:${mColor}">
                 <div class="ds-header">
                   <span class="ds-icon">${moldIcon(mold)}</span>
-                  <span class="ds-title" style="color:${mColor}">${mold==="low"?"Lav":mold==="moderate"?"Moderat":mold==="high"?"Høj":"Kritisk"}</span>
+                  <span class="ds-title" style="color:${mColor}">${mold==="low"?_tr("low", "Low"):mold==="moderate"?_tr("moderate", "Moderate"):mold==="high"?_tr("high", "High"):_tr("crit", "Critical")}</span>
                 </div>
                 <div class="ds-sub">Skimmelrisiko</div>
                 <div class="ds-detail">${moldDesc}</div>
-                ${r.mold_humidity != null ? `<div class="ds-reading">Fugtsensor: ${r.mold_humidity.toFixed(1)} %</div>` : ""}
+                ${r.mold_humidity != null ? `<div class="ds-reading">${_tr("humidity_sensor","Humidity sensor:")} ${r.mold_humidity.toFixed(1)} %</div>` : ""}
               </div>
 
               ${r.has_dehumidifier ? `
@@ -1452,7 +1463,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
 
             ${!compact ? `
               <div class="divider"></div>
-              <div class="section-lbl">Vinduer og døre</div>
+              <div class="section-lbl">${_tr("windows_and_doors", "Windows and doors")}</div>
               <div class="chips-row">${statusChips}</div>` : ""}
 
           `}
@@ -1488,7 +1499,7 @@ window.customCards = window.customCards || [];
 if (!window.customCards.find(c => c.type === "indeklima-room-card")) {
   window.customCards.push({
     type:        "indeklima-room-card",
-    name:        "Indeklima - Rum",
+    name:        "Indeklima - Room",
     description: "Live indeklimavisning for et rum - temperatur, fugt, CO2 og alvorlighed",
     preview:     true,
     documentationURL: "https://github.com/kingpainter/indeklima",
@@ -1518,8 +1529,8 @@ if (!window.customCards.find(c => c.type === "indeklima-tablet-card")) {
 if (!window.customCards.find(c => c.type === "indeklima-room-detail-card")) {
   window.customCards.push({
     type:        "indeklima-room-detail-card",
-    name:        "Indeklima - Rum detaljer",
-    description: "Detaljekort for ét rum: score, målinger, tendenser, udluftning, skimmelrisiko og vinduer",
+    name:        "Indeklima - Room details",
+    description: "Detail card for one room: score, measurements, trends, ventilation, mould risk and windows",
     preview:     true,
     documentationURL: "https://github.com/kingpainter/indeklima",
   });

@@ -1,4 +1,4 @@
-# VERSION: 4.0.1
+# VERSION: 4.0.3
 """House Voice: what the integration does after each push result (contract section 5.2)."""
 from __future__ import annotations
 

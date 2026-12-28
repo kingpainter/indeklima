@@ -198,6 +198,13 @@
         "title": "Konfigurer Vinduer & Døre",
         "description": "Marker hvilke vinduer/døre der fører til udendørs.",
         "data": {}
+      },
+      "pick_room": {
+        "title": "Vælg rum",
+        "description": "Vælg det rum, du vil redigere eller slette. Sletning fjerner rummet med det samme.",
+        "data": {
+          "room": "Rum"
+        }
       }
     }
   },
@@ -276,6 +283,84 @@
         "quiet_hours": "Stilletid (affugter)",
         "voice": "Højttalere (House Voice)"
       }
+    },
+    "room_list_action": {
+      "options": {
+        "add": "Tilføj nyt rum",
+        "edit": "Rediger rum",
+        "delete": "Slet rum",
+        "done": "Tilbage til hovedmenu"
+      }
     }
+  },
+  "frontend": {
+    "air_good": "God luftcirkulation",
+    "air_moderate": "Moderat luftcirkulation",
+    "air_poor": "Dårlig cirkulation",
+    "air_poor_long": "Dårlig luftcirkulation",
+    "air_quality": "Luftkvalitet",
+    "all_stable": "Alle målinger er stabile",
+    "average": "Gennemsnit",
+    "avg_measurements": "Gennemsnitlige målinger",
+    "check_room_name": "Tjek at rum-navnet matcher præcist:",
+    "circ_bonus": "Cirkulations-bonus aktiv",
+    "circulation": "Cirkulation",
+    "consider_short": "Overvæj",
+    "crit": "Kritisk",
+    "critical_since": "Kritisk siden",
+    "dehum_consider": "Overvej affugter",
+    "dehum_msg_high": "Fugt- eller skimmelrisiko er forhøjet — affugter anbefales aktiveret.",
+    "dehum_msg_moderate": "Fugtniveauet er let forhøjet — overvej at tænde affugteren.",
+    "dehum_not_needed": "Affugter ikke nødvendig",
+    "dehum_on": "Tænd affugter",
+    "dehumidifier": "Affugter",
+    "door": "dør",
+    "door_open_word": "åben",
+    "doors_pl": "døre",
+    "good": "God",
+    "high": "Høj",
+    "humidity": "Fugtighed",
+    "humidity_sensor": "Fugtsensor:",
+    "humidity_short": "Fugt",
+    "low": "Lav",
+    "measurements": "Målinger",
+    "moderate": "Moderat",
+    "mold_critical": "Kritisk skimmelrisiko",
+    "mold_high": "Høj skimmelrisiko",
+    "mold_low": "Lav skimmelrisiko",
+    "mold_moderate": "Moderat skimmelrisiko",
+    "mold_msg_critical": "Fugtniveau er kritisk — skimmel vokser aktivt. Udluft straks og undersøg kolde flader.",
+    "mold_msg_high": "Høj risiko for skimmelvækst. Reducer fugtighed hurtigst muligt.",
+    "mold_msg_low": "Fugtindhold er på et sikkert niveau.",
+    "mold_msg_moderate": "Moderat risiko. Hold øje med fugtighed og sørg for udluftning.",
+    "no_open_windows": "Ingen åbne vinduer",
+    "no_open_windows_doors": "Ingen åbne vinduer eller døre",
+    "no_rooms": "Ingen rum konfigureret",
+    "no_sensors": "Ingen sensorer konfigureret",
+    "on_short": "Tænd",
+    "open_windows_doors": "Åbne vinduer / døre",
+    "poor": "Dårligt",
+    "poor_short": "Dårlig",
+    "pressure": "Lufttryk",
+    "rooms": "Rum",
+    "sensors_avg": "sensorer (gns.)",
+    "status": "Status",
+    "status_title": "Indeklima Status",
+    "temperature": "Temperatur",
+    "trends_15": "Tendenser (15 min)",
+    "trends_30": "Tendenser (30 min)",
+    "ventilate_now": "Luft ud nu!",
+    "ventilate_short": "Luft ud",
+    "ventilation": "Udluftning",
+    "warn": "Advarsel",
+    "weather_missing": "Vejrdata ikke tilgængeligt endnu",
+    "window": "vindue",
+    "window_open": "Vindue åbent",
+    "window_open_word": "åbent",
+    "windows_and_doors": "Vinduer og døre",
+    "windows_doors": "Vinduer / døre",
+    "windows_open": "Vinduer åbne",
+    "windows_pl": "vinduer",
+    "affected_rooms": "Berørte rum:"
   }
 }
