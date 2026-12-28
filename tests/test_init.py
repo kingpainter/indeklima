@@ -23,12 +23,13 @@ from custom_components.indeklima.const import (
     VENTILATION_OPTIONAL,
 )
 from .conftest import make_state, mock_hass, mock_entry
+from .dt_patch import patch_dt
 
 
 def _make_coord(hass, entry, rooms=None, weather_entity=None):
     from custom_components.indeklima import IndeklimaDataCoordinator
     with patch(
-        "custom_components.indeklima.DataUpdateCoordinator.__init__",
+        "custom_components.indeklima.base.DataUpdateCoordinator.__init__",
         return_value=None,
     ):
         coord = IndeklimaDataCoordinator.__new__(IndeklimaDataCoordinator)
@@ -55,14 +56,14 @@ class TestGetSeason:
     def test_summer_months(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         for month in [5, 6, 7, 8, 9]:
-            with patch("custom_components.indeklima.dt_util") as mock_dt:
+            with patch_dt() as mock_dt:
                 mock_dt.now.return_value = MagicMock(month=month)
                 assert coord._get_season() == SEASON_SUMMER
 
     def test_winter_months(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         for month in [1, 2, 3, 4, 10, 11, 12]:
-            with patch("custom_components.indeklima.dt_util") as mock_dt:
+            with patch_dt() as mock_dt:
                 mock_dt.now.return_value = MagicMock(month=month)
                 assert coord._get_season() == SEASON_WINTER
 
@@ -151,7 +152,7 @@ class TestCalculateTrend:
         # Use timezone-aware datetime to match dt_util.utcnow() output
         now = datetime(2026, 5, 15, 12, 0, 0, tzinfo=timezone.utc)
         coord.history["co2"] = [(now, 500.0), (now, 500.0)]
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.utcnow.return_value = now
             result = coord._calculate_trend("co2", 500.0)
         assert result == TREND_STABLE
@@ -179,8 +180,8 @@ class TestGetSensorValues:
         mock_hass.states.get.side_effect = None  # reset fixture default
         mock_hass.states.get.return_value = make_state("42.5")
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue") as mock_raise:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue") as mock_raise:
             values = coord._get_sensor_values(["sensor.test"], "Stue")
         assert values == [42.5]
         mock_raise.assert_not_called()
@@ -189,14 +190,14 @@ class TestGetSensorValues:
         mock_hass.states.get.side_effect = None
         mock_hass.states.get.return_value = make_state("unavailable", unavailable=True)
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             values = coord._get_sensor_values(["sensor.test"], "Stue")
         assert values == []
 
     def test_none_state_returns_empty(self, mock_hass, mock_entry):
         # fixture default: side_effect returns None — no change needed
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             values = coord._get_sensor_values(["sensor.test"], "Stue")
         assert values == []
 
@@ -206,14 +207,14 @@ class TestGetSensorValues:
             return make_state("40.0") if "a" in entity_id else make_state("60.0")
         mock_hass.states.get.side_effect = get_state
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"):
             values = coord._get_sensor_values(["sensor.a", "sensor.b"], "Stue")
         assert values == [40.0, 60.0]
 
     def test_no_room_name_skips_repair(self, mock_hass, mock_entry):
         # fixture default returns None — no change needed
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue") as mock_raise:
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue") as mock_raise:
             coord._get_sensor_values(["sensor.test"])
         mock_raise.assert_not_called()
 

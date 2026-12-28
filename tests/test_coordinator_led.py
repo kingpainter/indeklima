@@ -44,6 +44,7 @@ from .conftest import make_state, mock_hass, mock_entry
 
 
 from .test_coordinator import _close_coro, _make_coord
+from .dt_patch import patch_dt
 
 
 
@@ -75,9 +76,9 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._process_room(room_cfg, data)
 
@@ -93,9 +94,9 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._process_room(room_cfg, data)
 
@@ -114,9 +115,9 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=45.0, co2=500)
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._process_room(room_cfg, data)
 
@@ -133,9 +134,9 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=45.0, co2=500)
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             coord._process_room(room_cfg, data)
 
@@ -152,9 +153,9 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=45.0, co2=500)
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             coord._process_room(room_cfg, data)
 
@@ -175,9 +176,9 @@ class TestDehumidifierLedCriticalAlert:
         mock_hass.states.get.side_effect = self._get_state_fn(humidity=90.0, co2=5000)
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             coord._process_room(room_cfg, data)
 
@@ -218,10 +219,10 @@ class TestLedCriticalAlarmMachine:
         mock_hass.services.async_call = MagicMock()
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt, \
-             patch("custom_components.indeklima.async_call_later") as mock_call_later:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt, \
+             patch("custom_components.indeklima.control.async_call_later") as mock_call_later:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 7, 4, 12, 0, 0)
             mock_call_later.return_value = MagicMock()
@@ -245,10 +246,10 @@ class TestLedCriticalAlarmMachine:
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         mock_hass.services.async_call = MagicMock()
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt, \
-             patch("custom_components.indeklima.async_call_later") as mock_call_later:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt, \
+             patch("custom_components.indeklima.control.async_call_later") as mock_call_later:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 7, 4, 12, 0, 0)
             mock_call_later.return_value = MagicMock()
@@ -278,10 +279,10 @@ class TestLedCriticalAlarmMachine:
         mock_hass.services.async_call = MagicMock()
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt, \
-             patch("custom_components.indeklima.async_call_later") as mock_call_later:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt, \
+             patch("custom_components.indeklima.control.async_call_later") as mock_call_later:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 7, 4, 12, 0, 0)
             mock_call_later.return_value = MagicMock()
@@ -298,10 +299,10 @@ class TestLedCriticalAlarmMachine:
         mock_hass.services.async_call = MagicMock()
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt, \
-             patch("custom_components.indeklima.async_call_later") as mock_call_later:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt, \
+             patch("custom_components.indeklima.control.async_call_later") as mock_call_later:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 7, 4, 12, 0, 0)
             mock_call_later.return_value = MagicMock()
@@ -315,10 +316,10 @@ class TestLedCriticalAlarmMachine:
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt, \
-             patch("custom_components.indeklima.async_call_later"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt, \
+             patch("custom_components.indeklima.control.async_call_later"):
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.side_effect = [
                 datetime(2026, 7, 4, 12, 0, 0),
@@ -340,10 +341,10 @@ class TestLedCriticalAlarmMachine:
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt, \
-             patch("custom_components.indeklima.async_call_later"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt, \
+             patch("custom_components.indeklima.control.async_call_later"):
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 7, 4, 12, 0, 0)
 

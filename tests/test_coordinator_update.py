@@ -44,17 +44,18 @@ from .conftest import make_state, mock_hass, mock_entry
 
 
 from .test_coordinator import _close_coro, _make_coord
+from .dt_patch import patch_dt
 
 
 
 
 class TestAsyncDoUpdate:
     async def _run_update(self, coord):
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.clear_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.update.clear_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 6, 1, 12, 0, 0)
             return await coord._async_do_update()
@@ -105,11 +106,11 @@ class TestAsyncDoUpdate:
 
         coord._process_room = selective_process
 
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.clear_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.update.clear_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 6, 1, 12, 0, 0)
             result = await coord._async_do_update()
@@ -135,11 +136,11 @@ class TestAsyncDoUpdate:
         ]
         coord = _make_coord(mock_hass, mock_entry, rooms=rooms)
 
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.clear_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.update.clear_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 6, 1, 12, 0, 0)
             result = await coord._async_do_update()
@@ -166,11 +167,11 @@ class TestAsyncDoUpdate:
         }]
         coord = _make_coord(mock_hass, mock_entry, rooms=rooms)
 
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.clear_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.update.clear_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 6, 1, 12, 0, 0)
             result = await coord._async_do_update()
@@ -199,11 +200,11 @@ class TestAsyncDoUpdate:
         ]
         coord = _make_coord(mock_hass, mock_entry, rooms=rooms)
 
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.clear_coordinator_failed_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.update.clear_coordinator_failed_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 6, 1, 12, 0, 0)
             result = await coord._async_do_update()
@@ -236,14 +237,14 @@ class TestQuietHours:
     def test_is_quiet_hours_within_window(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = {"name": "Stue"}
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(hour=2)
             assert coord._is_quiet_hours(room) is True
 
     def test_is_quiet_hours_outside_window(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = {"name": "Stue"}
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(hour=14)
             assert coord._is_quiet_hours(room) is False
 
@@ -254,7 +255,7 @@ class TestQuietHours:
             CONF_ROOM_QUIET_HOURS_START: 12,
             CONF_ROOM_QUIET_HOURS_END: 15,
         }
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(hour=13)
             assert coord._is_quiet_hours(room) is True
 
@@ -272,7 +273,7 @@ class TestQuietHours:
             CONF_ROOM_QUIET_HOURS_START: 12,
             CONF_ROOM_QUIET_HOURS_END: 15,
         }
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(hour=13, month=7)
             result = coord._calculate_dehumidifier_recommendation(room_data, room)
         assert result == DEHUMIDIFIER_NO

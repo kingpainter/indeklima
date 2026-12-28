@@ -52,8 +52,8 @@ from custom_components.indeklima.const import (
     DEFAULT_PM2_5_MAX_WINTER,
 )
 from .test_coordinator import _close_coro, _make_coord
+from .dt_patch import patch_dt
 
-DT = "custom_components.indeklima.dt_util"
 
 
 @pytest.fixture(autouse=True)
@@ -84,34 +84,34 @@ class TestGetSensorValues:
     def test_formaldehyde_ug_m3_converted_to_mg_m3(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = _st("150", "µg/m³")
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"):
             values = coord._get_sensor_values(["sensor.f"], "Stue", metric="formaldehyde")
         assert values == [pytest.approx(0.15)]
 
     def test_voc_ppb_converted_to_mg_m3(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = _st("100", "ppb")
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"):
             values = coord._get_sensor_values(["sensor.v"], "Stue", metric="voc")
         assert values == [pytest.approx(100 * VOC_PPB_TO_MG_M3)]
 
     def test_non_numeric_state_is_skipped(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = _st("abc")
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"):
             assert coord._get_sensor_values(["sensor.x"], "Stue") == []
 
     def test_unavailable_sensor_raises_repair_issue_when_room_given(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = _st("unavailable")
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue") as raise_issue:
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue") as raise_issue:
             assert coord._get_sensor_values(["sensor.x"], "Stue") == []
         raise_issue.assert_called_once()
 
     def test_unavailable_sensor_without_room_raises_no_issue(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = _st("unknown")
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue") as raise_issue:
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue") as raise_issue:
             assert coord._get_sensor_values(["sensor.x"]) == []
         raise_issue.assert_not_called()
 
@@ -137,19 +137,19 @@ class TestSmoothPm:
 class TestSeasonAndThresholds:
     def test_summer_months(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=7)
             assert coord._get_season() == "summer"
 
     def test_winter_months(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=1)
             assert coord._get_season() == "winter"
 
     def test_humidity_max_follows_season(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=1)
             assert coord._get_humidity_max() == 55.0
             mock_dt.now.return_value = MagicMock(month=8)
@@ -158,7 +158,7 @@ class TestSeasonAndThresholds:
     def test_pm_thresholds_follow_season(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         _set_pm_limits(coord)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=1)
             assert coord._get_pm2_5_max() == 15.0
             assert coord._get_pm10_0_max() == 45.0
@@ -183,7 +183,7 @@ class TestAirQuality:
     def test_priority_levels_in_summer(self, mock_hass, mock_entry, room_data, expected):
         coord = _make_coord(mock_hass, mock_entry)
         _set_pm_limits(coord)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=7)
             assert coord._calculate_air_quality(room_data) == expected
 
@@ -197,7 +197,7 @@ class TestCalculateTrend:
         from datetime import timezone
         moments = [datetime.fromtimestamp(t, tz=timezone.utc) for t in times]
         result = None
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.utcnow.side_effect = moments
             for value in values:
                 result = coord._calculate_trend("humidity", value)
@@ -222,7 +222,7 @@ class TestCalculateTrend:
     def test_identical_timestamps_are_stable(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         now = datetime(2026, 7, 4, 12, 0, 0)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.utcnow.return_value = now
             coord._calculate_trend("humidity", 1.0)
             assert coord._calculate_trend("humidity", 5.0) == TREND_STABLE
@@ -266,7 +266,7 @@ class TestVentilationBranches:
         return {"rooms": {"Stue": {"humidity": 70.0}}, "open_windows": [], "open_internal_doors": []}
 
     def _run(self, coord, data):
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=1)
             return coord._calculate_ventilation_recommendation(data)
 
@@ -329,7 +329,7 @@ class TestSeverityBranches:
         return coord
 
     def _sev(self, coord, room_data, month=1):
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=month)
             return coord._calculate_severity(room_data)
 
@@ -378,9 +378,9 @@ class TestGlobalAggregation:
         ]
         coord = _make_coord(mock_hass, mock_entry, rooms=rooms)
         _set_pm_limits(coord)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch(DT) as mock_dt:
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=7, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 7, 4, 12, 0, 0)
             result = await coord._async_do_update()
@@ -392,9 +392,9 @@ class TestGlobalAggregation:
         mock_hass.states.get.side_effect = lambda eid: _st("80.0") if eid == "sensor.h" else None
         rooms = [{"name": "Bad", CONF_HUMIDITY_SENSORS: ["sensor.h"], CONF_DEHUMIDIFIER: "switch.d"}]
         coord = _make_coord(mock_hass, mock_entry, rooms=rooms)
-        with patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch(DT) as mock_dt:
+        with patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             mock_dt.utcnow.return_value = datetime(2026, 6, 1, 12, 0, 0)
             result = await coord._async_do_update()
@@ -411,8 +411,8 @@ class TestUpdateWrapper:
         coord.hv_status = MagicMock()
         coord._async_do_update = AsyncMock(return_value={"rooms": {}})
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
-        with patch("custom_components.indeklima.clear_coordinator_failed_issue") as clear, \
-             patch("custom_components.indeklima.async_send_briefing", return_value=None):
+        with patch("custom_components.indeklima.update.clear_coordinator_failed_issue") as clear, \
+             patch("custom_components.indeklima.update.async_send_briefing", return_value=None):
             result = await coord._async_update_data()
         assert result == {"rooms": {}}
         clear.assert_called_once()
@@ -422,7 +422,7 @@ class TestUpdateWrapper:
     async def test_update_failed_is_reraised_unchanged(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         coord._async_do_update = AsyncMock(side_effect=UpdateFailed("boom"))
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue") as raise_issue:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue") as raise_issue:
             with pytest.raises(UpdateFailed, match="boom"):
                 await coord._async_update_data()
         raise_issue.assert_not_called()
@@ -431,7 +431,7 @@ class TestUpdateWrapper:
     async def test_unexpected_error_raises_update_failed_and_repair(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         coord._async_do_update = AsyncMock(side_effect=RuntimeError("kaboom"))
-        with patch("custom_components.indeklima.raise_coordinator_failed_issue") as raise_issue:
+        with patch("custom_components.indeklima.update.raise_coordinator_failed_issue") as raise_issue:
             with pytest.raises(UpdateFailed, match="kaboom"):
                 await coord._async_update_data()
         raise_issue.assert_called_once()
@@ -461,7 +461,7 @@ class TestDehumidifierTimers:
             timer_cb["cb"] = cb
             return MagicMock()
 
-        with patch("custom_components.indeklima.async_call_later", side_effect=fake_later):
+        with patch("custom_components.indeklima.control.async_call_later", side_effect=fake_later):
             await coord._async_start_dehumidifier(self._room(), DEHUM_MODE_MANUAL)
         timer_cb["cb"](None)
         for coro in tasks:
@@ -479,7 +479,7 @@ class TestDehumidifierTimers:
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         old_unsub = MagicMock()
         coord._dehumidifier_state["Bad"] = {"mode": DEHUM_MODE_AUTO, "unsub_timer": old_unsub}
-        with patch("custom_components.indeklima.async_call_later", return_value=MagicMock()):
+        with patch("custom_components.indeklima.control.async_call_later", return_value=MagicMock()):
             await coord._async_start_dehumidifier(self._room(), DEHUM_MODE_MANUAL)
         old_unsub.assert_called_once()
 
@@ -495,7 +495,7 @@ class TestDehumidifierTimers:
         handler = coord._make_button_handler(self._room())
         handler(MagicMock())
         assert len(tasks) == 1
-        with patch("custom_components.indeklima.async_call_later", return_value=MagicMock()):
+        with patch("custom_components.indeklima.control.async_call_later", return_value=MagicMock()):
             await tasks[0]
         # Pressing the button also schedules the LED update. Await it, so it is not left un-awaited.
         for coro in tasks[1:]:
@@ -535,7 +535,7 @@ class TestLedBlink:
             callbacks.append(cb)
             return MagicMock()
 
-        with patch("custom_components.indeklima.async_call_later", side_effect=fake_later):
+        with patch("custom_components.indeklima.control.async_call_later", side_effect=fake_later):
             coord._async_start_led_alarm_blink(self._room())
             assert len(callbacks) == 1
             callbacks[0](None)  # first toggle: red -> off
@@ -561,7 +561,7 @@ class TestLedBlink:
 
     def test_start_blink_without_led_does_nothing(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.async_call_later") as later:
+        with patch("custom_components.indeklima.control.async_call_later") as later:
             coord._async_start_led_alarm_blink({"name": "Bad"})
         later.assert_not_called()
 
@@ -578,7 +578,7 @@ class TestPmFilter:
         coord = _make_coord(mock_hass, mock_entry)
         _set_pm_limits(coord)
         mock_hass.async_create_task = MagicMock()
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=7)
             coord._maybe_auto_control_pm_filter(self._room(), {"pm2_5": 40.0})
         assert mock_hass.async_create_task.call_count == 1
@@ -588,7 +588,7 @@ class TestPmFilter:
         coord = _make_coord(mock_hass, mock_entry)
         _set_pm_limits(coord)
         mock_hass.async_create_task = MagicMock()
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=7)
             coord._maybe_auto_control_pm_filter(self._room(), {"pm2_5": 5.0, "pm10_0": 5.0})
         mock_hass.async_create_task.assert_not_called()
@@ -605,7 +605,7 @@ class TestPmFilter:
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.services.async_call = MagicMock()
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
-        with patch("custom_components.indeklima.async_call_later", return_value=MagicMock()) as later:
+        with patch("custom_components.indeklima.control.async_call_later", return_value=MagicMock()) as later:
             await coord._async_start_pm_filter(self._room())
         mock_hass.services.async_call.assert_called_with(
             "switch", "turn_on", {"entity_id": "switch.pm_filter"}, blocking=False
@@ -661,7 +661,7 @@ class TestPmFilter:
             timer_cb["cb"] = cb
             return MagicMock()
 
-        with patch("custom_components.indeklima.async_call_later", side_effect=fake_later):
+        with patch("custom_components.indeklima.control.async_call_later", side_effect=fake_later):
             await coord._async_start_pm_filter(self._room(**{CONF_PM_FILTER_ON_DURATION: 5}))
             assert timer_cb["cb"] is not None
             await timer_cb["cb"](datetime(2026, 7, 4, 12, 5, 0))
@@ -673,7 +673,7 @@ class TestPmFilter:
 class TestRecommendationEdges:
     def test_moderate_mold_low_humidity_is_optional(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(
                 {"humidity": 40.0, "mold_risk": "moderate", "outdoor_windows_open": 0}, {}
@@ -682,7 +682,7 @@ class TestRecommendationEdges:
 
     def test_low_everything_is_no(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
-        with patch(DT) as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(
                 {"humidity": 40.0, "mold_risk": "low", "outdoor_windows_open": 0}, {}
@@ -696,7 +696,7 @@ class TestCoordinatorConstructor:
     def test_reads_thresholds_rooms_and_initial_state(self, mock_hass, mock_entry):
         mock_entry.options = {CONF_CO2_MAX: 800, CONF_PM2_5_MAX_SUMMER: 20, CONF_QUIET_HOURS_START: 22}
         mock_entry.data = {CONF_ROOMS: [{"name": "Stue"}]}
-        with patch("custom_components.indeklima.DataUpdateCoordinator.__init__", return_value=None):
+        with patch("custom_components.indeklima.base.DataUpdateCoordinator.__init__", return_value=None):
             coord = IndeklimaDataCoordinator(mock_hass, mock_entry)
 
         assert coord.co2_max == 800

@@ -242,7 +242,7 @@ class TestDehumidifierListeners:
             {"name": "Stue"},  # no button configured
         ]
         coord = _make_coord(mock_hass, mock_entry, rooms=rooms)
-        with patch("custom_components.indeklima.async_track_state_change_event") as mock_track:
+        with patch("custom_components.indeklima.control.async_track_state_change_event") as mock_track:
             mock_track.return_value = MagicMock()
             coord.async_setup_dehumidifier_listeners()
         assert mock_track.call_count == 1

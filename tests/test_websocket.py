@@ -300,7 +300,7 @@ class TestWebsocketCoversRealCoordinatorFields:
     def _make_real_coordinator(self, hass, entry):
         from custom_components.indeklima import IndeklimaDataCoordinator
         with patch(
-            "custom_components.indeklima.DataUpdateCoordinator.__init__",
+            "custom_components.indeklima.base.DataUpdateCoordinator.__init__",
             return_value=None,
         ):
             coord = IndeklimaDataCoordinator.__new__(IndeklimaDataCoordinator)
@@ -364,8 +364,8 @@ class TestWebsocketCoversRealCoordinatorFields:
         }
         data = {"open_windows": [], "open_internal_doors": []}
 
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             room_data = coord._process_room(room, data)
 
         coord.data = {

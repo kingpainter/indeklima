@@ -43,6 +43,7 @@ from custom_components.indeklima.const import (
     DEHUM_LED_RECOVERY_CYCLES,
 )
 from .conftest import make_state, mock_hass, mock_entry
+from .dt_patch import patch_dt
 
 
 def _close_coro(coro):
@@ -57,7 +58,7 @@ def _make_coord(hass, entry, rooms=None, weather_entity=None,
                 data=None):
     from custom_components.indeklima import IndeklimaDataCoordinator
     with patch(
-        "custom_components.indeklima.DataUpdateCoordinator.__init__",
+        "custom_components.indeklima.base.DataUpdateCoordinator.__init__",
         return_value=None,
     ):
         coord = IndeklimaDataCoordinator.__new__(IndeklimaDataCoordinator)
@@ -153,7 +154,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_high_mold_risk_returns_yes(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(mold_risk=MOLD_RISK_HIGH)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=12)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_YES
@@ -161,7 +162,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_critical_mold_risk_returns_yes(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(mold_risk=MOLD_RISK_CRITICAL)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_YES
@@ -169,7 +170,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_night_low_mold_returns_no(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(humidity=65.0, mold_risk=MOLD_RISK_LOW)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=2)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_NO
@@ -180,7 +181,7 @@ class TestCalculateDehumidifierRecommendation:
         # Moderate mold bypasses night suppression and reaches humidity check.
         # humidity=50 (below threshold 55/60) + moderate mold -> OPTIONAL
         room = self._base_room(humidity=50.0, mold_risk=MOLD_RISK_MODERATE)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=2)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_OPTIONAL
@@ -188,7 +189,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_high_humidity_low_mold_returns_optional(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(humidity=65.0, mold_risk=MOLD_RISK_LOW)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_OPTIONAL
@@ -196,7 +197,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_high_humidity_moderate_mold_returns_yes(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(humidity=65.0, mold_risk=MOLD_RISK_MODERATE)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_YES
@@ -204,7 +205,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_good_conditions_returns_no(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(humidity=45.0, mold_risk=MOLD_RISK_LOW)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_NO
@@ -212,7 +213,7 @@ class TestCalculateDehumidifierRecommendation:
     def test_moderate_mold_no_humidity_breach_returns_optional(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)
         room = self._base_room(humidity=50.0, mold_risk=MOLD_RISK_MODERATE)
-        with patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._calculate_dehumidifier_recommendation(room, {})
         assert result == DEHUMIDIFIER_OPTIONAL
@@ -243,8 +244,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert result["humidity"] == 55.0
         assert result["temperature"] == 21.5
@@ -261,8 +262,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert result["humidity"] == 50.0
         assert result["humidity_sensors_count"] == 2
@@ -279,8 +280,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         # Dedicated mold sensor (80%) should trigger high/critical risk
         assert result["mold_risk"] in (MOLD_RISK_HIGH, MOLD_RISK_CRITICAL)
@@ -298,8 +299,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert result["mold_sensors_count"] == 1
         assert result["mold_humidity"] == 72.0
@@ -316,8 +317,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert "mold_sensors_count" not in result
         assert result["mold_risk"] == MOLD_RISK_MODERATE  # fallback to room humidity (72% >= 70%)
@@ -333,8 +334,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert result["mold_risk"] == MOLD_RISK_HIGH
 
@@ -392,8 +393,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert "severity" in result
         assert result["severity"] == 0.0
@@ -419,9 +420,9 @@ class TestProcessRoom:
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.dt_util") as mock_dt:
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"), \
+             patch_dt() as mock_dt:
             mock_dt.now.return_value = MagicMock(month=6, hour=14)
             result = coord._process_room(room_cfg, data)
         assert result["has_dehumidifier"] is True
@@ -463,8 +464,8 @@ class TestProcessRoom:
         }
         coord = _make_coord(mock_hass, mock_entry)
         data = {"open_windows": [], "open_internal_doors": []}
-        with patch("custom_components.indeklima.clear_sensor_unavailable_issue"), \
-             patch("custom_components.indeklima.raise_sensor_unavailable_issue"):
+        with patch("custom_components.indeklima.readings.clear_sensor_unavailable_issue"), \
+             patch("custom_components.indeklima.readings.raise_sensor_unavailable_issue"):
             result = coord._process_room(room_cfg, data)
         assert result["pressure"] == pytest.approx(1013.25)
 
