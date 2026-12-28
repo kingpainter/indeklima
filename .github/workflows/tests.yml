@@ -26,6 +26,9 @@ jobs:
           pip install "homeassistant==2026.11.3" --quiet
 
       - name: Run tests with coverage
+        env:
+          # Temporary: record where un-awaited coroutines were created (RuntimeWarning traceback).
+          PYTHONTRACEMALLOC: "20"
         run: |
           pytest \
             --cov=custom_components/indeklima \
