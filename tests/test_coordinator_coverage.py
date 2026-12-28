@@ -497,6 +497,9 @@ class TestDehumidifierTimers:
         assert len(tasks) == 1
         with patch("custom_components.indeklima.async_call_later", return_value=MagicMock()):
             await tasks[0]
+        # Pressing the button also schedules the LED update. Await it, so it is not left un-awaited.
+        for coro in tasks[1:]:
+            await coro
 
         mock_hass.services.async_call.assert_any_call(
             "switch", "turn_on", {"entity_id": "switch.affugter"}, blocking=False
