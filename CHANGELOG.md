@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 3.0.0
+## Current Version: 3.0.1
+
+### [3.0.1] - 2026-12-28
+
+**Type:** Patch — Cleanup: version numbers, documentation layout and CI comment. No change in behaviour.
+
+- **Version numbers:** all docstrings and version markers now say 3.0.1. Before, several docstrings still said 2.19.1 or 2.22.0.
+- **Documentation:** the per-version changelogs `UPGRADE_HISTORY/` and `CHANGELOG_v2_19_0.md`, and the notes `DOCUMENTATION_IMPROVEMENTS.md` and `MIGRATION_SUMMARY.md`, moved to `docs/`. Links in README and this file are updated.
+- **README:** the fallback speaker can be cleared, as in 3.0.0. The limitation that said it could not be cleared is removed.
+- **CI:** the workflow comments said Python 3.12 but the jobs use 3.14. The names now match the version.
+- **Repository:** `.mypy_cache/` is ignored by git.
 
 ### [3.0.0] - 2026-12-27
 
@@ -126,7 +136,7 @@
 - **Not in this release:** `ok` items, speech for sensor faults, and retries of dropped packets.
 - **Not yet verified in Home Assistant:** the response shape of `house_voice.push_briefing`, and a live test with `HV_DRY_RUN = False`.
 
-Full changelog: [`CHANGELOG_v2_19_0.md`](CHANGELOG_v2_19_0.md)
+Full changelog: [`CHANGELOG_v2_19_0.md`](docs/CHANGELOG_v2_19_0.md)
 
 ### [2.18.1] - 2026-12-01
 

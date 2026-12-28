@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-3.0.0-blue)
+![Version](https://img.shields.io/badge/version-3.0.1-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -136,7 +136,7 @@ Indeklima reads its sensors every 30 seconds. PM readings are the median of the 
 - **VOC values in ppb are approximations.** They are converted to mg/m³ with toluene as the reference.
 - **Language:** English and Danish are translated. Any other Home Assistant language falls back to English.
 - **Dry run is set in House Voice.** Indeklima has no dry run switch of its own. When House Voice's dry run mode is on, briefings are checked but not spoken.
-- **Fallback speaker cannot be cleared** once it is set, because the options are merged when saved. Set it to another speaker to change it.
+- **Fallback speaker can be cleared** in the House Voice options (from 3.0.0). Clearing the field removes the speaker.
 
 ## Usage example
 
@@ -201,7 +201,7 @@ Verdicts are set as attributes (`hv_status`, `hv_text`). `hv_text` is translated
 
 **Units:** all chemical sensors are compared in mg/m³. Formaldehyde sensors reporting µg/m³ are divided by 1000. VOC sensors reporting ppb are converted with toluene as the reference (M = 92.14 g/mol, 20 °C): mg/m³ = ppb × 92.14 / 24050, about 0.0038 mg/m³ per ppb. The default VOC limit is 0.3 mg/m³, so VOC warns above 0.3 and alarms above 0.45 mg/m³.
 
-Details per version: [`UPGRADE_HISTORY/CHANGELOG_v2_18_0.md`](UPGRADE_HISTORY/CHANGELOG_v2_18_0.md).
+Details per version: [`docs/UPGRADE_HISTORY/CHANGELOG_v2_18_0.md`](docs/UPGRADE_HISTORY/CHANGELOG_v2_18_0.md).
 
 | Entity | Verdict covers |
 |---|---|

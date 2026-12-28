@@ -1,4 +1,4 @@
-# VERSION: 3.0.0
+# VERSION: 3.0.1
 """System health support for Indeklima.
 
 Visible under:

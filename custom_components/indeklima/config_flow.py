@@ -1,7 +1,7 @@
-# VERSION: 3.0.0
+# VERSION: 3.0.1
 """Config flow for Indeklima integration.
 
-Version: 2.19.1
+Version: 3.0.1
 """
 from __future__ import annotations
 

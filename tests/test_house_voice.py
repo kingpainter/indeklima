@@ -1,4 +1,4 @@
-# VERSION: 3.0.0
+# VERSION: 3.0.1
 """Packet building and validation for House Voice (contract v2, section 4)."""
 from __future__ import annotations
 

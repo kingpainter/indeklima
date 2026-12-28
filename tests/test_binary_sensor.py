@@ -1,4 +1,4 @@
-# VERSION: 3.0.0
+# VERSION: 3.0.1
 """Tests for the House Voice connection binary sensor (v2.20.1)."""
 from __future__ import annotations
 
