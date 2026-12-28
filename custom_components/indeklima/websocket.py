@@ -150,8 +150,8 @@ def ws_get_climate_data(hass: HomeAssistant, connection: ActiveConnection, msg: 
             "rooms":   rooms_out,
             "room_count": len(rooms_out),
         })
-    except Exception as err:
-        _LOGGER.error("Error in ws_get_climate_data: %s", err)
+    except Exception as err:  # noqa: BLE001 -- answer the client with an error instead of no reply
+        _LOGGER.error("Error in ws_get_climate_data: %s", err, exc_info=True)
         connection.send_error(msg["id"], "unknown_error", str(err))
 
 
@@ -182,6 +182,6 @@ def ws_get_room_data(hass: HomeAssistant, connection: ActiveConnection, msg: dic
         room = rooms[room_name]
 
         connection.send_result(msg["id"], _room_payload(room_name, room))
-    except Exception as err:
-        _LOGGER.error("Error in ws_get_room_data: %s", err)
+    except Exception as err:  # noqa: BLE001 -- answer the client with an error instead of no reply
+        _LOGGER.error("Error in ws_get_room_data: %s", err, exc_info=True)
         connection.send_error(msg["id"], "unknown_error", str(err))

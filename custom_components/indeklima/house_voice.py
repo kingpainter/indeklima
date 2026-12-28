@@ -33,7 +33,7 @@ from .const import (
 from .house_voice_hello import HV_STATE_ENTITY
 
 if TYPE_CHECKING:
-    from . import IndeklimaDataCoordinator
+    from .update import CoordinatorUpdate
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -331,7 +331,7 @@ class HvStatus:
 
 
 def build_signals(
-    coordinator: IndeklimaDataCoordinator,
+    coordinator: CoordinatorUpdate,
     texts: dict[str, str],
 ) -> tuple[list[RoomSignal], HouseSignal]:
     """Turn this cycle's coordinator data into the rooms and the house the decisions work on."""
@@ -553,7 +553,7 @@ def interpret_response(response: Any, now: datetime, cooldown_seconds: int = HV_
 
 async def async_send_briefing(
     hass: HomeAssistant,
-    coordinator: IndeklimaDataCoordinator,
+    coordinator: CoordinatorUpdate,
     memory: HvMemory,
     status: HvStatus,
     now: datetime,

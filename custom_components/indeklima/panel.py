@@ -166,8 +166,8 @@ async def _async_register_lovelace_resource(
                 url,
             )
 
-    except Exception as err:
-        _LOGGER.error("Failed to register Lovelace resource: %s", err)
+    except Exception as err:  # noqa: BLE001 -- a Lovelace resource problem must not stop the panel from loading
+        _LOGGER.error("Failed to register Lovelace resource: %s", err, exc_info=True)
 
 
 def async_unregister_panel(hass: HomeAssistant) -> None:
@@ -216,5 +216,5 @@ async def async_unregister_cards_resource(hass: HomeAssistant) -> None:
             await resources.async_delete_item(resource["id"])
             _LOGGER.info("Removed Indeklima cards resource: %s", resource["url"])
 
-    except Exception as err:
-        _LOGGER.debug("Could not remove Indeklima cards resource: %s", err)
+    except Exception as err:  # noqa: BLE001 -- removing the resource on unload must not block the unload
+        _LOGGER.debug("Could not remove Indeklima cards resource: %s", err, exc_info=True)
