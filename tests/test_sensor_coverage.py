@@ -560,11 +560,11 @@ def test_room_status_attributes_round_values_and_count_sensors():
     attrs = _room_status(coord).extra_state_attributes
     assert attrs["humidity"] == 55.6
     assert attrs["humidity_sensors"] == 2
-    assert attrs["temperatur"] == 21.3
+    assert attrs["temperature"] == 21.3
     assert attrs["temperature_sensors"] == 1
     assert attrs["co2"] == 800.0
     assert attrs["voc"] == 13.0
-    assert attrs["formaldehyd"] == 0.0
+    assert attrs["formaldehyde"] == 0.0
     assert attrs["pressure"] == 1012.3
     assert attrs["air_circulation_bonus"] is True
     assert attrs["hv_status"] == HV_OK
