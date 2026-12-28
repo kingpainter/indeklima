@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 3.0.1
+## Current Version: 3.0.2
+
+### [3.0.2] - 2026-12-28
+
+**Type:** Patch — Tests and coverage: the three largest modules are measured again. No change in behaviour.
+
+- **Coverage:** `sensor.py`, `config_flow.py` and `panel.py` are no longer left out of the coverage measurement (`.coveragerc`). Before, they were left out, so their coverage was not counted.
+- **Tests:** the fake `hass.async_create_task` in the test fixture now closes the coroutine it receives. Before, some tests left coroutines un-awaited, which gave `RuntimeWarning` in the test output.
 
 ### [3.0.1] - 2026-12-28
 

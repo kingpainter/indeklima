@@ -1,4 +1,4 @@
-# VERSION: 3.0.1
+# VERSION: 3.0.2
 """Shared pytest fixtures for Indeklima tests."""
 from __future__ import annotations
 
@@ -65,7 +65,18 @@ def mock_hass():
         return None  # unavailable by default
 
     hass.states.get.side_effect = _get_state
+    # The coordinator starts fire-and-forget tasks with hass.async_create_task. Close each
+    # coroutine so it is not left un-awaited (RuntimeWarning). Tests that need the task
+    # to run set their own side_effect.
+    hass.async_create_task = MagicMock(side_effect=_close_coro)
     return hass
+
+
+def _close_coro(coro):
+    """Stand-in for hass.async_create_task: close the coroutine so it is not left un-awaited."""
+    close = getattr(coro, "close", None)
+    if close is not None:
+        close()
 
 
 def make_state(value: str, unavailable: bool = False):

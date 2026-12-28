@@ -1,4 +1,4 @@
-# VERSION: 3.0.1
+# VERSION: 3.0.2
 """Tests for repairs.py."""
 from __future__ import annotations
 
