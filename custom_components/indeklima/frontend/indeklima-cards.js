@@ -358,7 +358,7 @@ class IndeklimaRoomCard extends HTMLElement {
             <div class="room-name">${esc(title)}</div>
             <div class="status-pill">${r ? statusLabel(status) : "..."}</div>
           </div>
-          ${r && status === "critical" && r.kritisk_siden ? `<div class="crit-since">${ICONS.WARN} Kritisk siden ${fmtTimeSince(r.kritisk_siden)}</div>` : ""}
+          ${r && status === "critical" && r.critical_since ? `<div class="crit-since">${ICONS.WARN} Kritisk siden ${fmtTimeSince(r.critical_since)}</div>` : ""}
           ${!r ? '<div class="loading">Henter data...</div>' : `
             <div class="metrics">${metrics}</div>
             <div class="sev-row">
@@ -1378,7 +1378,7 @@ class IndeklimaRoomDetailCard extends HTMLElement {
             </div>
 
             ${r.led_alarm_active ? `<div class="alarm-banner">${ICONS.RED} LED alarm aktiv i dette rum</div>` : ""}
-            ${status === "critical" && r.kritisk_siden ? `<div class="crit-since-row">${ICONS.WARN} Kritisk siden ${fmtTimeSince(r.kritisk_siden)}</div>` : ""}
+            ${status === "critical" && r.critical_since ? `<div class="crit-since-row">${ICONS.WARN} Kritisk siden ${fmtTimeSince(r.critical_since)}</div>` : ""}
 
             <div class="sev-wrap">
               <div class="sev-label-row">

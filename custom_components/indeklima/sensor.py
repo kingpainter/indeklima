@@ -1,7 +1,7 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """Sensor platform for Indeklima integration.
 
-Version: 3.0.4
+Version: 4.0.0
 """
 from __future__ import annotations
 
@@ -338,27 +338,27 @@ class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
             rooms = self.coordinator.data.get("open_windows", [])
             internal_rooms = self.coordinator.data.get("open_internal_doors", [])
             return {
-                "rum": ", ".join(rooms) if rooms else "Ingen",
+                "rooms": ", ".join(rooms) if rooms else "none",
                 "count": len(rooms),
-                "interne_d\u00f8re_rum": ", ".join(internal_rooms) if internal_rooms else "Ingen",
-                "interne_d\u00f8re_count": len(internal_rooms),
+                "internal_door_rooms": ", ".join(internal_rooms) if internal_rooms else "none",
+                "internal_door_count": len(internal_rooms),
             }
         elif self._sensor_type == "air_circulation":
             internal_rooms = self.coordinator.data.get("open_internal_doors", [])
             return {
-                "interne_d\u00f8re_\u00e5bne": len(internal_rooms),
-                "rum_med_\u00e5bne_d\u00f8re": ", ".join(internal_rooms) if internal_rooms else "Ingen",
+                "internal_doors_open": len(internal_rooms),
+                "rooms_with_open_doors": ", ".join(internal_rooms) if internal_rooms else "none",
             }
         elif self._sensor_type == "ventilation_recommendation":
             ventilation = self.coordinator.data.get("ventilation", {})
             attrs = {
-                "begrundelse": ", ".join(ventilation.get("reason", [])),
-                "rum": ", ".join(ventilation.get("rooms", [])) if ventilation.get("rooms") else "Ingen specifikke",
+                "reason": ", ".join(ventilation.get("reason", [])),
+                "rooms": ", ".join(ventilation.get("rooms", [])) if ventilation.get("rooms") else "none",
             }
             if ventilation.get("outdoor_temp") is not None:
-                attrs["ude_temperatur"] = round(ventilation["outdoor_temp"], 1)
+                attrs["outdoor_temperature"] = round(ventilation["outdoor_temp"], 1)
             if ventilation.get("outdoor_humidity") is not None:
-                attrs["ude_fugtighed"] = round(ventilation["outdoor_humidity"], 1)
+                attrs["outdoor_humidity"] = round(ventilation["outdoor_humidity"], 1)
             return attrs
         if self._sensor_type == "severity_status":
             return _hv_once(self.coordinator, ("global",), lambda: _global_hv(self.coordinator, self.coordinator.hv_texts))
@@ -418,9 +418,9 @@ class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEnt
         
         # Add sensor values (backward compatible - keep these in attributes)
         if "humidity" in room_data:
-            attrs["fugtighed"] = round(room_data["humidity"], 1)
+            attrs["humidity"] = round(room_data["humidity"], 1)
             if "humidity_sensors_count" in room_data:
-                attrs["fugtighed_sensorer"] = room_data["humidity_sensors_count"]
+                attrs["humidity_sensors"] = room_data["humidity_sensors_count"]
         
         if "temperature" in room_data:
             attrs["temperatur"] = round(room_data["temperature"], 1)
@@ -452,14 +452,14 @@ class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEnt
             attrs["vinduer_udend\u00f8rs_\u00e5bne"] = room_data["outdoor_windows_open"]
         
         if "internal_doors_open" in room_data:
-            attrs["d\u00f8re_interne_\u00e5bne"] = room_data["internal_doors_open"]
+            attrs["internal_doors_open"] = room_data["internal_doors_open"]
             # Add indicator if room has good air circulation
             if room_data["internal_doors_open"] > 0:
-                attrs["luftcirkulation_bonus"] = True
+                attrs["air_circulation_bonus"] = True
         
         # Add critical-status start timestamp (present only while status is critical)
-        if "kritisk_siden" in room_data:
-            attrs["kritisk_siden"] = room_data["kritisk_siden"]
+        if "critical_since" in room_data:
+            attrs["critical_since"] = room_data["critical_since"]
 
         room_name = self._room_name
         attrs.update(
@@ -558,12 +558,12 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity[IndeklimaDataCoordinator], Sen
             # 'mold_sensors_count' (see IndeklimaDataCoordinator._process_room).
             count_key = "mold_sensors_count"
         if count_key in room_data:
-            attrs["sensorer_brugt"] = room_data[count_key]
+            attrs["sensors_used"] = room_data[count_key]
 
         # Dehumidifier control mode (manual/auto/off) - only relevant for the
         # dehumidifier_recommendation sensor, reflects actual switch control state
         if self._sensor_type == "dehumidifier_recommendation" and "dehumidifier_mode" in room_data:
-            attrs["tilstand"] = room_data["dehumidifier_mode"]
+            attrs["mode"] = room_data["dehumidifier_mode"]
         if self._sensor_type in _HV_ENTITY_METRICS:
             room_name = self._room_name
             metric = _HV_ENTITY_METRICS[self._sensor_type]

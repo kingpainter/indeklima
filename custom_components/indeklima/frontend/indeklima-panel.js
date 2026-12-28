@@ -1197,7 +1197,7 @@ class IndeklimaPanel extends HTMLElement {
         </div>
         <div class="room-detail-body">
           ${r.led_alarm_active ? `<div class="led-alarm-banner" style="display:flex;align-items:center;gap:8px;background:#ef444422;color:#ef4444;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;margin-bottom:10px;">${ICONS.RED} LED alarm aktiv i dette rum</div>` : ""}
-          ${r.status === "critical" && r.kritisk_siden ? `<div class="kritisk-siden-badge" style="display:inline-block;font-size:11px;color:#ef4444;font-weight:600;margin-bottom:10px;background:#ef444414;border-radius:8px;padding:4px 10px;">${ICONS.WARN} Kritisk siden ${this._fmtTimeSince(r.kritisk_siden)}</div>` : ""}
+          ${r.status === "critical" && r.critical_since ? `<div class="kritisk-siden-badge" style="display:inline-block;font-size:11px;color:#ef4444;font-weight:600;margin-bottom:10px;background:#ef444414;border-radius:8px;padding:4px 10px;">${ICONS.WARN} Kritisk siden ${this._fmtTimeSince(r.critical_since)}</div>` : ""}
           <div class="room-detail-metrics">
             ${r.temperature_sensors_count > 0 ? this._rdmCard(ICONS.THERMO, this._fmt(r.temperature, "\u00b0C", 1), "Temperatur", r.temperature_sensors_count) : ""}
             ${r.humidity_sensors_count > 0    ? this._rdmCard(ICONS.WATER, this._fmt(r.humidity, "%", 0), "Fugtighed", r.humidity_sensors_count) : ""}

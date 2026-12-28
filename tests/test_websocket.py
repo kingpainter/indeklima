@@ -1,4 +1,4 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """Tests for websocket.py handlers."""
 from __future__ import annotations
 
@@ -236,7 +236,7 @@ class TestWsGetRoomData:
 
 # ── Regression guard: websocket must forward the historical bug fields ─────
 #
-# dehumidifier_mode, kritisk_siden and led_alarm_active were all computed
+# dehumidifier_mode, critical_since and led_alarm_active were all computed
 # correctly by the coordinator but silently missing from both websocket
 # payloads before v2.9.0 (invisible to the panel/cards despite being correct
 # in coordinator.data). These fields are the direct regression case.
@@ -253,7 +253,7 @@ class TestHistoricalBugFieldsAreForwarded:
             "mold_risk": "high",
             "dehumidifier_recommendation": "yes",
             "dehumidifier_mode": "auto",
-            "kritisk_siden": "2026-07-10T08:15:00+00:00",
+            "critical_since": "2026-07-10T08:15:00+00:00",
             "led_alarm_active": True,
             "has_dehumidifier": True,
             "outdoor_windows_open": 0,
@@ -272,7 +272,7 @@ class TestHistoricalBugFieldsAreForwarded:
         result = connection.send_result.call_args[0][1]
         room = next(r for r in result["rooms"] if r["name"] == "Bryggers")
         assert room["dehumidifier_mode"] == "auto"
-        assert room["kritisk_siden"] == "2026-07-10T08:15:00+00:00"
+        assert room["critical_since"] == "2026-07-10T08:15:00+00:00"
         assert room["led_alarm_active"] is True
 
     def test_room_data_forwards_alarm_fields(self):
@@ -281,7 +281,7 @@ class TestHistoricalBugFieldsAreForwarded:
         ws_get_room_data(_hass_with(coord), connection, {"id": 1, "room_name": "Bryggers"})
         result = connection.send_result.call_args[0][1]
         assert result["dehumidifier_mode"] == "auto"
-        assert result["kritisk_siden"] == "2026-07-10T08:15:00+00:00"
+        assert result["critical_since"] == "2026-07-10T08:15:00+00:00"
         assert result["led_alarm_active"] is True
 
 

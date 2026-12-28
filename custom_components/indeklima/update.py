@@ -1,7 +1,7 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """Coordinator layer: periodic update and per-room processing.
 
-Version: 3.0.4
+Version: 4.0.0
 """
 
 from __future__ import annotations
@@ -296,7 +296,7 @@ class CoordinatorUpdate(CoordinatorControl):
             if since is None:
                 since = dt_util.utcnow()
                 self._room_critical_since[room_name] = since
-            room_data["kritisk_siden"] = since.isoformat()
+            room_data["critical_since"] = since.isoformat()
         else:
             self._room_critical_since[room_name] = None
 

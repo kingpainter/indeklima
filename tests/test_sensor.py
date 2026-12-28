@@ -1,4 +1,4 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """Tests for the mold_risk / dehumidifier_recommendation sensor entities.
 
 Mold risk is a CALCULATED value (outdoor/room temperature + the room's own
@@ -49,17 +49,17 @@ def _make_room_status_sensor(entry, room_name, coordinator_data=None):
 
 
 class TestRoomStatusSensorKritiskSiden:
-    """kritisk_siden attribute on the room status sensor (v2.7.0+)."""
+    """critical_since attribute on the room status sensor (v2.7.0+)."""
 
-    def test_kritisk_siden_present_when_critical(self, mock_entry):
-        data = {"rooms": {"Bad": {"status": "critical", "kritisk_siden": "2026-07-04T12:00:00"}}}
+    def test_critical_since_present_when_critical(self, mock_entry):
+        data = {"rooms": {"Bad": {"status": "critical", "critical_since": "2026-07-04T12:00:00"}}}
         sensor = _make_room_status_sensor(mock_entry, "Bad", coordinator_data=data)
-        assert sensor.extra_state_attributes["kritisk_siden"] == "2026-07-04T12:00:00"
+        assert sensor.extra_state_attributes["critical_since"] == "2026-07-04T12:00:00"
 
-    def test_kritisk_siden_absent_when_not_critical(self, mock_entry):
+    def test_critical_since_absent_when_not_critical(self, mock_entry):
         data = {"rooms": {"Bad": {"status": "good"}}}
         sensor = _make_room_status_sensor(mock_entry, "Bad", coordinator_data=data)
-        assert "kritisk_siden" not in sensor.extra_state_attributes
+        assert "critical_since" not in sensor.extra_state_attributes
 
 
 class TestGlobalMoldRiskSensor:
@@ -107,19 +107,19 @@ class TestRoomMoldRiskSensor:
 
     def test_no_sensor_count_attribute_for_calculated_value(self, mock_entry):
         """Mold risk has no dedicated physical sensor by default, so no
-        'sensorer_brugt' attribute unless mold_sensors_count is present."""
+        'sensors_used' attribute unless mold_sensors_count is present."""
         data = {"rooms": {"Stue": {"mold_risk": MOLD_RISK_LOW}}}
         sensor = _make_room_metric_sensor(mock_entry, "Stue", "mold_risk", coordinator_data=data)
-        assert "sensorer_brugt" not in sensor.extra_state_attributes
+        assert "sensors_used" not in sensor.extra_state_attributes
 
     def test_sensor_count_attribute_present_with_dedicated_mold_sensor(self, mock_entry):
         """Regression test for fixed bug (2026-07-04): the mold_risk sensor's
-        'sensorer_brugt' attribute must read the coordinator's actual
+        'sensors_used' attribute must read the coordinator's actual
         'mold_sensors_count' key, not the generic f'{sensor_type}_sensors_count'
         pattern used by other metrics."""
         data = {"rooms": {"Stue": {"mold_risk": MOLD_RISK_HIGH, "mold_sensors_count": 1}}}
         sensor = _make_room_metric_sensor(mock_entry, "Stue", "mold_risk", coordinator_data=data)
-        assert sensor.extra_state_attributes["sensorer_brugt"] == 1
+        assert sensor.extra_state_attributes["sensors_used"] == 1
 
 
 class TestRoomDehumidifierRecommendationSensor:
@@ -151,11 +151,11 @@ class TestRoomDehumidifierRecommendationSensor:
         sensor = _make_room_metric_sensor(
             mock_entry, "Bad", "dehumidifier_recommendation", coordinator_data=data
         )
-        assert sensor.extra_state_attributes["tilstand"] == DEHUM_MODE_AUTO
+        assert sensor.extra_state_attributes["mode"] == DEHUM_MODE_AUTO
 
     def test_no_tilstand_attribute_without_dehumidifier_mode(self, mock_entry):
         data = {"rooms": {"Bad": {"dehumidifier_recommendation": DEHUMIDIFIER_NO}}}
         sensor = _make_room_metric_sensor(
             mock_entry, "Bad", "dehumidifier_recommendation", coordinator_data=data
         )
-        assert "tilstand" not in sensor.extra_state_attributes
+        assert "mode" not in sensor.extra_state_attributes

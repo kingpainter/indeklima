@@ -1,4 +1,4 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """Coverage tests for sensor.py: platform setup, House Voice verdicts,
 plain-language status sentences and the remaining entity value branches."""
 from __future__ import annotations
@@ -420,10 +420,10 @@ def test_open_windows_attributes_list_rooms_and_internal_doors():
     sensor = _global(coord, "open_windows")
     assert sensor.native_value == 2
     attrs = sensor.extra_state_attributes
-    assert attrs["rum"] == "Stue, Bad"
+    assert attrs["rooms"] == "Stue, Bad"
     assert attrs["count"] == 2
-    assert attrs["interne_d\u00f8re_rum"] == "Ingen"
-    assert attrs["interne_d\u00f8re_count"] == 0
+    assert attrs["internal_door_rooms"] == "none"
+    assert attrs["internal_door_count"] == 0
 
 
 def test_air_circulation_attributes_count_open_internal_doors():
@@ -431,8 +431,8 @@ def test_air_circulation_attributes_count_open_internal_doors():
     sensor = _global(coord, "air_circulation")
     assert sensor.native_value == "good"
     attrs = sensor.extra_state_attributes
-    assert attrs["interne_d\u00f8re_\u00e5bne"] == 2
-    assert attrs["rum_med_\u00e5bne_d\u00f8re"] == "Gang, K\u00f8kken"
+    assert attrs["internal_doors_open"] == 2
+    assert attrs["rooms_with_open_doors"] == "Gang, K\u00f8kken"
 
 
 def test_ventilation_attributes_include_outdoor_values_when_known():
@@ -450,17 +450,17 @@ def test_ventilation_attributes_include_outdoor_values_when_known():
     sensor = _global(coord, "ventilation_recommendation")
     assert sensor.native_value == "open"
     attrs = sensor.extra_state_attributes
-    assert attrs["begrundelse"] == "co2, fugt"
-    assert attrs["rum"] == "Stue"
-    assert attrs["ude_temperatur"] == 5.1
-    assert attrs["ude_fugtighed"] == 80.1
+    assert attrs["reason"] == "co2, fugt"
+    assert attrs["rooms"] == "Stue"
+    assert attrs["outdoor_temperature"] == 5.1
+    assert attrs["outdoor_humidity"] == 80.1
 
 
 def test_ventilation_attributes_without_rooms_or_outdoor_values():
     coord = _coord(data={"ventilation": {"reason": []}})
     attrs = _global(coord, "ventilation_recommendation").extra_state_attributes
-    assert attrs["rum"] == "Ingen specifikke"
-    assert "ude_temperatur" not in attrs
+    assert attrs["rooms"] == "none"
+    assert "outdoor_temperature" not in attrs
 
 
 def test_severity_status_reports_worst_room_as_alarm():
@@ -558,22 +558,22 @@ def test_room_status_attributes_round_values_and_count_sensors():
     }
     coord = _coord(rooms=[_room("Stue", CONF_CO2_SENSORS)], data=data)
     attrs = _room_status(coord).extra_state_attributes
-    assert attrs["fugtighed"] == 55.6
-    assert attrs["fugtighed_sensorer"] == 2
+    assert attrs["humidity"] == 55.6
+    assert attrs["humidity_sensors"] == 2
     assert attrs["temperatur"] == 21.3
     assert attrs["temperatur_sensorer"] == 1
     assert attrs["co2"] == 800.0
     assert attrs["voc"] == 13.0
     assert attrs["formaldehyd"] == 0.0
     assert attrs["lufttryk"] == 1012.3
-    assert attrs["luftcirkulation_bonus"] is True
+    assert attrs["air_circulation_bonus"] is True
     assert attrs["hv_status"] == HV_OK
 
 
 def test_room_status_no_circulation_bonus_without_open_doors():
     data = {"rooms": {"Stue": {"status": STATUS_GOOD, "internal_doors_open": 0}}}
     attrs = _room_status(_coord(data=data)).extra_state_attributes
-    assert "luftcirkulation_bonus" not in attrs
+    assert "air_circulation_bonus" not in attrs
     assert attrs["d\u00f8re_interne_\u00e5bne"] == 0
 
 
@@ -617,7 +617,7 @@ def test_metric_attributes_count_sensors_and_name_room_on_alarm():
     data = {"rooms": {"Stue": {"co2": 1600, "co2_sensors_count": 2}}}
     coord = _coord(rooms=[_room("Stue", CONF_CO2_SENSORS)], data=data)
     attrs = _metric(coord, "co2").extra_state_attributes
-    assert attrs["sensorer_brugt"] == 2
+    assert attrs["sensors_used"] == 2
     assert attrs["hv_status"] == HV_ALARM
     assert "Stue" in attrs["hv_text"]
 

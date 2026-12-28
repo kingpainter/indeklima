@@ -1,4 +1,4 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """House Voice test briefing (plan B7): one fixed packet to one speaker, no effect on real briefings."""
 from __future__ import annotations
 

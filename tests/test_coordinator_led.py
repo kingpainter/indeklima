@@ -1,4 +1,4 @@
-# VERSION: 3.0.4
+# VERSION: 4.0.0
 """Tests for the dehumidifier LED and the critical LED alarm."""
 from __future__ import annotations
 
@@ -185,7 +185,7 @@ class TestDehumidifierLedCriticalAlert:
         assert "led_color" not in coord._dehumidifier_state.get("Bad", {})
 
 
-# ── LED alarm state machine: blink, hysteresis, per-room threshold, kritisk_siden ──
+# ── LED alarm state machine: blink, hysteresis, per-room threshold, critical_since ──
 
 class TestLedCriticalAlarmMachine:
     def _room_cfg(self, led=True, threshold=None):
@@ -310,8 +310,8 @@ class TestLedCriticalAlarmMachine:
 
         assert coord._dehumidifier_state["Bad"].get("led_alarm_active", False) is False
 
-    def test_kritisk_siden_set_and_stable_across_cycles(self, mock_hass, mock_entry):
-        """kritisk_siden works independently of LED configuration."""
+    def test_critical_since_set_and_stable_across_cycles(self, mock_hass, mock_entry):
+        """critical_since works independently of LED configuration."""
         room_cfg = self._room_cfg(led=False)
         coord = _make_coord(mock_hass, mock_entry)
         mock_hass.async_create_task = MagicMock(side_effect=_close_coro)
@@ -330,12 +330,12 @@ class TestLedCriticalAlarmMachine:
             result1 = coord._process_room(room_cfg, {"open_windows": [], "open_internal_doors": []})
             result2 = coord._process_room(room_cfg, {"open_windows": [], "open_internal_doors": []})
 
-        assert result1["kritisk_siden"] == "2026-07-04T12:00:00"
+        assert result1["critical_since"] == "2026-07-04T12:00:00"
         # Stable across a second consecutive critical cycle -- not re-set to the 2nd utcnow() value
-        assert result2["kritisk_siden"] == "2026-07-04T12:00:00"
+        assert result2["critical_since"] == "2026-07-04T12:00:00"
 
-    def test_kritisk_siden_cleared_immediately_on_recovery(self, mock_hass, mock_entry):
-        """Unlike the LED alarm, kritisk_siden has no hysteresis -- it clears the
+    def test_critical_since_cleared_immediately_on_recovery(self, mock_hass, mock_entry):
+        """Unlike the LED alarm, critical_since has no hysteresis -- it clears the
         instant the room's real status leaves critical."""
         room_cfg = self._room_cfg(led=False)
         coord = _make_coord(mock_hass, mock_entry)
@@ -354,7 +354,7 @@ class TestLedCriticalAlarmMachine:
             mock_hass.states.get.side_effect = self._get_state_fn(45.0, 500)
             result = coord._process_room(room_cfg, {"open_windows": [], "open_internal_doors": []})
 
-        assert "kritisk_siden" not in result
+        assert "critical_since" not in result
 
     def test_unload_cancels_led_blink_timers(self, mock_hass, mock_entry):
         coord = _make_coord(mock_hass, mock_entry)

@@ -2,7 +2,7 @@
 
 **Multi-room indoor climate monitoring for Home Assistant** — temperature, humidity, CO₂, VOC, formaldehyde and barometric pressure, with mold risk assessment, dehumidifier control, LED alarm feedback, and a polished custom frontend.
 
-![Version](https://img.shields.io/badge/version-3.0.4-blue)
+![Version](https://img.shields.io/badge/version-4.0.0-blue)
 ![Quality Scale](https://img.shields.io/badge/quality_scale-in%20progress-yellow)
 ![HACS](https://img.shields.io/badge/HACS-custom-orange)
 
@@ -129,6 +129,31 @@ If a sensor drops out or the coordinator fails to update, Indeklima surfaces it 
 ## Update interval
 
 Indeklima reads its sensors every 30 seconds. PM readings are the median of the last 10 readings (about 5 minutes), so a short spike does not change the air quality status. Trends use a 30-minute rolling window.
+
+## Upgrading to 4.0.0
+
+Version 4.0.0 renames entity attributes to English. It is a breaking change: automations, templates and dashboards that read the old names must be updated. No Danish aliases are kept.
+
+| Entity | Old name | New name |
+|---|---|---|
+| Room status | `fugtighed` | `humidity` |
+| Room status | `fugtighed_sensorer` | `humidity_sensors` |
+| Room status | `døre_interne_åbne` | `internal_doors_open` |
+| Room status | `luftcirkulation_bonus` | `air_circulation_bonus` |
+| Room status | `kritisk_siden` | `critical_since` |
+| Room metric | `sensorer_brugt` | `sensors_used` |
+| Dehumidifier | `tilstand` | `mode` |
+| Ventilation recommendation | `begrundelse` | `reason` |
+| Ventilation recommendation | `rum` | `rooms` |
+| Ventilation recommendation | `ude_temperatur` | `outdoor_temperature` |
+| Ventilation recommendation | `ude_fugtighed` | `outdoor_humidity` |
+| Open windows | `rum` | `rooms` |
+| Open windows | `interne_døre_rum` | `internal_door_rooms` |
+| Open windows | `interne_døre_count` | `internal_door_count` |
+| Air circulation | `interne_døre_åbne` | `internal_doors_open` |
+| Air circulation | `rum_med_åbne_døre` | `rooms_with_open_doors` |
+
+The value `"Ingen"` (and `"Ingen specifikke"`) is now `"none"`.
 
 ## Known limitations
 

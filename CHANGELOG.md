@@ -1,10 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 3.0.4
+## Current Version: 4.0.0
 
-### [3.0.4] - 2026-12-28
+### [4.0.0] - 2026-12-28
 
-**Type:** Patch — Tests and coverage: total coverage is 98.23 %, above the 95 % Gold threshold. No change in behaviour.
+**Type:** Major — **breaking change:** entity attribute names are now English. Automations, templates and dashboards that read the old Danish names must be updated.
+
+- **Breaking, attribute names:** `fugtighed` → `humidity`, `fugtighed_sensorer` → `humidity_sensors`, `døre_interne_åbne` → `internal_doors_open`, `luftcirkulation_bonus` → `air_circulation_bonus`, `kritisk_siden` → `critical_since`, `sensorer_brugt` → `sensors_used`, `tilstand` → `mode`. Ventilation: `begrundelse` → `reason`, `ude_temperatur` → `outdoor_temperature`, `ude_fugtighed` → `outdoor_humidity`, `rum` → `rooms`. Open windows: `rum` → `rooms`, `interne_døre_rum` → `internal_door_rooms`, `interne_døre_count` → `internal_door_count`, `interne_døre_åbne` → `internal_doors_open`, `rum_med_åbne_døre` → `rooms_with_open_doors`.
+- **Breaking, values:** `"Ingen"` and `"Ingen specifikke"` are now `"none"`.
+- No Danish aliases are kept.
+- Tests and coverage: total coverage is 98.23 %, above the 95 % Gold threshold. Otherwise no change in behaviour.
 
 - **Coverage:** new test files `tests/test_config_flow_gaps.py`, `tests/test_button_websocket_gaps.py`, `tests/test_repairs_shims.py` and `tests/test_sensor_room_counts.py` cover the remaining branches of `config_flow.py`, `button.py`, `websocket.py`, `repairs.py` and `sensor.py`.
 - **Test structure:** `tests/test_coordinator.py` is split by subject. The update cycle and quiet hours are in `test_coordinator_update.py`, dehumidifier control in `test_coordinator_dehumidifier.py`, the LED and critical LED alarm in `test_coordinator_led.py`, and ventilation in `test_coordinator_ventilation.py`. The same 75 tests are kept.
