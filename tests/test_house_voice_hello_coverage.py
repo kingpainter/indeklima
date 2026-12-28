@@ -1,4 +1,4 @@
-# VERSION: 3.0.2
+# VERSION: 3.0.3
 """Coverage tests for house_voice_hello.py: stop, interval handling, the timer
 callback, contract refusal, a missing register service and failed hellos."""
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# VERSION: 3.0.2
+# VERSION: 3.0.3
 """Coverage tests for sensor.py: platform setup, House Voice verdicts,
 plain-language status sentences and the remaining entity value branches."""
 from __future__ import annotations

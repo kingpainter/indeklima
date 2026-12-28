@@ -1,5 +1,5 @@
-# VERSION: 3.0.2
-"""Button platform for Indeklima: a test briefing to House Voice (v3.0.2).
+# VERSION: 3.0.3
+"""Button platform for Indeklima: a test briefing to House Voice (v3.0.3).
 
 The button is unavailable until House Voice has accepted Indeklima's hello. When pressed, it sends
 one fixed test briefing to one speaker, through the same push as a real briefing.

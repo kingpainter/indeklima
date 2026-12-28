@@ -1,4 +1,4 @@
-# VERSION: 3.0.2
+# VERSION: 3.0.3
 """Coverage tests for the HA repairs API compatibility shims in repairs.py.
 
 Setting a module to None in sys.modules makes `from X import Y` raise ImportError,

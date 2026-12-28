@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 3.0.2
+## Current Version: 3.0.3
+
+### [3.0.3] - 2026-12-28
+
+**Type:** Patch — Tests and coverage: total coverage is 98.23 %, above the 95 % Gold threshold. No change in behaviour.
+
+- **Coverage:** new test files `tests/test_config_flow_gaps.py`, `tests/test_button_websocket_gaps.py`, `tests/test_repairs_shims.py` and `tests/test_sensor_room_counts.py` cover the remaining branches of `config_flow.py`, `button.py`, `websocket.py`, `repairs.py` and `sensor.py`.
+- **Tests:** `test_button_handler_schedules_button_press` now awaits the LED update that the button press schedules. Before, the coroutine was left un-awaited, which gave a `RuntimeWarning` in the test output.
 
 ### [3.0.2] - 2026-12-28
 

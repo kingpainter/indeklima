@@ -1,4 +1,4 @@
-# VERSION: 3.0.2
+# VERSION: 3.0.3
 """House Voice build_signals: turns one coordinator cycle into the rooms and the house the decisions use."""
 from __future__ import annotations
 
