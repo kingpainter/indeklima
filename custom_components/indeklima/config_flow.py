@@ -1,4 +1,4 @@
-# VERSION: 4.0.4
+# VERSION: 4.0.5
 """Config flow for Indeklima."""
 from __future__ import annotations
 
@@ -90,6 +90,15 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }),
             description_placeholders={"rooms": rooms_text},
             errors=errors,
+        )
+
+    async def _async_no_rooms_text(self) -> str:
+        """Return the translated text shown when no rooms have been added."""
+        translations = await async_get_translations(
+            self.hass, self.hass.config.language, "config", {DOMAIN}
+        )
+        return translations.get(
+            f"component.{DOMAIN}.config.step.room_menu.no_rooms", "No rooms added"
         )
 
     async def async_step_room_config(

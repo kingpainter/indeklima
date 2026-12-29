@@ -1,7 +1,7 @@
-# VERSION: 4.0.4
+# VERSION: 4.0.5
 """Sensor platform for Indeklima integration.
 
-Version: 4.0.4
+Version: 4.0.5
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# VERSION: 4.0.4
+# VERSION: 4.0.5
 """Tests for the Indeklima config flow and options flow.
 
 These tests instantiate the flow handlers directly (bypassing the real HA
@@ -40,6 +40,13 @@ from custom_components.indeklima.const import (
     CONF_WEATHER_ENTITY,
 )
 from .conftest import mock_hass, mock_entry
+
+
+@pytest.fixture(autouse=True)
+def _no_translations():
+    """Use the English fallback for the empty room list text in these tests."""
+    with patch("custom_components.indeklima.config_flow.async_get_translations", new=AsyncMock(return_value={})):
+        yield
 
 
 def _make_config_flow(hass):
@@ -455,3 +462,12 @@ class TestConfigFlowReconfigure:
              patch.object(flow, "async_update_reload_and_abort", new=update):
             await flow.async_step_reconfigure({"name": "   "})
         update.assert_called_once_with(entry, title="Indeklima")
+
+
+@pytest.mark.asyncio
+async def test_empty_room_list_uses_translated_text(mock_hass):
+    flow = _make_config_flow(mock_hass)
+    translated = {"component.indeklima.config.step.room_menu.no_rooms": "Ingen rum tilføjet"}
+    with patch("custom_components.indeklima.config_flow.async_get_translations", new=AsyncMock(return_value=translated)):
+        result = await flow.async_step_room_menu()
+    assert result["description_placeholders"]["rooms"] == "Ingen rum tilføjet"

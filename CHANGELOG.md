@@ -1,6 +1,14 @@
 # Indeklima - Version History
 
-## Current Version: 4.0.4
+## Current Version: 4.0.5
+
+### [4.0.5] - 2026-12-29
+
+**Type:** Patch — Translations: the text for an empty room list is translated.
+
+- **Config flow:** the text shown when no rooms are added comes from the translations (`config.step.room_menu.no_rooms`). English is used if no translation is loaded.
+- **Translations:** `no_rooms` was added to `strings.json`, `translations/en.json` and `translations/da.json` ("Ingen rum tilføjet").
+- **Tests:** `tests/test_config_flow.py` checks that the translated text is used.
 
 ### [4.0.4] - 2026-12-29
 

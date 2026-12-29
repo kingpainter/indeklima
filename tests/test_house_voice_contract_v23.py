@@ -1,4 +1,4 @@
-# VERSION: 4.0.4
+# VERSION: 4.0.5
 """House Voice contract v2.3: dry_run in the push, the dry_run result and unknown_speaker (sections 3.3 and 5)."""
 from __future__ import annotations
 

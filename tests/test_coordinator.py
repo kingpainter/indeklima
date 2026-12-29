@@ -1,4 +1,4 @@
-# VERSION: 4.0.4
+# VERSION: 4.0.5
 """Tests for IndeklimaDataCoordinator._process_room, mold risk and dehumidifier recommendation.
 
 The update cycle, dehumidifier control, LED and ventilation tests live in test_coordinator_*.py."""

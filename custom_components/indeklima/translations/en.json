@@ -13,7 +13,8 @@
         "description": "Added rooms:\\n{rooms}\\n\\nChoose what to do:",
         "data": {
           "action": "Action"
-        }
+        },
+        "no_rooms": "No rooms added"
       },
       "room_config": {
         "title": "Configure New Room",

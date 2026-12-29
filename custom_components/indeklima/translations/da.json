@@ -13,7 +13,8 @@
         "description": "Tilføjede rum:\\n{rooms}\\n\\nVælg hvad du vil gøre:",
         "data": {
           "action": "Handling"
-        }
+        },
+        "no_rooms": "Ingen rum tilføjet"
       },
       "room_config": {
         "title": "Konfigurer Nyt Rum",
