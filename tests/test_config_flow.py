@@ -1,4 +1,4 @@
-# VERSION: 4.0.6
+# VERSION: 4.0.7
 """Tests for the Indeklima config flow and options flow.
 
 These tests instantiate the flow handlers directly (bypassing the real HA
@@ -300,7 +300,9 @@ class TestOptionsFlowRoomList:
     @pytest.mark.asyncio
     async def test_edit_action_selects_room_index(self, mock_hass, mock_entry):
         flow = _make_options_flow(mock_hass, mock_entry)
-        result = await flow.async_step_room_list({"action": "edit_0"})
+        result = await flow.async_step_room_list({"action": "edit"})
+        assert result["step_id"] == "pick_room"
+        result = await flow.async_step_pick_room({"room": "0"})
         assert flow._selected_room_idx == 0
         assert result["step_id"] == "edit_room"
 
@@ -308,7 +310,8 @@ class TestOptionsFlowRoomList:
     async def test_delete_action_removes_room_and_saves(self, mock_hass, mock_entry):
         flow = _make_options_flow(mock_hass, mock_entry)
         original_count = len(flow._rooms)
-        await flow.async_step_room_list({"action": "delete_0"})
+        await flow.async_step_room_list({"action": "delete"})
+        await flow.async_step_pick_room({"room": "0"})
         assert len(flow._rooms) == original_count - 1
         mock_hass.config_entries.async_update_entry.assert_called_once()
 

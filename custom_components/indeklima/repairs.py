@@ -1,4 +1,4 @@
-# VERSION: 4.0.6
+# VERSION: 4.0.7
 """Repair flows for Indeklima integration."""
 from __future__ import annotations
 

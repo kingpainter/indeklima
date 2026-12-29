@@ -1,6 +1,12 @@
 # Indeklima - Version History
 
-## Current Version: 4.0.6
+## Current Version: 4.0.7
+
+### [4.0.7] - 2026-12-29
+
+**Type:** Patch — Tests: the room list tests follow the pick-room step.
+
+- **Tests:** `test_edit_action_selects_room_index` and `test_delete_action_removes_room_and_saves` now choose the room in the `pick_room` step, as the options flow does since 4.0.2. No change in the integration code.
 
 ### [4.0.6] - 2026-12-29
 
