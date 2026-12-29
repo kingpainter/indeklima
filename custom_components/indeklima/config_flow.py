@@ -1,4 +1,4 @@
-# VERSION: 4.0.5
+# VERSION: 4.0.6
 """Config flow for Indeklima."""
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import probatio as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers import entity_registry as er
 from .const import DOMAIN, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, CONF_ROOM_SPEAKER, CONF_ROOM_PIR, normalize_room_id, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_PM2_5_MAX, CONF_PM10_0_MAX, CONF_MOLD_SENSORS, CONF_WINDOW_SENSORS, CONF_WINDOW_ENTITY, CONF_WINDOW_IS_OUTDOOR, CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_DEHUMIDIFIER_ON_DURATION, CONF_PM_FILTER_ON_DURATION, CONF_ROOM_LED_CRITICAL_SEVERITY, CONF_QUIET_HOURS_START, CONF_QUIET_HOURS_END, CONF_ROOM_QUIET_HOURS_START, CONF_ROOM_QUIET_HOURS_END, DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, CONF_WEATHER_ENTITY, CONF_HUMIDITY_SUMMER_MAX, CONF_HUMIDITY_WINTER_MAX, CONF_CO2_MAX, CONF_VOC_MAX, CONF_FORMALDEHYDE_MAX, DEFAULT_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_WINTER_MAX, DEFAULT_CO2_MAX, DEFAULT_VOC_MAX, DEFAULT_FORMALDEHYDE_MAX, DEFAULT_PM2_5_MAX, DEFAULT_PM10_0_MAX
 from .options_flow import IndeklimaOptionsFlow, _speaker_needed  # noqa: F401 (re-export for tests)
@@ -75,7 +76,10 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         },
                     )
 
-        rooms_text = "\n".join([f"{r['name']}" for r in self.rooms]) if self.rooms else "No rooms added"
+        if self.rooms:
+            rooms_text = "\n".join(r["name"] for r in self.rooms)
+        else:
+            rooms_text = await self._async_no_rooms_text()
 
         return self.async_show_form(
             step_id="room_menu",
@@ -97,9 +101,10 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         translations = await async_get_translations(
             self.hass, self.hass.config.language, "config", {DOMAIN}
         )
-        return translations.get(
+        text: str = translations.get(
             f"component.{DOMAIN}.config.step.room_menu.no_rooms", "No rooms added"
         )
+        return text
 
     async def async_step_room_config(
         self, user_input: dict[str, Any] | None = None

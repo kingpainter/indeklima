@@ -1,4 +1,4 @@
-# VERSION: 4.0.5
+# VERSION: 4.0.6
 """Tests for device cleanup in __init__.py: stale room devices and manual device removal."""
 from __future__ import annotations
 

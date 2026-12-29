@@ -1,6 +1,6 @@
-# VERSION: 4.0.5
+# VERSION: 4.0.6
 # File Name: panel.py
-# Version: 4.0.5
+# Version: 4.0.6
 # Description: Panel and Lovelace card registration for Indeklima.
 #              Registers the sidebar panel (admin only) and the custom Lovelace
 #              card as static HTTP paths.

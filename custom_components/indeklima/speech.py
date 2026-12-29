@@ -1,4 +1,4 @@
-# VERSION: 4.0.5
+# VERSION: 4.0.6
 """Plain-language status sentences for Indeklima, for the speech and status sensors."""
 from __future__ import annotations
 

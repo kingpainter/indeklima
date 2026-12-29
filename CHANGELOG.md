@@ -1,6 +1,12 @@
 # Indeklima - Version History
 
-## Current Version: 4.0.5
+## Current Version: 4.0.6
+
+### [4.0.6] - 2026-12-29
+
+**Type:** Patch — Repair of the 4.0.5 release.
+
+- **Repair:** 4.0.5 failed the CI. `async_get_translations` was not imported in `config_flow.py`, which broke 37 tests and mypy. The import is added, and the return value is typed as `str`.
 
 ### [4.0.5] - 2026-12-29
 
