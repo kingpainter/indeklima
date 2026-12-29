@@ -198,6 +198,13 @@
         "title": "Configure Windows & Doors",
         "description": "Mark which windows and doors lead outdoors.",
         "data": {}
+      },
+      "pick_room": {
+        "title": "Choose room",
+        "description": "Choose the room you want to edit or delete. Deleting removes the room straight away.",
+        "data": {
+          "room": "Room"
+        }
       }
     }
   },
@@ -432,6 +439,89 @@
         "quiet_hours": "Quiet hours (dehumidifier)",
         "voice": "House Voice speakers"
       }
+    },
+    "room_list_action": {
+      "options": {
+        "add": "Add new room",
+        "edit": "Edit room",
+        "delete": "Delete room",
+        "done": "Back to main menu"
+      }
     }
+  },
+  "frontend": {
+    "air_good": "Good air circulation",
+    "air_moderate": "Moderate air circulation",
+    "air_poor": "Poor circulation",
+    "air_poor_long": "Poor air circulation",
+    "air_quality": "Air quality",
+    "all_stable": "All measurements are stable",
+    "average": "Average",
+    "avg_measurements": "Average measurements",
+    "check_room_name": "Check that the room name matches exactly:",
+    "circ_bonus": "Circulation bonus active",
+    "circulation": "Circulation",
+    "consider_short": "Consider",
+    "crit": "Critical",
+    "critical_since": "Critical since",
+    "dehum_consider": "Consider dehumidifier",
+    "dehum_msg_high": "Humidity or mould risk is raised — a dehumidifier is recommended.",
+    "dehum_msg_moderate": "Humidity is slightly raised — consider turning on the dehumidifier.",
+    "dehum_not_needed": "Dehumidifier not needed",
+    "dehum_on": "Turn on dehumidifier",
+    "dehumidifier": "Dehumidifier",
+    "door": "door",
+    "door_open_word": "open",
+    "doors_pl": "doors",
+    "good": "Good",
+    "high": "High",
+    "humidity": "Humidity",
+    "humidity_sensor": "Humidity sensor:",
+    "humidity_short": "Humidity",
+    "low": "Low",
+    "measurements": "Measurements",
+    "moderate": "Moderate",
+    "mold_critical": "Critical mold risk",
+    "mold_high": "High mold risk",
+    "mold_low": "Low mold risk",
+    "mold_moderate": "Moderate mold risk",
+    "mold_msg_critical": "Humidity is critical — mould is growing actively. Ventilate immediately and check cold surfaces.",
+    "mold_msg_high": "High risk of mould growth. Reduce humidity as quickly as possible.",
+    "mold_msg_low": "Humidity is at a safe level.",
+    "mold_msg_moderate": "Moderate risk. Keep an eye on humidity and make sure there is ventilation.",
+    "no_open_windows": "No open windows",
+    "no_open_windows_doors": "No open windows or doors",
+    "no_rooms": "No rooms configured",
+    "no_sensors": "No sensors configured",
+    "on_short": "Turn on",
+    "open_windows_doors": "Open windows / doors",
+    "poor": "Poor",
+    "poor_short": "Poor",
+    "pressure": "Pressure",
+    "rooms": "Rooms",
+    "sensors_avg": "sensors (avg.)",
+    "status": "Status",
+    "status_title": "Indoor climate status",
+    "temperature": "Temperature",
+    "trends_15": "Trends (15 min)",
+    "trends_30": "Trends (30 min)",
+    "ventilate_now": "Ventilate now!",
+    "ventilate_short": "Ventilate",
+    "ventilation": "Ventilation",
+    "warn": "Warning",
+    "weather_missing": "Weather data not available yet",
+    "window": "window",
+    "window_open": "Window open",
+    "window_open_word": "open",
+    "windows_and_doors": "Windows and doors",
+    "windows_doors": "Windows / doors",
+    "windows_open": "Windows open",
+    "windows_pl": "windows",
+    "affected_rooms": "Affected rooms:",
+    "rooms_short": "rooms",
+    "open_short": "open",
+    "monitored_short": "monitored",
+    "open_windows_short": "open windows",
+    "dehum_msg_ok": "Humidity is at a safe level."
   }
 }

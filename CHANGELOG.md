@@ -1,6 +1,30 @@
 # Indeklima - Version History
 
-## Current Version: 4.0.1
+## Current Version: 4.0.4
+
+### [4.0.4] - 2026-12-29
+
+**Type:** Patch — Repair of the 4.0.3 release.
+
+- **Repair:** the `v4.0.3` tag and commit were built from the 4.0.1 files, so the translations and the room list were missing. This release contains the complete 4.0.3 work.
+- **Frontend text:** the last Danish literals in the cards and the panel now use translation keys. The dehumidifier labels and messages, the open-windows counter and the room counter are included.
+- **Translations:** `on_short`, `consider_short`, `rooms_short`, `open_short`, `monitored_short`, `open_windows_short` and `dehum_msg_ok` were added to `strings.json`, `translations/en.json` and `translations/da.json`. The Danish dehumidifier label is spelled "Overvej".
+
+### [4.0.3] - 2026-12-28
+
+**Type:** Patch — Translations: the text in the Lovelace cards and the panel is translated.
+
+- **Frontend text:** the cards and the panel read their text from the `frontend` section of `strings.json`, `translations/en.json` and `translations/da.json`, through Home Assistant's translations. Danish users see Danish text. English is shown until the translations are loaded.
+- **Not translated:** the card names in the card picker (`Indeklima - Room` and its details card) stay English, because the card picker does not use translations.
+- **Tests:** `tests/test_translations.py` checks that every translation key used in the frontend exists in `strings.json`.
+
+### [4.0.2] - 2026-12-28
+
+**Type:** Patch — Options flow: the room list is split into fixed choices.
+
+- **Room list:** the room list shows four fixed choices: Add new room, Edit room, Delete room and Back to main menu. Choosing Edit or Delete opens a new step where you pick the room. All four choices are translated (`translations/da.json` for Danish). Room names stay as entered.
+- **Behaviour:** deleting still removes the room straight away, without a confirmation. Editing and adding work as before.
+- **Tests:** `tests/test_translations.py` checks that the new `room_list_action` key exists.
 
 ### [4.0.1] - 2026-12-28
 

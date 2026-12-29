@@ -1,4 +1,4 @@
-# VERSION: 4.0.1
+# VERSION: 4.0.4
 """Plain-language status sentences (status_text sensors).
 
 The sentences are built by pure functions, so they are tested with a small
