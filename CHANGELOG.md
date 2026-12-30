@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 4.1.0
+## Current Version: 4.1.1
+
+### [4.1.1] - 2026-12-30
+
+**Type:** Patch — Frontend: the room card shows a load error, and "room not found" is translated.
+
+- **Room card:** when the room data cannot be loaded, the card shows the error block from the room detail card, instead of "Loading data…" that never ends.
+- **Errors:** "room not found" shows the translated text `room_not_found`, added to `strings.json`, `translations/en.json` and `translations/da.json`. Other server messages are shown as sent.
 
 ### [4.1.0] - 2026-12-30
 

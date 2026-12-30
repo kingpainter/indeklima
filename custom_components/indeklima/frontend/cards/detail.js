@@ -1,6 +1,6 @@
 // Indeklima Lovelace card: room details. Loaded on demand by indeklima-cards.js.
 import { ICONS } from "/api/indeklima-icons";
-import { IndeklimaCardBase, _tr, wsCall, subscribe, unsubscribe, INDEKLIMA_DOMAIN, esc, avgCell, fmtNum, statusColor, statusLabel, trendIcon, trendColor, trendLabel, circLabel, circColor, ventLabel, ventColor, moldLabel, moldColor, airQualityLabel, airQualityColor, dehumLabel, dehumIcon, dehumColor, moldIcon, dehumModeLabel, fmtTimeSince, baseCSS, severityRingHTML } from "./shared.js";
+import { IndeklimaCardBase, loadErrorText, _tr, wsCall, subscribe, unsubscribe, INDEKLIMA_DOMAIN, esc, avgCell, fmtNum, statusColor, statusLabel, trendIcon, trendColor, trendLabel, circLabel, circColor, ventLabel, ventColor, moldLabel, moldColor, airQualityLabel, airQualityColor, dehumLabel, dehumIcon, dehumColor, moldIcon, dehumModeLabel, fmtTimeSince, baseCSS, severityRingHTML } from "./shared.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // indeklima-room-detail-card (FIXED)
@@ -31,12 +31,14 @@ export class IndeklimaRoomDetailCard extends IndeklimaCardBase {
         room_name: this._config.room,
       });
       this._loadError = null;
+      this._loadErrorCode = "";
       this._errCount = 0;
     } catch (e) {
       this._errCount++;
       this._checkErrors();
       if (!this._room) {
         this._loadError = e?.message || String(e);
+        this._loadErrorCode = e?.code || "";
       }
     }
     try {
@@ -250,7 +252,7 @@ export class IndeklimaRoomDetailCard extends IndeklimaCardBase {
               <div class="err-icon">${ICONS.WARN}</div>
               <div class="err-title">${_tr("load_room_error", "Could not load room data")}</div>
               <div class="err-sub">${_tr("check_room_name","Check that the room name matches exactly:")}<br><code>${esc(this._config.room || _tr("unknown_room", "unknown"))}</code></div>
-              <div class="err-detail">${esc(this._loadError)}</div>
+              <div class="err-detail">${esc(loadErrorText(this._loadErrorCode, this._loadError))}</div>
             </div>
           ` : !r ? `<div class="loading">${_tr("loading", "Loading data…")}</div>` : `
 

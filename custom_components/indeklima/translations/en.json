@@ -549,6 +549,7 @@
     "rooms_monitored": "rooms monitored",
     "hub_title": "Indoor climate overview",
     "rooms_no_problems": "rooms without problems",
-    "all_ok": "Indoor climate is OK"
+    "all_ok": "Indoor climate is OK",
+    "room_not_found": "Room not found in Home Assistant"
   }
 }

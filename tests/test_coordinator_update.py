@@ -1,4 +1,4 @@
-# VERSION: 4.1.0
+# VERSION: 4.1.1
 """Tests for the coordinator update cycle and quiet hours."""
 from __future__ import annotations
 

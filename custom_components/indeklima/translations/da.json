@@ -393,6 +393,7 @@
     "rooms_monitored": "rum overvåges",
     "hub_title": "Indeklima overblik",
     "rooms_no_problems": "rum uden problemer",
-    "all_ok": "Indeklima er OK"
+    "all_ok": "Indeklima er OK",
+    "room_not_found": "Rummet findes ikke i Home Assistant"
   }
 }

@@ -1,7 +1,7 @@
-# VERSION: 4.1.0
+# VERSION: 4.1.1
 """Coordinator layer: mold risk, air quality, severity, trend and recommendations.
 
-Version: 4.1.0
+Version: 4.1.1
 """
 
 from __future__ import annotations

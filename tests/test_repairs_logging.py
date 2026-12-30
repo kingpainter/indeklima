@@ -1,4 +1,4 @@
-# VERSION: 4.1.0
+# VERSION: 4.1.1
 """Repair issues are refreshed every update cycle but logged only once per outage."""
 from __future__ import annotations
 

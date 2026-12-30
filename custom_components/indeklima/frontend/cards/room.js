@@ -1,6 +1,6 @@
 // Indeklima Lovelace card: room card. Loaded on demand by indeklima-cards.js.
 import { ICONS } from "/api/indeklima-icons";
-import { IndeklimaCardBase, _tr, wsCall, subscribe, unsubscribe, INDEKLIMA_DOMAIN, esc, avgCell, fmtNum, statusColor, statusLabel, trendIcon, trendColor, trendLabel, circLabel, circColor, ventLabel, ventColor, moldLabel, moldColor, airQualityLabel, airQualityColor, dehumLabel, dehumIcon, dehumColor, moldIcon, dehumModeLabel, fmtTimeSince, baseCSS, severityRingHTML } from "./shared.js";
+import { IndeklimaCardBase, loadErrorText, _tr, wsCall, subscribe, unsubscribe, INDEKLIMA_DOMAIN, esc, avgCell, fmtNum, statusColor, statusLabel, trendIcon, trendColor, trendLabel, circLabel, circColor, ventLabel, ventColor, moldLabel, moldColor, airQualityLabel, airQualityColor, dehumLabel, dehumIcon, dehumColor, moldIcon, dehumModeLabel, fmtTimeSince, baseCSS, severityRingHTML } from "./shared.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // indeklima-room-card (FIXED)
@@ -20,6 +20,16 @@ export class IndeklimaRoomCard extends IndeklimaCardBase {
       type: `${INDEKLIMA_DOMAIN}/get_room_data`,
       room_name: this._config.room,
     };
+  }
+
+  _errorHTML() {
+    return `
+      <div class="err">
+        <div class="err-icon">${ICONS.WARN}</div>
+        <div class="err-title">${_tr("load_room_error", "Could not load room data")}</div>
+        <div class="err-sub">${_tr("check_room_name", "Check that the room name matches exactly:")}<br><code>${esc(this._config.room)}</code></div>
+        <div class="err-detail">${esc(loadErrorText(this._loadErrorCode, this._loadError))}</div>
+      </div>`;
   }
 
   _render() {
@@ -93,6 +103,12 @@ export class IndeklimaRoomCard extends IndeklimaCardBase {
         .rc-sc-val { font-size:10px; font-weight:700; text-align:center; line-height:1.2; }
         .rc-sc-lbl { font-size:7px; color:var(--sub); text-transform:uppercase; letter-spacing:.5px; }
         .loading { color:var(--sub); font-size:12px; padding:8px 0; }
+        .err { text-align:center; padding:12px 0; }
+        .err-icon  { font-size:24px; margin-bottom:6px; }
+        .err-title { font-size:13px; font-weight:700; color:#ef4444; margin-bottom:4px; }
+        .err-sub   { font-size:11px; color:var(--sub); margin-bottom:4px; line-height:1.5; }
+        .err-sub code { background:var(--bg2); padding:2px 6px; border-radius:4px; color:var(--text); font-size:11px; }
+        .err-detail { font-size:10px; color:var(--sub); opacity:.6; }
       </style>
       <ha-card>
         <div class="card">
@@ -101,7 +117,7 @@ export class IndeklimaRoomCard extends IndeklimaCardBase {
             <div class="status-pill">${r ? statusLabel(status) : "..."}</div>
           </div>
           ${r && status === "critical" && r.critical_since ? `<div class="crit-since">${ICONS.WARN} ${_tr("critical_since","Critical since")} ${fmtTimeSince(r.critical_since)}</div>` : ""}
-          ${!r ? `<div class="loading">${_tr("loading", "Loading data…")}</div>` : `
+          ${!r ? (this._loadError ? this._errorHTML() : `<div class="loading">${_tr("loading", "Loading data…")}</div>`) : `
             <div class="metrics">${metrics}</div>
             <div class="sev-row">
               <span>${_tr("severity_label", "Severity")}</span>

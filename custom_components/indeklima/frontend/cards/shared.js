@@ -324,14 +324,27 @@ export class IndeklimaCardBase extends HTMLElement {
       data = await wsCall(this._hass, this._wsMessage());
     } catch (e) {
       this._errCount++;
+      this._loadError = e?.message || String(e);
+      this._loadErrorCode = e?.code || "";
+      if (!this._data) this._render();
       this._checkErrors();
       return;
     }
     this._errCount = 0;
+    this._loadError = null;
+    this._loadErrorCode = "";
     const json = JSON.stringify(data);
     if (json === this._lastJson) return;
     this._lastJson = json;
     this._data = data;
     this._render();
   }
+}
+
+// Translated text for a load error. Known server codes get a translation;
+// anything else is shown as the server sent it.
+export function loadErrorText(code, message) {
+  return code === "room_not_found"
+    ? _tr("room_not_found", "Room not found in Home Assistant")
+    : message;
 }

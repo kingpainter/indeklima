@@ -1,4 +1,4 @@
-# VERSION: 4.1.0
+# VERSION: 4.1.1
 """Coverage tests for IndeklimaDataCoordinator paths not hit by test_coordinator.py:
 sensor unit conversion, trends, weather, air quality, PM filter control, LED blink
 timers, dehumidifier timer callbacks, severity branches and the update wrapper."""
