@@ -187,11 +187,7 @@
         "description": "Briefinger fra House Voice spilles her, når rummet med problemet ikke har en højttaler eller ingen er i rummet.",
         "data": {
           "hv_fallback_speaker": "Fallback-højttaler",
-          "hv_cooldown_minutes": "Minutter før en ændret briefing siges igen (15 til 720)",
-          "hv_ai_entity": "AI-tjeneste til talebeskeder (valgfri)"
-        },
-        "data_description": {
-          "hv_ai_entity": "Vælg en AI-opgave-entitet, så de talte House Voice-beskeder lyder mere naturlige. Tom betyder slået fra. Den valgte tjeneste modtager teksten i hver talebesked. Tal kontrolleres, ellers bruges den oprindelige tekst."
+          "hv_cooldown_minutes": "Minutter før en ændret briefing siges igen (15 til 720)"
         }
       },
       "add_room_windows": {
@@ -209,6 +205,16 @@
         "description": "Vælg det rum, du vil redigere eller slette. Sletning fjerner rummet med det samme.",
         "data": {
           "room": "Rum"
+        }
+      },
+      "ai": {
+        "title": "AI til talebeskeder",
+        "description": "Valgfri. Tom betyder slået fra. Indeklima virker helt på samme måde uden AI. Når en tjeneste er valgt, omskriver den den talte tekst, så den lyder mere naturlig. Tjenesten modtager teksten i hver talebesked. Tal kontrolleres, ellers bruges den oprindelige tekst.",
+        "data": {
+          "hv_ai_entity": "AI-tjeneste"
+        },
+        "data_description": {
+          "hv_ai_entity": "En ai_task-entitet, fx Claude AI Task. Fjern valget for at slå AI fra."
         }
       }
     }
@@ -287,7 +293,8 @@
         "rooms": "🏠 Administrer rum",
         "weather": "☁️ Vejr integration",
         "quiet_hours": "Stilletid (affugter)",
-        "voice": "Højttalere (House Voice)"
+        "voice": "Højttalere (House Voice)",
+        "ai": "🤖 AI til talebeskeder (valgfri)"
       }
     },
     "room_list_action": {
@@ -400,5 +407,12 @@
     "rooms_no_problems": "rum uden problemer",
     "all_ok": "Indeklima er OK",
     "room_not_found": "Rummet findes ikke i Home Assistant"
+  },
+  "entity": {
+    "sensor": {
+      "ai_speech": {
+        "name": "AI til talebeskeder"
+      }
+    }
   }
 }

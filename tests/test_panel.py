@@ -1,4 +1,4 @@
-# VERSION: 4.3.0
+# VERSION: 4.3.1
 """Coverage tests for panel.py: sidebar panel, static paths and the Lovelace cards resource."""
 from __future__ import annotations
 

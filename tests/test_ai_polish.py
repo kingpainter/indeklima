@@ -1,4 +1,4 @@
-# VERSION: 4.3.0
+# VERSION: 4.3.1
 """Tests for ai_polish.py: optional AI rewrite of House Voice texts. Off or failing AI must never change the result."""
 from __future__ import annotations
 
@@ -122,3 +122,38 @@ def test_ai_entity_is_read_only_when_a_string_is_set():
     assert _ai_entity(SimpleNamespace(entry=SimpleNamespace(options={}))) is None
     assert _ai_entity(SimpleNamespace(entry=SimpleNamespace(options={CONF_HV_AI_ENTITY: ""}))) is None
     assert _ai_entity(MagicMock()) is None
+
+
+async def test_main_menu_routes_ai_to_its_own_step():
+    from custom_components.indeklima.options_flow import IndeklimaOptionsFlow
+
+    flow = IndeklimaOptionsFlow.__new__(IndeklimaOptionsFlow)
+    flow.async_step_ai = AsyncMock(return_value={"step_id": "ai"})
+    assert await flow.async_step_main_menu({"menu": "ai"}) == {"step_id": "ai"}
+
+
+async def test_ai_step_saves_choice_and_clears_it_when_empty():
+    from custom_components.indeklima.options_flow import IndeklimaOptionsFlow
+
+    flow = IndeklimaOptionsFlow.__new__(IndeklimaOptionsFlow)
+    flow._config_entry = SimpleNamespace(options={CONF_HV_AI_ENTITY: "ai_task.x", "other": 1})
+    flow.async_create_entry = MagicMock(return_value={"ok": True})
+
+    await flow.async_step_ai({CONF_HV_AI_ENTITY: "ai_task.y"})
+    assert flow.async_create_entry.call_args.kwargs["data"][CONF_HV_AI_ENTITY] == "ai_task.y"
+
+    await flow.async_step_ai({})
+    data = flow.async_create_entry.call_args.kwargs["data"]
+    assert CONF_HV_AI_ENTITY not in data
+    assert data["other"] == 1
+
+
+def test_hub_status_shows_off_or_the_chosen_entity():
+    from custom_components.indeklima.ai_status import IndeklimaAiSpeechStatus
+
+    entry = SimpleNamespace(entry_id="e1", options={})
+    sensor = IndeklimaAiSpeechStatus(entry)
+    assert sensor.native_value == "off"
+    assert sensor.unique_id == "e1_ai_speech"
+    entry.options[CONF_HV_AI_ENTITY] = "ai_task.claude_ai_task"
+    assert sensor.native_value == "ai_task.claude_ai_task"

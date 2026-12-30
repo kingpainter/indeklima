@@ -1,14 +1,19 @@
 # Indeklima - Version History
 
-## Current Version: 4.3.0
+## Current Version: 4.3.1
+
+### [4.3.1] - 2026-12-30
+
+**Type:** Patch — Version bump. Contains the same changes as 4.3.0: optional AI for House Voice speech, its own options menu item, and the `AI for speech` status sensor on the hub.
 
 ### [4.3.0] - 2026-12-30
 
 **Type:** Minor — Optional AI polish of House Voice speech. Off by default.
 
-- **Options:** New field `AI service for speech (optional)` in House Voice settings. Pick an `ai_task` entity; empty means off. The chosen service receives the text of each spoken message.
+- **Options:** New menu item `AI for speech (optional)`, with its own step. Pick an `ai_task` entity; empty means off. The chosen service receives the text of each spoken message.
 - **Safety:** The AI rewrite is used only if it passes the House Voice text rules and keeps every number of the original. On error, timeout or rejection, the original text is used. Statuses, speakers and timing never change.
 - **Test briefing:** Uses the same polish when a service is chosen.
+- **Status:** New hub sensor `AI for speech` shows `off` or the chosen AI task entity, so the integration page shows the setting.
 - **Off means off:** With no service chosen, no AI is called and output is unchanged.
 
 ### [4.2.4] - 2026-12-30

@@ -1,4 +1,4 @@
-# VERSION: 4.3.0
+# VERSION: 4.3.1
 """Tests for the ventilation recommendation."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# VERSION: 4.3.0
+# VERSION: 4.3.1
 """Options flow for Indeklima: the menu, the House Voice and weather settings, and the room list."""
 from __future__ import annotations
 
@@ -66,13 +66,15 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                 return await self.async_step_quiet_hours()
             elif menu_choice == "voice":
                 return await self.async_step_voice()
+            elif menu_choice == "ai":
+                return await self.async_step_ai()
 
         return self.async_show_form(
             step_id="main_menu",
             data_schema=vol.Schema({
                 vol.Required("menu"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=["thresholds", "rooms", "weather", "quiet_hours", "voice"],
+                        options=["thresholds", "rooms", "weather", "quiet_hours", "voice", "ai"],
                         translation_key="options_main_menu",
                         mode=selector.SelectSelectorMode.LIST,
                     )
@@ -116,8 +118,6 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
             if not user_input.get(CONF_HV_FALLBACK_SPEAKER):
                 # A cleared selector is missing from user_input, so the old speaker would stay. Remove it.
                 options.pop(CONF_HV_FALLBACK_SPEAKER, None)
-            if not user_input.get(CONF_HV_AI_ENTITY):
-                options.pop(CONF_HV_AI_ENTITY, None)
             return self.async_create_entry(title="", data=options)
 
         return self.async_show_form(
@@ -128,15 +128,30 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                     description={"suggested_value": self._config_entry.options.get(CONF_HV_FALLBACK_SPEAKER)},
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["media_player"])),
                 vol.Optional(
-                    CONF_HV_AI_ENTITY,
-                    description={"suggested_value": self._config_entry.options.get(CONF_HV_AI_ENTITY)},
-                ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["ai_task"])),
-                vol.Optional(
                     CONF_HV_COOLDOWN_MINUTES,
                     default=self._config_entry.options.get(CONF_HV_COOLDOWN_MINUTES, DEFAULT_HV_COOLDOWN_MINUTES),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=15, max=720, step=15, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
                 ),
+            }),
+        )
+
+    async def async_step_ai(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Optional AI for House Voice speech. Empty means off, and Indeklima works the same without it."""
+        if user_input is not None:
+            options = {**self._config_entry.options, **user_input}
+            if not user_input.get(CONF_HV_AI_ENTITY):
+                # A cleared selector is missing from user_input, so the old choice would stay. Remove it.
+                options.pop(CONF_HV_AI_ENTITY, None)
+            return self.async_create_entry(title="", data=options)
+
+        return self.async_show_form(
+            step_id="ai",
+            data_schema=vol.Schema({
+                vol.Optional(
+                    CONF_HV_AI_ENTITY,
+                    description={"suggested_value": self._config_entry.options.get(CONF_HV_AI_ENTITY)},
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["ai_task"])),
             }),
         )
 

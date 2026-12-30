@@ -1,7 +1,7 @@
-# VERSION: 4.3.0
+# VERSION: 4.3.1
 """Sensor platform for Indeklima integration.
 
-Version: 4.3.0
+Version: 4.3.1
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.device_registry import DeviceInfo
 from . import IndeklimaDataCoordinator
 from .const import DOMAIN, SENSOR_TYPES, ROOM_SENSOR_TYPES, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, AIR_QUALITY_GOOD, CIRCULATION_POOR, TREND_STABLE, VENTILATION_NO, MOLD_RISK_LOW, DEHUMIDIFIER_NO, get_room_id
+from .ai_status import IndeklimaAiSpeechStatus
 from .house_voice_verdicts import (HV_ALARM, HV_OK, HV_UNKNOWN, HV_WARN, _AIR_STATUS, _ALARM_FACTOR, _HV_ENTITY_METRICS, _HV_LEVEL_KEYS, _HV_MOLD_TEXT_KEYS, _HV_RANK, _METRIC_MISSING_KEYS, _PM_CONF_KEYS, _PM_KEYS, _TRANSLATIONS_DIR, _air_status, _causes_text, _global_hv, _hub_air_hv, _hv_verdict, _level_name, _limit_status, _measured_status, _metric_cause, _metric_hv, _metric_status, _mold_status, _pm_average, _read_house_voice, _room_config, _room_metrics, _room_status_hv, _room_verdict, load_hv_texts)
 from .speech import (_CAUSES_SHOWN, _limited_text, _room_causes, speech_house_answer, speech_room_answer)
 # Explicit re-export: house_voice.py imports these from this module (tests patch them here).
@@ -76,6 +77,8 @@ async def async_setup_entry(
     
     # Add status sentence for the house (read by voice assistants)
     entities.append(IndeklimaSpeechSensor(coordinator, entry))
+    # AI for speech: shows "off" or the chosen AI task entity (hub device)
+    entities.append(IndeklimaAiSpeechStatus(entry))
 
     # Add room sensors (attached to room devices)
     for room in coordinator.rooms:

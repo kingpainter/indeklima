@@ -187,11 +187,7 @@
         "description": "House Voice briefings are played here when the room with the problem has no speaker or nobody is in the room.",
         "data": {
           "hv_fallback_speaker": "Fallback speaker",
-          "hv_cooldown_minutes": "Minutes before a changed briefing is spoken again (15 to 720)",
-          "hv_ai_entity": "AI service for speech (optional)"
-        },
-        "data_description": {
-          "hv_ai_entity": "Pick an AI task entity to make the spoken House Voice text sound more natural. Empty means off. The chosen service receives the text of each spoken message. Numbers are checked; otherwise the original text is used."
+          "hv_cooldown_minutes": "Minutes before a changed briefing is spoken again (15 to 720)"
         }
       },
       "add_room_windows": {
@@ -209,6 +205,16 @@
         "description": "Choose the room you want to edit or delete. Deleting removes the room straight away.",
         "data": {
           "room": "Room"
+        }
+      },
+      "ai": {
+        "title": "AI for House Voice speech",
+        "description": "Optional. Empty means off. Indeklima works exactly the same without AI. When a service is chosen, it rewrites the spoken text so it sounds more natural. The service receives the text of each spoken message. Numbers are checked; otherwise the original text is used.",
+        "data": {
+          "hv_ai_entity": "AI service"
+        },
+        "data_description": {
+          "hv_ai_entity": "An ai_task entity, for example Claude AI Task. Clear the field to turn AI off."
         }
       }
     }
@@ -366,6 +372,9 @@
       },
       "room_pm10_0": {
         "name": "PM10.0"
+      },
+      "ai_speech": {
+        "name": "AI for speech"
       }
     }
   },
@@ -443,7 +452,8 @@
         "rooms": "🏠 Manage rooms",
         "weather": "☁️ Weather integration",
         "quiet_hours": "Quiet hours (dehumidifier)",
-        "voice": "House Voice speakers"
+        "voice": "House Voice speakers",
+        "ai": "🤖 AI for speech (optional)"
       }
     },
     "room_list_action": {
