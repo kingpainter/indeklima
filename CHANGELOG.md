@@ -1,6 +1,12 @@
 # Indeklima - Version History
 
-## Current Version: 4.2.1
+## Current Version: 4.2.2
+
+### [4.2.2] - 2026-12-30
+
+**Type:** Patch — Repair of the 4.2.1 release.
+
+- **Repair:** 4.2.1 failed the CI. `tests/test_house_voice_test_briefing.py` still imported `HV_TEST_TEXTS`, which was removed. The test now uses the texts from `translations/`.
 
 ### [4.2.1] - 2026-12-30
 

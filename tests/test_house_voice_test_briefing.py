@@ -1,4 +1,4 @@
-# VERSION: 4.2.1
+# VERSION: 4.2.2
 """House Voice test briefing (plan B7): one fixed packet to one speaker, no effect on real briefings."""
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER
+from custom_components.indeklima.house_voice_verdicts import load_hv_texts
 from custom_components.indeklima.house_voice import (
     HV_STATE_ENTITY,
-    HV_TEST_TEXTS,
     HvStatus,
     async_send_test_briefing,
 )
@@ -32,9 +32,11 @@ def _hass(speakers=SPEAKERS, language="da", response=None):
     return hass
 
 
-def _coordinator(fallback=None, registered=True):
+def _coordinator(fallback=None, registered=True, texts=None):
     options = {CONF_HV_FALLBACK_SPEAKER: fallback} if fallback else {}
+    hv_texts = texts if texts is not None else load_hv_texts("en")
     return SimpleNamespace(
+        hv_texts=hv_texts,
         hv_hello=SimpleNamespace(registered=registered),
         entry=SimpleNamespace(options=options),
     )
@@ -70,12 +72,12 @@ async def test_the_first_online_speaker_is_used_when_the_fallback_is_offline():
 
 async def test_one_warn_item_with_the_danish_text():
     hass = _hass(language="da")
-    await async_send_test_briefing(hass, _coordinator(), HvStatus(), NOW)
+    await async_send_test_briefing(hass, _coordinator(texts=load_hv_texts("da")), HvStatus(), NOW)
     payload = hass.services.async_call.call_args.args[2]
     items = payload["packet"]["items"]
     assert len(items) == 1
     assert items[0]["status"] == "warn"
-    assert items[0]["text"] == HV_TEST_TEXTS["da"]
+    assert items[0]["text"] == "Dette er en testbriefing fra Indeklima."
     assert payload["packet"]["lang"] == "da"
 
 
@@ -83,7 +85,7 @@ async def test_a_language_without_text_falls_back_to_english():
     hass = _hass(language="fr")
     await async_send_test_briefing(hass, _coordinator(), HvStatus(), NOW)
     payload = hass.services.async_call.call_args.args[2]
-    assert payload["packet"]["items"][0]["text"] == HV_TEST_TEXTS["en"]
+    assert payload["packet"]["items"][0]["text"] == "This is a test briefing from Indeklima."
 
 
 async def test_the_result_is_recorded_in_the_status():

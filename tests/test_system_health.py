@@ -1,4 +1,4 @@
-# VERSION: 4.2.1
+# VERSION: 4.2.2
 """Tests for system_health.py."""
 from __future__ import annotations
 
