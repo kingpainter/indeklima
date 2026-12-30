@@ -1,4 +1,4 @@
-# VERSION: 4.2.4
+# VERSION: 4.3.0
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -19,9 +19,11 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 
+from .ai_polish import async_polish_texts
 from .const import (
     CONF_HV_COOLDOWN_MINUTES,
     CONF_HV_FALLBACK_SPEAKER,
+    CONF_HV_AI_ENTITY,
     DEFAULT_HV_COOLDOWN_MINUTES,
     CONF_ROOM_PIR,
     CONF_ROOM_SPEAKER,
@@ -551,6 +553,24 @@ def interpret_response(response: Any, now: datetime, cooldown_seconds: int = HV_
     return None
 
 
+def _ai_entity(coordinator: Any) -> str | None:
+    """The AI task entity chosen in the options flow, or None when the polish is off."""
+    options = getattr(getattr(coordinator, "entry", None), "options", None)
+    value = options.get(CONF_HV_AI_ENTITY) if hasattr(options, "get") else None
+    return value if isinstance(value, str) and value else None
+
+
+async def _polish_items(hass: HomeAssistant, coordinator: Any, items: list[HvItem], language: str) -> list[HvItem]:
+    """Let the chosen AI rewrite the wording of each item. Status and order never change."""
+    entity = _ai_entity(coordinator)
+    if entity is None:
+        return items
+    texts = await async_polish_texts(
+        hass, entity, [item.text for item in items], language, HV_MAX_TEXT_LENGTH, _text_problems
+    )
+    return [HvItem(item.status, text) for item, text in zip(items, texts, strict=True)]
+
+
 async def async_send_briefing(
     hass: HomeAssistant,
     coordinator: CoordinatorUpdate,
@@ -603,7 +623,8 @@ async def async_send_briefing(
         return
 
     language = (hass.config.language or "en").lower().split("-")[0]
-    packet = build_packet(briefing.items, language)
+    items = await _polish_items(hass, coordinator, list(briefing.items), language)
+    packet = build_packet(items, language)
     errors = validate_packet(packet)
     if errors:
         _restore_memory(memory, snapshot)
@@ -702,6 +723,9 @@ async def async_send_test_briefing(
     language = (hass.config.language or "en").lower().split("-")[0]
     texts = coordinator.hv_texts if isinstance(getattr(coordinator, "hv_texts", None), dict) else {}
     text = texts.get("test_briefing") or _TEST_BRIEFING_FALLBACK
+    entity = _ai_entity(coordinator)
+    if entity is not None:
+        text = (await async_polish_texts(hass, entity, [text], language, HV_MAX_TEXT_LENGTH, _text_problems))[0]
     packet = build_packet([HvItem(HV_WARN, text)], language)
     payload: dict[str, Any] = {"packet": packet, "speakers": [speaker]}
     if HV_CONTRACT_DRY_RUN:

@@ -187,7 +187,11 @@
         "description": "Briefinger fra House Voice spilles her, når rummet med problemet ikke har en højttaler eller ingen er i rummet.",
         "data": {
           "hv_fallback_speaker": "Fallback-højttaler",
-          "hv_cooldown_minutes": "Minutter før en ændret briefing siges igen (15 til 720)"
+          "hv_cooldown_minutes": "Minutter før en ændret briefing siges igen (15 til 720)",
+          "hv_ai_entity": "AI-tjeneste til talebeskeder (valgfri)"
+        },
+        "data_description": {
+          "hv_ai_entity": "Vælg en AI-opgave-entitet, så de talte House Voice-beskeder lyder mere naturlige. Tom betyder slået fra. Den valgte tjeneste modtager teksten i hver talebesked. Tal kontrolleres, ellers bruges den oprindelige tekst."
         }
       },
       "add_room_windows": {

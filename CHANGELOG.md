@@ -1,6 +1,15 @@
 # Indeklima - Version History
 
-## Current Version: 4.2.4
+## Current Version: 4.3.0
+
+### [4.3.0] - 2026-12-30
+
+**Type:** Minor — Optional AI polish of House Voice speech. Off by default.
+
+- **Options:** New field `AI service for speech (optional)` in House Voice settings. Pick an `ai_task` entity; empty means off. The chosen service receives the text of each spoken message.
+- **Safety:** The AI rewrite is used only if it passes the House Voice text rules and keeps every number of the original. On error, timeout or rejection, the original text is used. Statuses, speakers and timing never change.
+- **Test briefing:** Uses the same polish when a service is chosen.
+- **Off means off:** With no service chosen, no AI is called and output is unchanged.
 
 ### [4.2.4] - 2026-12-30
 

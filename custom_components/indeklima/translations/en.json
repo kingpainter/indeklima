@@ -187,7 +187,11 @@
         "description": "House Voice briefings are played here when the room with the problem has no speaker or nobody is in the room.",
         "data": {
           "hv_fallback_speaker": "Fallback speaker",
-          "hv_cooldown_minutes": "Minutes before a changed briefing is spoken again (15 to 720)"
+          "hv_cooldown_minutes": "Minutes before a changed briefing is spoken again (15 to 720)",
+          "hv_ai_entity": "AI service for speech (optional)"
+        },
+        "data_description": {
+          "hv_ai_entity": "Pick an AI task entity to make the spoken House Voice text sound more natural. Empty means off. The chosen service receives the text of each spoken message. Numbers are checked; otherwise the original text is used."
         }
       },
       "add_room_windows": {
