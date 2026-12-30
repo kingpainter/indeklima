@@ -1,4 +1,4 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """House Voice speaker choice: which speaker a briefing goes to (contract v2.1, section 3.4)."""
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """Coordinator layer: shared state, configuration and small lookups.
 
-Version: 4.2.2
+Version: 4.2.4
 """
 
 from __future__ import annotations

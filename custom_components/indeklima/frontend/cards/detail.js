@@ -23,6 +23,40 @@ export class IndeklimaRoomDetailCard extends IndeklimaCardBase {
     this._render();
   }
 
+  // The room part comes from the shared room request (see shared.js); climate is fetched here
+  _batchRoomName() { return this._config?.room || null; }
+
+  _applyLoadResult(room) {
+    this._room = room;
+    this._loadError = null;
+    this._loadErrorCode = "";
+    this._errCount = 0;
+    this._refreshClimate();
+  }
+
+  _applyLoadError(e) {
+    this._errCount++;
+    if (!this._room) {
+      this._loadError = e?.message || String(e);
+      this._loadErrorCode = e?.code || "";
+    }
+    this._checkErrors();
+    this._refreshClimate();
+  }
+
+  async _refreshClimate() {
+    if (!this._hass) return;
+    try {
+      this._climate = await wsCall(this._hass, { type: `${INDEKLIMA_DOMAIN}/get_climate_data` });
+    } catch (e) {
+      console.warn("[indeklima-room-detail] Climate data failed:", e);
+    }
+    const json = JSON.stringify([this._room, this._climate, this._loadError]);
+    if (json === this._lastJson) return;
+    this._lastJson = json;
+    this._render();
+  }
+
   async _load() {
     if (!this._hass) return;
     try {

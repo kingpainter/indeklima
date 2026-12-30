@@ -1,6 +1,18 @@
 # Indeklima - Version History
 
-## Current Version: 4.2.2
+## Current Version: 4.2.4
+
+### [4.2.4] - 2026-12-30
+
+**Type:** Patch — The panel's CSS moves to its own file.
+
+- **Panel:** The style sheet is in `frontend/indeklima-panel-styles.js`, served on its own path and imported by `indeklima-panel.js`. The panel's behaviour and appearance do not change.
+
+### [4.2.3] - 2026-12-30
+
+**Type:** Patch — The room detail card gets its room data from the shared room request.
+
+- **Cards:** `indeklima-room-detail-card` takes part in the shared `get_rooms_data` poll, like the room card. It still fetches climate data once per poll.
 
 ### [4.2.2] - 2026-12-30
 

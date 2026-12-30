@@ -1,4 +1,4 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """House Voice hello on state changes (plan B6, contract sections 8.3 and 8.5)."""
 from __future__ import annotations
 

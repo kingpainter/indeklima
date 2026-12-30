@@ -1,4 +1,4 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """Patch the time source of every coordinator layer that reads it.
 
 The layers that need the current time import dt_util themselves, so a test

@@ -1,4 +1,4 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """Room form schema for Indeklima: used by the config flow and the options flow."""
 from __future__ import annotations
 

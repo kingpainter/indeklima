@@ -1,4 +1,4 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """Tests for websocket.py handlers."""
 from __future__ import annotations
 

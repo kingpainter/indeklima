@@ -1,4 +1,4 @@
-# VERSION: 4.2.2
+# VERSION: 4.2.4
 """Checks that the lazy card loader and the card modules point at files that exist."""
 from __future__ import annotations
 
