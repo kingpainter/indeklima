@@ -555,7 +555,7 @@ def interpret_response(response: Any, now: datetime, cooldown_seconds: int = HV_
 
 def _ai_entity(coordinator: Any) -> str | None:
     """The AI task entity chosen in the options flow, or None when the polish is off."""
-    options = getattr(getattr(coordinator, "entry", None), "options", None)
+    options: Any = getattr(getattr(coordinator, "entry", None), "options", None)
     value = options.get(CONF_HV_AI_ENTITY) if hasattr(options, "get") else None
     return value if isinstance(value, str) and value else None
 

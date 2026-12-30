@@ -372,7 +372,8 @@ class TestAsyncSetupEntry:
         mock_panel.assert_awaited_once_with(mock_hass)
         coordinator.async_setup_dehumidifier_listeners.assert_called_once()
         mock_entry.add_update_listener.assert_called_once()
-        mock_entry.async_on_unload.assert_called_once()
+        # update listener + daily summary schedule (both removed on unload)
+        assert mock_entry.async_on_unload.call_count == 2
 
     @pytest.mark.asyncio
     async def test_first_refresh_failure_does_not_block_setup(self, mock_hass, mock_entry):
