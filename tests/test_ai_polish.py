@@ -188,3 +188,28 @@ def test_hub_status_is_unavailable_when_the_ai_entity_is_missing():
     assert sensor.native_value == "unavailable"
     sensor.hass.states.get = MagicMock(return_value=object())
     assert sensor.native_value == "ai_task.gone"
+
+
+async def test_status_listens_to_the_chosen_ai_entity(monkeypatch):
+    from custom_components.indeklima import ai_status
+    from custom_components.indeklima.ai_status import IndeklimaAiSpeechStatus
+
+    track = MagicMock(return_value=lambda: None)
+    monkeypatch.setattr(ai_status, "async_track_state_change_event", track)
+    entry = SimpleNamespace(entry_id="e3", options={CONF_HV_AI_ENTITY: "ai_task.late"})
+    sensor = IndeklimaAiSpeechStatus(entry)
+    sensor.hass = MagicMock()
+    await sensor.async_added_to_hass()
+    assert track.call_args.args[1] == ["ai_task.late"]
+
+
+async def test_status_does_not_listen_when_ai_is_off(monkeypatch):
+    from custom_components.indeklima import ai_status
+    from custom_components.indeklima.ai_status import IndeklimaAiSpeechStatus
+
+    track = MagicMock()
+    monkeypatch.setattr(ai_status, "async_track_state_change_event", track)
+    sensor = IndeklimaAiSpeechStatus(SimpleNamespace(entry_id="e4", options={}))
+    sensor.hass = MagicMock()
+    await sensor.async_added_to_hass()
+    track.assert_not_called()

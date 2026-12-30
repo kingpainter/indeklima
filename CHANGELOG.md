@@ -13,6 +13,7 @@
 - **Test briefing:** Uses the same polish when a service is chosen.
 - **Status:** Hub sensor `AI for speech` shows `off`, `unavailable` if the chosen entity is missing from Home Assistant, or the chosen entity.
 - **Translations:** Danish names and states for all Indeklima entities.
+- **No reload needed:** The `AI for speech` sensor updates when the chosen AI entity appears, changes or disappears, so it no longer shows `unavailable` after Home Assistant starts before the AI integration.
 - **Off means off:** With no service chosen, no AI is called and output is unchanged.
 
 ### [4.2.4] - 2026-12-30
