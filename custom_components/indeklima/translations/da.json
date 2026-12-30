@@ -412,6 +412,157 @@
     "sensor": {
       "ai_speech": {
         "name": "AI til talebeskeder"
+      },
+      "humidity_avg": {
+        "name": "Gennemsnitlig fugtighed"
+      },
+      "temperature_avg": {
+        "name": "Gennemsnitlig temperatur"
+      },
+      "co2_avg": {
+        "name": "Gennemsnitlig CO2"
+      },
+      "voc_avg": {
+        "name": "Gennemsnitlig VOC"
+      },
+      "formaldehyde_avg": {
+        "name": "Gennemsnitligt formaldehyd"
+      },
+      "pressure_avg": {
+        "name": "Gennemsnitligt lufttryk"
+      },
+      "severity": {
+        "name": "Alvorlighedsscore"
+      },
+      "severity_status": {
+        "name": "Status",
+        "state": {
+          "good": "God",
+          "warning": "Advarsel",
+          "critical": "Kritisk"
+        }
+      },
+      "open_windows": {
+        "name": "Åbne vinduer"
+      },
+      "air_circulation": {
+        "name": "Luftcirkulation",
+        "state": {
+          "good": "God",
+          "moderate": "Moderat",
+          "poor": "Dårlig"
+        }
+      },
+      "trend_humidity": {
+        "name": "Fugtighedstrend",
+        "state": {
+          "rising": "Stigende",
+          "falling": "Faldende",
+          "stable": "Stabil"
+        }
+      },
+      "trend_co2": {
+        "name": "CO2-trend",
+        "state": {
+          "rising": "Stigende",
+          "falling": "Faldende",
+          "stable": "Stabil"
+        }
+      },
+      "trend_severity": {
+        "name": "Alvorlighedstrend",
+        "state": {
+          "rising": "Stigende",
+          "falling": "Faldende",
+          "stable": "Stabil"
+        }
+      },
+      "ventilation_recommendation": {
+        "name": "Ventilationsanbefaling",
+        "state": {
+          "yes": "Ja",
+          "no": "Nej",
+          "optional": "Valgfri"
+        }
+      },
+      "dehumidifier_recommendation": {
+        "name": "Affugteranbefaling",
+        "state": {
+          "yes": "Ja",
+          "no": "Nej",
+          "optional": "Valgfri"
+        }
+      },
+      "mold_risk_avg": {
+        "name": "Skimmelrisiko",
+        "state": {
+          "low": "Lav",
+          "moderate": "Moderat",
+          "high": "Høj"
+        }
+      },
+      "room_status": {
+        "name": "Status",
+        "state": {
+          "good": "God",
+          "warning": "Advarsel",
+          "critical": "Kritisk"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatur"
+      },
+      "room_humidity": {
+        "name": "Fugtighed"
+      },
+      "room_co2": {
+        "name": "CO2"
+      },
+      "room_pressure": {
+        "name": "Lufttryk"
+      },
+      "status_text": {
+        "name": "Statustekst"
+      },
+      "pm1_0_avg": {
+        "name": "Gennemsnitlig PM1.0"
+      },
+      "pm2_5_avg": {
+        "name": "Gennemsnitlig PM2.5"
+      },
+      "pm10_0_avg": {
+        "name": "Gennemsnitlig PM10.0"
+      },
+      "air_quality": {
+        "name": "Luftkvalitet"
+      },
+      "room_mold_risk": {
+        "name": "Skimmelrisiko"
+      },
+      "room_dehumidifier_recommendation": {
+        "name": "Affugteranbefaling"
+      },
+      "room_air_quality": {
+        "name": "Luftkvalitet"
+      },
+      "room_pm1_0": {
+        "name": "PM1.0"
+      },
+      "room_pm2_5": {
+        "name": "PM2.5"
+      },
+      "room_pm10_0": {
+        "name": "PM10.0"
+      }
+    },
+    "binary_sensor": {
+      "hv_connected": {
+        "name": "House Voice forbundet"
+      }
+    },
+    "button": {
+      "hv_test_briefing": {
+        "name": "Send House Voice testbriefing"
       }
     }
   }

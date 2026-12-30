@@ -1,19 +1,18 @@
 # Indeklima - Version History
 
-## Current Version: 4.3.1
+## Current Version: 4.3.2
 
-### [4.3.1] - 2026-12-30
+### [4.3.2] - 2026-12-30
 
-**Type:** Patch — Version bump. Contains the same changes as 4.3.0: optional AI for House Voice speech, its own options menu item, and the `AI for speech` status sensor on the hub.
+**Type:** Minor — Optional AI for House Voice speech, off by default. Indeklima works exactly as before without it.
 
-### [4.3.0] - 2026-12-30
-
-**Type:** Minor — Optional AI polish of House Voice speech. Off by default.
-
-- **Options:** New menu item `AI for speech (optional)`, with its own step. Pick an `ai_task` entity; empty means off. The chosen service receives the text of each spoken message.
-- **Safety:** The AI rewrite is used only if it passes the House Voice text rules and keeps every number of the original. On error, timeout or rejection, the original text is used. Statuses, speakers and timing never change.
+- **Options:** New menu item `AI for speech (optional)`, with its own step. Pick an `ai_task` entity, for example Claude AI Task. Leave it empty to turn AI off. The chosen service receives the text of each spoken message.
+- **AI rewrite:** The AI only rewrites the wording of spoken House Voice messages. Statuses, speakers, alarms and timing do not change.
+- **Safety:** A rewrite is used only if it follows the House Voice text rules and keeps every number of the original. On error, timeout or a rejected rewrite, the original text is used.
+- **Time budget:** All texts of one briefing or test share 20 seconds. Texts that are not done in time keep their original wording.
 - **Test briefing:** Uses the same polish when a service is chosen.
-- **Status:** New hub sensor `AI for speech` shows `off` or the chosen AI task entity, so the integration page shows the setting.
+- **Status:** Hub sensor `AI for speech` shows `off`, `unavailable` if the chosen entity is missing from Home Assistant, or the chosen entity.
+- **Translations:** Danish names and states for all Indeklima entities.
 - **Off means off:** With no service chosen, no AI is called and output is unchanged.
 
 ### [4.2.4] - 2026-12-30

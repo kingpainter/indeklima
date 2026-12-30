@@ -1,4 +1,4 @@
-# VERSION: 4.3.1
+# VERSION: 4.3.2
 """Optional AI polish of House Voice texts.
 
 Off unless the user picks an ai_task entity in the options flow. The AI only rewrites the wording.
@@ -22,6 +22,7 @@ AI_DOMAIN = "ai_task"
 AI_SERVICE = "generate_data"
 AI_TASK_NAME = "house_voice_polish"
 AI_TIMEOUT_SECONDS = 15
+AI_BUDGET_SECONDS = 20  # total for all texts in one briefing or test
 _CACHE_SIZE = 128
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 _CACHE: OrderedDict[tuple[str, str, str], str] = OrderedDict()
@@ -79,12 +80,13 @@ async def _polish_one(
     lang: str,
     max_length: int,
     validate: Callable[[str], list[str]],
+    timeout: float,
 ) -> str:
     key = (entity_id, lang, text)
     if key in _CACHE:
         return _CACHE[key]
     try:
-        raw = await asyncio.wait_for(_ask(hass, entity_id, text, lang), AI_TIMEOUT_SECONDS)
+        raw = await asyncio.wait_for(_ask(hass, entity_id, text, lang), timeout)
     except Exception as err:  # noqa: BLE001 -- the AI must never stop a briefing
         _LOGGER.warning("AI polish failed, using the original text: %s", err)
         return text
@@ -107,4 +109,13 @@ async def async_polish_texts(
     """Return the texts, each one polished by the chosen AI task entity when that is allowed. Never raises."""
     if not entity_id or not hass.services.has_service(AI_DOMAIN, AI_SERVICE):
         return list(texts)
-    return [await _polish_one(hass, entity_id, text, lang, max_length, validate) for text in texts]
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + AI_BUDGET_SECONDS
+    results: list[str] = []
+    for text in texts:
+        remaining = deadline - loop.time()
+        if remaining <= 0:
+            results.append(text)  # the budget is spent: keep the original, do not wait
+            continue
+        results.append(await _polish_one(hass, entity_id, text, lang, max_length, validate, min(AI_TIMEOUT_SECONDS, remaining)))
+    return results

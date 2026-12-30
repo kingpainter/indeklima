@@ -1,4 +1,4 @@
-# VERSION: 4.3.1
+# VERSION: 4.3.2
 """Tests for ai_polish.py: optional AI rewrite of House Voice texts. Off or failing AI must never change the result."""
 from __future__ import annotations
 
@@ -157,3 +157,34 @@ def test_hub_status_shows_off_or_the_chosen_entity():
     assert sensor.unique_id == "e1_ai_speech"
     entry.options[CONF_HV_AI_ENTITY] = "ai_task.claude_ai_task"
     assert sensor.native_value == "ai_task.claude_ai_task"
+
+
+async def test_budget_for_all_texts_is_shared(monkeypatch):
+    monkeypatch.setattr(ai_polish, "AI_BUDGET_SECONDS", 0.05)
+    monkeypatch.setattr(ai_polish, "AI_TIMEOUT_SECONDS", 0.05)
+    calls = []
+
+    async def slow(*args, **kwargs):
+        calls.append(args)
+        await asyncio.sleep(1)
+        return {"data": "x"}
+
+    hass = MagicMock()
+    hass.services.has_service = MagicMock(return_value=True)
+    hass.services.async_call = slow
+    texts = ["Stuen er 22 grader.", "Køkken er 23 grader.", "Walk in er 21 grader."]
+    out = await async_polish_texts(hass, "ai_task.x", texts, "da", 200, _validate)
+    assert out == texts
+    assert len(calls) == 1  # the first call used the whole budget; the rest were not asked
+
+
+def test_hub_status_is_unavailable_when_the_ai_entity_is_missing():
+    from custom_components.indeklima.ai_status import IndeklimaAiSpeechStatus
+
+    entry = SimpleNamespace(entry_id="e2", options={CONF_HV_AI_ENTITY: "ai_task.gone"})
+    sensor = IndeklimaAiSpeechStatus(entry)
+    sensor.hass = MagicMock()
+    sensor.hass.states.get = MagicMock(return_value=None)
+    assert sensor.native_value == "unavailable"
+    sensor.hass.states.get = MagicMock(return_value=object())
+    assert sensor.native_value == "ai_task.gone"

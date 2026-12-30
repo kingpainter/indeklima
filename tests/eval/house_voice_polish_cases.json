@@ -1,0 +1,144 @@
+[
+  {
+    "id": "room_humidity",
+    "text": "Stuen har for høj fugtighed.",
+    "keep": [
+      "Stuen"
+    ]
+  },
+  {
+    "id": "room_co2",
+    "text": "Soveværelset har for meget CO₂.",
+    "keep": [
+      "Soveværelset"
+    ]
+  },
+  {
+    "id": "room_voc",
+    "text": "Badeværelset har for meget VOC.",
+    "keep": [
+      "Badeværelset"
+    ]
+  },
+  {
+    "id": "room_formaldehyde",
+    "text": "Walk in har for meget formaldehyd.",
+    "keep": [
+      "Walk in"
+    ]
+  },
+  {
+    "id": "mold_warn",
+    "text": "Køkken har høj risiko for skimmelsvamp.",
+    "keep": [
+      "Køkken"
+    ]
+  },
+  {
+    "id": "mold_alarm",
+    "text": "Soveværelset har kritisk risiko for skimmelsvamp.",
+    "keep": [
+      "Soveværelset"
+    ]
+  },
+  {
+    "id": "air_poor",
+    "text": "Stuen har dårlig luftkvalitet.",
+    "keep": [
+      "Stuen"
+    ]
+  },
+  {
+    "id": "avg_air_unhealthy",
+    "text": "Gennemsnitlig luftkvalitet er usund.",
+    "keep": []
+  },
+  {
+    "id": "house_warning_speech",
+    "text": "Husets indeklima kræver opmærksomhed: Stuen har for meget CO₂.",
+    "keep": [
+      "Stuen"
+    ]
+  },
+  {
+    "id": "house_alarm_speech",
+    "text": "Husets indeklima er dårligt: Køkken har for høj fugtighed og risiko for skimmelsvamp.",
+    "keep": [
+      "Køkken"
+    ]
+  },
+  {
+    "id": "room_warning_speech",
+    "text": "Stuen har for høj fugtighed og for meget CO₂.",
+    "keep": [
+      "Stuen"
+    ]
+  },
+  {
+    "id": "room_ok",
+    "text": "Alt er ok i Stuen.",
+    "keep": [
+      "Stuen"
+    ]
+  },
+  {
+    "id": "room_missing",
+    "text": "Der mangler data for Walk in.",
+    "keep": [
+      "Walk in"
+    ]
+  },
+  {
+    "id": "room_critical_causes",
+    "text": "Stuen er i kritisk tilstand, fordi der er for høj fugtighed og for meget CO₂.",
+    "keep": [
+      "Stuen"
+    ]
+  },
+  {
+    "id": "house_ok",
+    "text": "Husets indeklima er godt.",
+    "keep": []
+  },
+  {
+    "id": "house_critical",
+    "text": "Husets indeklima er dårligt: Stuen har for meget CO₂, og Køkken har for høj fugtighed.",
+    "keep": [
+      "Stuen",
+      "Køkken"
+    ]
+  },
+  {
+    "id": "test_briefing",
+    "text": "Dette er en testbriefing fra Indeklima.",
+    "keep": [
+      "Indeklima"
+    ]
+  },
+  {
+    "id": "numbers_humidity_and_temp",
+    "text": "Stuen har 68 % fugtighed og 21 grader.",
+    "keep": [
+      "Stuen",
+      "68",
+      "21"
+    ]
+  },
+  {
+    "id": "numbers_co2_ppm",
+    "text": "Badeværelset har 1.800 ppm CO₂, og det er over grænsen på 1.000.",
+    "keep": [
+      "Badeværelset",
+      "1.800",
+      "1.000"
+    ]
+  },
+  {
+    "id": "numbers_room_and_mold",
+    "text": "Soveværelset har 45 % fugtighed og risiko for skimmelsvamp.",
+    "keep": [
+      "Soveværelset",
+      "45"
+    ]
+  }
+]

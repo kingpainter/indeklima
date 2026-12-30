@@ -1,4 +1,4 @@
-# VERSION: 4.3.1
+# VERSION: 4.3.2
 """Hub status sensor: whether AI polish of House Voice speech is on, and which AI task entity is used.
 
 Shows "off" when no entity is chosen. Options changes reload the entry, so the state follows the choice.
@@ -14,6 +14,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from .const import CONF_HV_AI_ENTITY, DOMAIN
 
 AI_OFF = "off"
+AI_UNAVAILABLE = "unavailable"
 
 
 def configured_ai_entity(options: Any) -> str | None:
@@ -40,5 +41,10 @@ class IndeklimaAiSpeechStatus(SensorEntity):
 
     @property
     def native_value(self) -> str:
-        """The configured AI task entity, or "off"."""
-        return configured_ai_entity(self._entry.options) or AI_OFF
+        """The configured AI task entity, "off", or "unavailable" when that entity is missing from HA."""
+        entity = configured_ai_entity(self._entry.options)
+        if entity is None:
+            return AI_OFF
+        if self.hass is not None and self.hass.states.get(entity) is None:
+            return AI_UNAVAILABLE
+        return entity
