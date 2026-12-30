@@ -1,7 +1,7 @@
-# VERSION: 4.3.2
+# VERSION: 4.4.0
 """Indeklima integration for Home Assistant.
 
-Version: 4.3.2
+Version: 4.4.0
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from .summary import async_schedule_daily_summary
 from .const import normalize_room_id, get_room_id, DOMAIN, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, SCAN_INTERVAL, __version__
 from .panel import async_register_panel, async_unregister_panel, async_unregister_cards_resource
 from .websocket import async_register_websocket_commands
@@ -91,6 +92,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.hv_hello = HouseVoiceHello(hass, entry.title)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Daily summary notification at 20:00 (removed again when the entry unloads)
+    entry.async_on_unload(async_schedule_daily_summary(hass, entry, coordinator))
 
     # ── Register panel and WebSocket API (v2.4.0) ──────────────────────────
     async_register_websocket_commands(hass)
@@ -169,7 +172,7 @@ async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await async_setup_entry(hass, entry)
 
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SWITCH]
 
 class IndeklimaDataCoordinator(CoordinatorUpdate):
     """Class to manage fetching Indeklima data."""

@@ -1,4 +1,4 @@
-# VERSION: 4.3.2
+# VERSION: 4.4.0
 """Offline evaluation set for the AI polish of House Voice speech (eval/house_voice_polish_cases.json).
 
 These tests check the gate, not a model. A live run against a real AI entity is a separate step.

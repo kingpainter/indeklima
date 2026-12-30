@@ -1,4 +1,4 @@
-# VERSION: 4.3.2
+# VERSION: 4.4.0
 """Tests for the dehumidifier LED and the critical LED alarm."""
 from __future__ import annotations
 

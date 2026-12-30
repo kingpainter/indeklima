@@ -251,7 +251,8 @@
     "answer_house_warning_plain": "Husets indeklima kræver opmærksomhed.",
     "answer_house_critical_plain": "Husets indeklima er dårligt.",
     "and_more": "{count} mere",
-    "test_briefing": "Dette er en testbriefing fra Indeklima."
+    "test_briefing": "Dette er en testbriefing fra Indeklima.",
+    "summary_title": "Indeklima i dag"
   },
   "system_health": {
     "info": {
@@ -563,6 +564,11 @@
     "button": {
       "hv_test_briefing": {
         "name": "Send House Voice testbriefing"
+      }
+    },
+    "switch": {
+      "hv_house_status": {
+        "name": "Send husstatus til House Voice"
       }
     }
   }

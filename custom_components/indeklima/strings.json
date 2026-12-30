@@ -376,6 +376,11 @@
       "ai_speech": {
         "name": "AI for speech"
       }
+    },
+    "switch": {
+      "hv_house_status": {
+        "name": "Send house status to House Voice"
+      }
     }
   },
   "house_voice": {
@@ -410,7 +415,8 @@
     "answer_house_warning_plain": "The indoor climate in the house needs attention.",
     "answer_house_critical_plain": "The indoor climate in the house is poor.",
     "and_more": "{count} more",
-    "test_briefing": "This is a test briefing from Indeklima."
+    "test_briefing": "This is a test briefing from Indeklima.",
+    "summary_title": "Indeklima today"
   },
   "system_health": {
     "info": {
