@@ -1,4 +1,4 @@
-# VERSION: 4.0.7
+# VERSION: 4.1.0
 """Translation files must stay in sync with strings.json (Home Assistant rules)."""
 
 import json
@@ -46,7 +46,7 @@ def test_translation_keys_used_in_code_exist() -> None:
 
 
 def test_frontend_keys_exist() -> None:
-    js = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend").glob("*.js"))
+    js = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend").rglob("*.js"))
     used = set(re.findall(r'_tr\("([a-z_0-9]+)"', js))
     frontend = _load(ROOT / "strings.json")["frontend"]
     assert used <= set(frontend), sorted(used - set(frontend))

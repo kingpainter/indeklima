@@ -1,7 +1,7 @@
-# VERSION: 4.0.7
+# VERSION: 4.1.0
 """Coordinator layer: periodic update and per-room processing.
 
-Version: 4.0.7
+Version: 4.1.0
 """
 
 from __future__ import annotations

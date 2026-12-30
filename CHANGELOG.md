@@ -1,6 +1,17 @@
 # Indeklima - Version History
 
-## Current Version: 4.0.7
+## Current Version: 4.1.0
+
+### [4.1.0] - 2026-12-30
+
+**Type:** Minor — Frontend: the cards load on first use and share one polling timer.
+
+- **Cards:** `indeklima-cards.js` is now a small loader. The four cards live in `frontend/cards/` (`room.js`, `hub.js`, `tablet.js`, `detail.js`) and are imported the first time they are shown. Shared code is in `cards/shared.js`.
+- **Polling:** all cards use one 30-second timer. It runs only while a card is connected and the page is visible. Identical requests made at the same time share one call, and a card re-renders only when its data has changed.
+- **Base class:** connect, disconnect, load and error handling are in one base class, `IndeklimaCardBase`.
+- **Translations:** the remaining hardcoded texts in the cards now use translation keys. 26 keys were added to `strings.json`, `translations/en.json` and `translations/da.json`. Raw `${_tr(...)}` text is fixed, and the typo "overvåges" is corrected.
+- **Serving:** the card modules are served from `/api/indeklima-frontend/<version>/cards/`.
+- **Tests:** `tests/test_frontend_structure.py` checks that the loader and the module imports point at files that exist. `tests/test_panel.py` covers the new static path, and `tests/test_translations.py` scans `frontend/cards/`.
 
 ### [4.0.7] - 2026-12-29
 

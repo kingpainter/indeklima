@@ -1,4 +1,4 @@
-# VERSION: 4.0.7
+# VERSION: 4.1.0
 """Shared access to the active Indeklima coordinator.
 
 The coordinator is stored only on ``entry.runtime_data``. This module is the one

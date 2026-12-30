@@ -1,4 +1,4 @@
-# VERSION: 4.0.7
+# VERSION: 4.1.0
 """House Voice cooldown setting (plan B8): read from entry.options, kept between 15 min and 12 h."""
 from __future__ import annotations
 

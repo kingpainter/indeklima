@@ -1,6 +1,6 @@
-# VERSION: 4.0.7
+# VERSION: 4.1.0
 # File Name: panel.py
-# Version: 4.0.7
+# Version: 4.1.0
 # Description: Panel and Lovelace card registration for Indeklima.
 #              Registers the sidebar panel (admin only) and the custom Lovelace
 #              card as static HTTP paths.
@@ -27,6 +27,8 @@ CARDS_URL         = f"/api/{DOMAIN}-cards"
 LOGO_URL          = f"/api/{DOMAIN}-logo"
 ICONS_URL         = f"/api/{DOMAIN}-icons"
 ICONS_FILENAME    = "indeklima-icons.js"
+FRONTEND_URL      = f"/api/{DOMAIN}-frontend/{__version__}"
+CARDS_SUBDIR      = "cards"
 LOGO_FILENAME     = "indeklima-logo.png"
 PANEL_ICON        = "mdi:air-filter"
 PANEL_NAME        = "indeklima-panel"
@@ -81,6 +83,15 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         static_paths.append(StaticPathConfig(ICONS_URL, icons_file, cache_headers=False))
     else:
         _LOGGER.warning("Icons JS file not found: %s", icons_file)
+
+    # Card modules, imported on first use by indeklima-cards.js
+    cards_dir = os.path.join(frontend_dir, CARDS_SUBDIR)
+    if os.path.isdir(cards_dir):
+        static_paths.append(
+            StaticPathConfig(f"{FRONTEND_URL}/{CARDS_SUBDIR}", cards_dir, cache_headers=False)
+        )
+    else:
+        _LOGGER.warning("Card modules folder not found: %s", cards_dir)
 
     await hass.http.async_register_static_paths(static_paths)
     _LOGGER.info("Panel static path registered: %s → %s", PANEL_URL, panel_file)

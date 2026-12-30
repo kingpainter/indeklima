@@ -1,4 +1,4 @@
-# VERSION: 4.0.7
+# VERSION: 4.1.0
 """Coverage tests for panel.py: sidebar panel, static paths and the Lovelace cards resource."""
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from custom_components.indeklima.const import DOMAIN, __version__
 from custom_components.indeklima.panel import (
     CARDS_FILENAME,
     CARDS_URL,
+    FRONTEND_URL,
     ICONS_FILENAME,
     ICONS_URL,
     LOGO_FILENAME,
@@ -78,13 +79,14 @@ def _static_urls(hass: MagicMock) -> list[str]:
 
 async def test_registers_all_static_paths_panel_and_lovelace_resource(tmp_path):
     _write_files(tmp_path, PANEL_FILENAME, CARDS_FILENAME, LOGO_FILENAME, ICONS_FILENAME)
+    (_frontend_dir(tmp_path) / "cards").mkdir()
     resources = _resources()
     hass = _hass(tmp_path, lovelace_resources=resources)
 
     with patch("homeassistant.components.panel_custom.async_register_panel", new=AsyncMock()) as reg:
         await async_register_panel(hass)
 
-    assert _static_urls(hass) == [PANEL_URL, CARDS_URL, LOGO_URL, ICONS_URL]
+    assert _static_urls(hass) == [PANEL_URL, CARDS_URL, LOGO_URL, ICONS_URL, f"{FRONTEND_URL}/cards"]
     kwargs = reg.call_args.kwargs
     assert kwargs["module_url"].startswith(f"{PANEL_URL}?v={__version__}&m=")
     assert kwargs["require_admin"] is True
@@ -119,12 +121,13 @@ async def test_missing_panel_and_cards_files_still_register_panel(tmp_path):
 
 async def test_logo_and_icons_are_optional(tmp_path):
     _write_files(tmp_path, PANEL_FILENAME, CARDS_FILENAME)
+    (_frontend_dir(tmp_path) / "cards").mkdir()
     hass = _hass(tmp_path)
 
     with patch("homeassistant.components.panel_custom.async_register_panel", new=AsyncMock()):
         await async_register_panel(hass)
 
-    assert _static_urls(hass) == [PANEL_URL, CARDS_URL]
+    assert _static_urls(hass) == [PANEL_URL, CARDS_URL, f"{FRONTEND_URL}/cards"]
 
 
 async def test_no_lovelace_available_skips_resource_without_error(tmp_path):
