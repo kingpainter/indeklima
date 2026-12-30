@@ -1,6 +1,6 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 # File Name: websocket.py
-# Version: 4.1.1
+# Version: 4.2.1
 # Description: WebSocket API for the Indeklima panel.
 #              Exposes coordinator data to the frontend panel via HA WebSocket API.
 # Last Updated: 2026-12-01
@@ -29,6 +29,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     """Register all WebSocket commands for the Indeklima panel."""
     websocket_api.async_register_command(hass, ws_get_climate_data)
     websocket_api.async_register_command(hass, ws_get_room_data)
+    websocket_api.async_register_command(hass, ws_get_rooms_data)
     _LOGGER.info("Indeklima WebSocket API registered (2 commands)")
 
 
@@ -184,4 +185,41 @@ def ws_get_room_data(hass: HomeAssistant, connection: ActiveConnection, msg: dic
         connection.send_result(msg["id"], _room_payload(room_name, room))
     except Exception as err:  # noqa: BLE001 -- answer the client with an error instead of no reply
         _LOGGER.error("Error in ws_get_room_data: %s", err, exc_info=True)
+        connection.send_error(msg["id"], "unknown_error", str(err))
+
+
+# ── Several rooms in one call ──────────────────────────────────────────────────
+
+_ROOMS_DATA_SCHEMA: dict[Any, Any] = {
+    "type": f"{DOMAIN}/get_rooms_data",
+    vol.Required("room_names"): [str],
+}
+
+@websocket_command(_ROOMS_DATA_SCHEMA)
+@callback
+def ws_get_rooms_data(hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]) -> None:
+    """Return detailed data for several rooms in one reply.
+
+    Each room is answered on its own, as {"ok": True, "data": ...} or
+    {"ok": False, "code": ..., "message": ...}, so one unknown room does not hide the others.
+    """
+    coordinator = _get_coordinator(hass)
+    if not coordinator:
+        connection.send_error(msg["id"], "not_ready", "Integration not ready")
+        return
+    try:
+        rooms = (coordinator.data or {}).get("rooms", {})
+        result: dict[str, dict[str, Any]] = {}
+        for room_name in msg["room_names"]:
+            if room_name not in rooms:
+                result[room_name] = {
+                    "ok": False,
+                    "code": "room_not_found",
+                    "message": f"Room '{room_name}' not found",
+                }
+                continue
+            result[room_name] = {"ok": True, "data": _room_payload(room_name, rooms[room_name])}
+        connection.send_result(msg["id"], {"rooms": result})
+    except Exception as err:  # noqa: BLE001 -- answer the client with an error instead of no reply
+        _LOGGER.error("Error in ws_get_rooms_data: %s", err, exc_info=True)
         connection.send_error(msg["id"], "unknown_error", str(err))

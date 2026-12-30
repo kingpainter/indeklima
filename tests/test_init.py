@@ -1,4 +1,4 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 """Tests for IndeklimaDataCoordinator in __init__.py."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 """Tests for websocket.py handlers."""
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import pytest
 from custom_components.indeklima.websocket import (
     ws_get_climate_data,
     ws_get_room_data,
+    ws_get_rooms_data,
     _get_coordinator,
 )
 
@@ -413,3 +414,34 @@ class TestWebsocketCoversRealCoordinatorFields:
                 f"Coordinator field '{key}' from _process_room() is not exposed "
                 f"in ws_get_room_data -- update websocket.py"
             )
+
+
+class TestWsGetRoomsData:
+    def _call(self, hass, room_names):
+        connection = MagicMock()
+        msg = {"id": 1, "room_names": room_names}
+        ws_get_rooms_data(hass, connection, msg)
+        return connection
+
+    def test_returns_each_room_with_its_own_result(self):
+        coord = _make_coordinator()
+        conn = self._call(_hass_with(coord), ["Stue", "Nonexistent"])
+        conn.send_result.assert_called_once()
+        rooms = conn.send_result.call_args[0][1]["rooms"]
+        assert rooms["Stue"]["ok"] is True
+        assert rooms["Stue"]["data"]["name"] == "Stue"
+        assert rooms["Nonexistent"] == {
+            "ok": False,
+            "code": "room_not_found",
+            "message": "Room 'Nonexistent' not found",
+        }
+
+    def test_empty_list_returns_no_rooms(self):
+        coord = _make_coordinator()
+        conn = self._call(_hass_with(coord), [])
+        assert conn.send_result.call_args[0][1] == {"rooms": {}}
+
+    def test_no_coordinator_sends_error(self):
+        connection = MagicMock()
+        ws_get_rooms_data(_hass_with(None), connection, {"id": 1, "room_names": ["Stue"]})
+        connection.send_error.assert_called_once()

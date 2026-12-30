@@ -269,8 +269,30 @@ export function unsubscribe(card) {
 
 function _pollAll() {
   if (document.visibilityState !== "visible") return;
+  const rooms = [];
   for (const card of [..._subscribers]) {
-    card._tick();
+    if (card._batchRoomName()) rooms.push(card);
+    else card._tick();
+  }
+  if (rooms.length) _pollRooms(rooms);
+}
+
+// Room cards share one request per poll: get_rooms_data answers for every room at once
+async function _pollRooms(cards) {
+  const withHass = cards.filter((c) => c._hass);
+  if (!withHass.length) return;
+  const names = [...new Set(withHass.map((c) => c._batchRoomName()))];
+  let reply;
+  try {
+    reply = await wsCall(withHass[0]._hass, { type: `${INDEKLIMA_DOMAIN}/get_rooms_data`, room_names: names });
+  } catch (e) {
+    for (const c of withHass) c._applyLoadError(e);
+    return;
+  }
+  for (const c of withHass) {
+    const entry = reply?.rooms?.[c._batchRoomName()];
+    if (entry?.ok) c._applyLoadResult(entry.data);
+    else c._applyLoadError({ message: entry?.message || "No data", code: entry?.code || "" });
   }
 }
 
@@ -323,13 +345,24 @@ export class IndeklimaCardBase extends HTMLElement {
     try {
       data = await wsCall(this._hass, this._wsMessage());
     } catch (e) {
-      this._errCount++;
-      this._loadError = e?.message || String(e);
-      this._loadErrorCode = e?.code || "";
-      if (!this._data) this._render();
-      this._checkErrors();
+      this._applyLoadError(e);
       return;
     }
+    this._applyLoadResult(data);
+  }
+
+  // Room name for cards that are answered by the shared room request; null otherwise
+  _batchRoomName() { return null; }
+
+  _applyLoadError(e) {
+    this._errCount++;
+    this._loadError = e?.message || String(e);
+    this._loadErrorCode = e?.code || "";
+    if (!this._data) this._render();
+    this._checkErrors();
+  }
+
+  _applyLoadResult(data) {
     this._errCount = 0;
     this._loadError = null;
     this._loadErrorCode = "";

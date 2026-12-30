@@ -1,4 +1,4 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 """Coverage tests for button.py (setup, listener wiring) and the websocket.py
 error paths and command registration."""
 from __future__ import annotations
@@ -102,13 +102,13 @@ def _hass_with_coordinator(data: dict) -> MagicMock:
     return hass
 
 
-def test_register_adds_both_websocket_commands():
+def test_register_adds_all_websocket_commands():
     hass = MagicMock()
     with patch(
         "custom_components.indeklima.websocket.websocket_api.async_register_command"
     ) as register:
         async_register_websocket_commands(hass)
-    assert register.call_count == 2
+    assert register.call_count == 3
 
 
 def test_climate_data_error_is_reported_as_unknown_error():

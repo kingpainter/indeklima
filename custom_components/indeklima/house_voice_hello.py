@@ -1,4 +1,4 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 """Hello to House Voice (contract v2.1, sections 3.2, 8.3 and 10).
 
 Indeklima says hello to House Voice on startup and then every `interval` seconds,

@@ -15,6 +15,8 @@ export class IndeklimaRoomCard extends IndeklimaCardBase {
     this._render();
   }
 
+  _batchRoomName() { return this._config?.room || null; }
+
   _wsMessage() {
     return {
       type: `${INDEKLIMA_DOMAIN}/get_room_data`,

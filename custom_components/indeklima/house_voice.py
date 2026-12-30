@@ -1,4 +1,4 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -666,10 +666,8 @@ async def async_send_briefing(
 
 
 # ── Test briefing (the hub button, only while House Voice is connected) ─────────────────────────
-HV_TEST_TEXTS = {
-    "da": "Dette er en testbriefing fra Indeklima.",
-    "en": "This is a test briefing from Indeklima.",
-}
+# The text itself is in translations/<language>.json as house_voice.test_briefing.
+_TEST_BRIEFING_FALLBACK = "This is a test briefing from Indeklima."
 
 
 def _test_briefing_speaker(hass: HomeAssistant, coordinator: Any) -> str | None:
@@ -702,7 +700,8 @@ async def async_send_test_briefing(
     if not hass.services.has_service(HV_DOMAIN, HV_SERVICE):
         return f"{HV_DOMAIN}.{HV_SERVICE} is not registered, nothing sent"
     language = (hass.config.language or "en").lower().split("-")[0]
-    text = HV_TEST_TEXTS.get(language, HV_TEST_TEXTS["en"])
+    texts = coordinator.hv_texts if isinstance(getattr(coordinator, "hv_texts", None), dict) else {}
+    text = texts.get("test_briefing") or _TEST_BRIEFING_FALLBACK
     packet = build_packet([HvItem(HV_WARN, text)], language)
     payload: dict[str, Any] = {"packet": packet, "speakers": [speaker]}
     if HV_CONTRACT_DRY_RUN:

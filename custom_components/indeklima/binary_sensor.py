@@ -1,5 +1,5 @@
-# VERSION: 4.1.1
-"""Binary sensor platform for Indeklima: the House Voice connection (v4.1.1).
+# VERSION: 4.2.1
+"""Binary sensor platform for Indeklima: the House Voice connection (v4.2.1).
 
 On at the hub when the last hello to House Voice was accepted (contract v2.1, section 8.3).
 """

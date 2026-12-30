@@ -1,6 +1,22 @@
 # Indeklima - Version History
 
-## Current Version: 4.1.1
+## Current Version: 4.2.1
+
+### [4.2.1] - 2026-12-30
+
+**Type:** Patch — The House Voice test briefing text is in the translation files.
+
+- **Translations:** the test briefing text is `house_voice.test_briefing` in `translations/da.json`, `translations/en.json` and `strings.json`. The Danish sentence is no longer in `house_voice.py`. English is used if the text is missing.
+- **Tests:** `tests/test_button.py` checks the Danish and English texts.
+- **Logo:** `logo.png` is compressed without loss of quality.
+
+### [4.2.0] - 2026-12-30
+
+**Type:** Minor — One request per poll for all room cards, via a new WebSocket command.
+
+- **WebSocket:** new command `indeklima/get_rooms_data` takes `room_names` and returns each room on its own: `{"ok": true, "data": ...}` or `{"ok": false, "code": ..., "message": ...}`. One unknown room does not hide the others.
+- **Cards:** the 30-second poll sends one `get_rooms_data` request for all room cards on the page, instead of one request per card. The first load of each card is unchanged.
+- **Tests:** `tests/test_websocket.py` covers the new command, and `tests/test_button_websocket_gaps.py` expects three commands to be registered.
 
 ### [4.1.1] - 2026-12-30
 

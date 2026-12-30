@@ -396,7 +396,8 @@
     "answer_house_critical": "The indoor climate in the house is poor: {issues}.",
     "answer_house_warning_plain": "The indoor climate in the house needs attention.",
     "answer_house_critical_plain": "The indoor climate in the house is poor.",
-    "and_more": "{count} more"
+    "and_more": "{count} more",
+    "test_briefing": "This is a test briefing from Indeklima."
   },
   "system_health": {
     "info": {

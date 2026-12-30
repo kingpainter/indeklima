@@ -1,4 +1,4 @@
-# VERSION: 4.1.1
+# VERSION: 4.2.1
 """Tests for the House Voice test briefing button (v2.22.0)."""
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from homeassistant.const import EntityCategory
 from custom_components.indeklima.button import IndeklimaHouseVoiceTestBriefing
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, DOMAIN
 from custom_components.indeklima.house_voice import HvStatus, async_send_test_briefing
+from custom_components.indeklima.house_voice_verdicts import load_hv_texts
 from custom_components.indeklima.house_voice_hello import HouseVoiceHello
 
 NOW = datetime(2026, 12, 4, 20, 0)
@@ -32,11 +33,12 @@ def _hass(speakers=ONLINE, language="da"):
     return hass
 
 
-def _coordinator(registered=True, fallback=None):
+def _coordinator(registered=True, fallback=None, texts=None):
     hello = HouseVoiceHello(MagicMock(), "Indeklima")
     hello.registered = registered
     options = {CONF_HV_FALLBACK_SPEAKER: fallback} if fallback else {}
-    return SimpleNamespace(hv_hello=hello, entry=SimpleNamespace(options=options), hv_status=HvStatus())
+    hv_texts = texts if texts is not None else load_hv_texts("en")
+    return SimpleNamespace(hv_hello=hello, entry=SimpleNamespace(options=options), hv_status=HvStatus(), hv_texts=hv_texts)
 
 
 def _button(coordinator, hass):
@@ -68,7 +70,9 @@ def test_unavailable_when_there_is_no_hello_object():
 async def test_test_briefing_goes_to_the_fallback_speaker():
     hass = _hass()
     status = HvStatus()
-    outcome = await async_send_test_briefing(hass, _coordinator(fallback="media_player.kokken"), status, NOW)
+    outcome = await async_send_test_briefing(
+        hass, _coordinator(fallback="media_player.kokken", texts=load_hv_texts("da")), status, NOW
+    )
     args = hass.services.async_call.call_args.args
     assert args[:2] == ("house_voice", "push_briefing")
     assert args[2]["speakers"] == ["media_player.kokken"]
@@ -98,6 +102,14 @@ async def test_test_briefing_is_english_when_home_assistant_is_english():
     packet = hass.services.async_call.call_args.args[2]["packet"]
     assert packet["lang"] == "en"
     assert packet["items"][0]["text"] == "This is a test briefing from Indeklima."
+
+
+async def test_test_briefing_is_danish_when_home_assistant_is_danish():
+    hass = _hass(language="da")
+    await async_send_test_briefing(hass, _coordinator(texts=load_hv_texts("da")), HvStatus(), NOW)
+    packet = hass.services.async_call.call_args.args[2]["packet"]
+    assert packet["lang"] == "da"
+    assert packet["items"][0]["text"] == "Dette er en testbriefing fra Indeklima."
 
 
 async def test_nothing_is_sent_when_not_connected():
