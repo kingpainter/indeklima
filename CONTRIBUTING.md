@@ -16,8 +16,8 @@ Thank you for considering contributing to Indeklima! 🎉
 ## 💻 Development Setup
 
 ### Requirements
-- Home Assistant 2024.1.0+
-- Python 3.11+
+- Home Assistant 2026.11.3 (the version CI uses)
+- Python 3.14 (the version CI uses)
 - A test Home Assistant installation
 
 ### Local Development

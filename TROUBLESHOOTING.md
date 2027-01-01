@@ -1,6 +1,6 @@
 # 🔧 Indeklima Troubleshooting Guide
 
-Complete troubleshooting guide for Indeklima v2.19.1
+Complete troubleshooting guide for Indeklima v4.5.6
 
 ---
 
@@ -8,7 +8,7 @@ Complete troubleshooting guide for Indeklima v2.19.1
 
 Before diving into specific issues, run through this quick checklist:
 
-- [ ] Integration version is 2.19.1 or newer (check Settings → Devices & services → Indeklima)
+- [ ] Integration version is 4.5.6 or newer (check Settings → Devices & services → Indeklima)
 - [ ] Home Assistant is up to date (check Settings → System → Updates)
 - [ ] All underlying sensors are working (check Developer Tools → States)
 - [ ] No errors in logs (Settings → System → Logs, filter "indeklima")
@@ -186,7 +186,7 @@ template:
    Find: sensor.indeklima_hub_air_circulation
    Check attributes:
      internal_doors_open: 0  ← Should be > 0 if doors are open
-     rooms_with_open_doors: "None"  ← Should list rooms
+     rooms_with_open_doors: "none"  ← Should list rooms
    ```
 
 **Solutions:**
@@ -327,7 +327,7 @@ ELSE:
    ```
 
 3. **Check if room has any sensors:**
-   - Every room gets a status, status text, mold risk and dehumidifier recommendation sensor
+   - Every room gets a status, status text and mold risk sensor
    - Add a sensor type (temperature, humidity, CO2, pressure, PM) to get its metric sensor
 
 **Solutions:**
@@ -364,99 +364,28 @@ Look for: "Failed to setup", "Error", room name
 
 ---
 
-### 6. Automations Not Triggering
+### 6. Daily Summary Notification Is Missing
 
-**Symptom:** Blueprint automation created but no notifications
+**Symptom:** No daily summary at 20:00
 
 **Diagnostic Steps:**
 
-1. **Verify automation is enabled:**
+1. **Check the option:**
    ```
-   Settings → Automations & Scenes
-   Find your automation
-   Check: No warning icons
-   Toggle should be ON (blue)
+   Settings → Devices & services → Indeklima → Configure
+   Daily summary notification → "Daily summary at 20:00" must be on
    ```
-
-2. **Check automation configuration:**
+2. **Look in the right place:** the summary is a Home Assistant notification, shown in the bell icon in the sidebar. It is not sent to the phone. Indeklima does not use a blueprint or a notify service for it.
+3. **Check the logs:**
    ```
-   Edit automation
-   Verify:
-   - Room Sensor: Correct sensor selected
-   - Notification Service: Valid service (e.g., notify.mobile_app_phone)
-   - Time window: Current time is within range
-   - Severity threshold: Matches current room status
-   ```
-
-3. **Check the blueprint cooldown:**
-   ```
-   Developer Tools → States
-   Find: sensor.indeklima_[room]_status
-   Attributes → hv_status and hv_text (Indeklima no longer sets last_notified)
-   
-   If recently notified:
-   - The blueprint's own cooldown prevents a new notification
-   - Check the cooldown timer in the blueprint settings
-   ```
-
-4. **Review automation traces:**
-   ```
-   Automation → Your automation → Traces tab
-   See exactly what happened:
-   - Did trigger fire?
-   - Did conditions pass?
-   - What failed?
+   Settings → System → Logs
+   Filter: "indeklima"
    ```
 
 **Solutions:**
 
-**Enable automation:**
-```
-Settings → Automations & Scenes
-Find automation
-Toggle ON
-```
-
-**Fix configuration issues:**
-
-**Wrong sensor:**
-```
-Edit automation
-Room Sensor field
-Should be: sensor.indeklima_[room_id]_status
-Example: sensor.indeklima_living_room_status
-Not: sensor.living_room_temperature
-```
-
-**Wrong notification service:**
-```
-Verify service exists:
-Developer Tools → Services
-Search for your notify service
-Test it manually
-```
-
-**Time window too narrow:**
-```
-Edit automation
-Aktiv Fra: 09:00 (or earlier)
-Aktiv Til: 21:00 (or later)
-```
-
-**Cooldown too long:**
-```
-Edit automation
-Cooldown Timer: 2 hours (or less)
-Or set a shorter cooldown timer in the blueprint.
-```
-
-**Test automation manually:**
-```
-Edit automation
-Click "Run Actions" (top right)
-Should trigger immediately if conditions met
-Check phone for notification
-```
+- Turn the option on and save.
+- To have the summary spoken, turn on the house status switch on the hub, or use an Alexa routine that turns it on. See the House Voice section.
 
 ---
 
@@ -465,8 +394,8 @@ Check phone for notification
 **Symptom:** Multiple "Indeklima" integrations or duplicate room devices
 
 **Cause:** 
-- Bug in v2.3.0 (encoding issue)
-- Manual addition of same integration twice
+- The integration was added twice
+- An earlier release (2.3.0) had a bug that created duplicates. It is fixed.
 
 **Solutions:**
 
@@ -499,7 +428,7 @@ Check phone for notification
    Or Settings → Clear browsing data
    ```
 
-5. **Re-add integration (with v2.3.1+):**
+5. **Re-add integration:**
    ```
    Settings → Integrations → Add Integration
    Search: Indeklima
@@ -508,8 +437,7 @@ Check phone for notification
 
 **Prevention:**
 - Always use the latest version
-- Never downgrade to v2.3.0
-- Only add integration once
+- Only add the integration once
 
 ---
 
@@ -539,6 +467,8 @@ Check phone for notification
    CO2 excess:          0-30 points
    VOC excess:          0-20 points
    Formaldehyde excess: 0-20 points
+   PM2.5 excess:        0-15 points
+   PM10 excess:         0-10 points
    Total:              0-100 points
    
    One bad value can spike the score!
@@ -754,7 +684,6 @@ See all sensors and their data
 Or use a template:
 ```yaml
 # Developer Tools → Template
-{{ state_attr('sensor.indeklima_hub_severity_score', 'attribution') }}
 {{ states.sensor | selectattr('entity_id', 'search', 'indeklima') | list }}
 ```
 
@@ -851,6 +780,6 @@ Avoid issues before they happen:
 
 ---
 
-**Last Updated:** 2025-01-18 (v2.3.2)
+**Last Updated:** 2027-01-01 (v4.5.6)
 
 **Need more help?** See [README.md](README.md) or open an issue on GitHub!

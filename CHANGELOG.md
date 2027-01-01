@@ -1,6 +1,16 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.5
+## Current Version: 4.5.6
+
+### [4.5.6] - 2027-01-01
+### Changed
+- Removed the blueprint and the python script for `last_notified`. They have not worked since 2.9.9.
+- Moved `CHANGELOG_v2_19_0.md` to `docs/UPGRADE_HISTORY/` and added it to the index.
+- Removed `DOCUMENTATION_IMPROVEMENTS.md` and `MIGRATION_SUMMARY.md`, which were work logs from 2.3.x.
+- `TROUBLESHOOTING.md`: the daily summary section replaces the blueprint section.
+### Fixed
+- Version references in `HA_COMPLIANCE.md`, `TROUBLESHOOTING.md`, `quality_scale.yaml` and the panel file match the release.
+- `CONTRIBUTING.md` lists the Home Assistant and Python versions that CI uses.
 
 ### [4.5.5] - 2027-01-01
 ### Fixed
@@ -330,7 +340,7 @@
 - **Not in this release:** `ok` items, speech for sensor faults, and retries of dropped packets.
 - **Not yet verified in Home Assistant:** the response shape of `house_voice.push_briefing`, and a live test with `HV_DRY_RUN = False`.
 
-Full changelog: [`CHANGELOG_v2_19_0.md`](docs/CHANGELOG_v2_19_0.md)
+Full changelog: [`CHANGELOG_v2_19_0.md`](docs/UPGRADE_HISTORY/CHANGELOG_v2_19_0.md)
 
 ### [2.18.1] - 2026-12-01
 

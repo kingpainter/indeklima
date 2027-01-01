@@ -5,6 +5,7 @@ The short version history for current releases is in [`CHANGELOG.md`](../../CHAN
 
 | Version | Date | File | Summary |
 |---|---|---|---|
+| 2.19.0 | 2026-12-01 | [CHANGELOG_v2_19_0.md](CHANGELOG_v2_19_0.md) | House Voice briefings and status sentences |
 | 2.3.1 | - | [UPGRADE_v2_3_1.md](UPGRADE_v2_3_1.md) | Upgrade guide from 2.2.0 to 2.3.1 |
 | 2.3.2 | 2025-01-18 | [CHANGELOG_v2_3_2.md](CHANGELOG_v2_3_2.md) | Changelog entry for 2.3.2 |
 | 2.0.0 | - | [UPGRADE_v2.0.0.md](UPGRADE_v2.0.0.md) | Upgrade guide for 2.0 |

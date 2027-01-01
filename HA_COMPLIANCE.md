@@ -1,14 +1,14 @@
 # Home Assistant Compliance — Indeklima
 
-**Version:** 2.19.1  
+**Version:** 4.5.6  
 **Quality Scale:** Gold (declared in manifest.json); every rule in quality_scale.yaml is done or exempt  
-**Last Updated:** 2026-12-01
+**Last Updated:** 2027-01-01
 
 ---
 
 ## Integration Quality Scale — Bronze, Silver and Gold
 
-`quality_scale.yaml` is the source of truth. Gold: 17 of 21 rules done, 4 exempt, 0 todo. Bronze: all done. Silver: all done (test-coverage 97 % with pytest --cov). Platinum rules in the file: strict-typing done (mypy --strict is clean), 2 exempt.
+`quality_scale.yaml` is the source of truth. quality_scale.yaml (01-01-2027): 42 rules done, 12 exempt, 0 todo. Test coverage in CI is 98 %. Platinum rules in the file: strict-typing done (mypy --strict is clean), 2 exempt.
 
 Based on: https://developers.home-assistant.io/docs/integration_quality_scale_index/
 

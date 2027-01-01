@@ -1,7 +1,7 @@
 # Quality scale tracking for Indeklima (target: Platinum)
 # Status values: done | todo | exempt
 # Reference: https://developers.home-assistant.io/docs/core/integration-quality-scale/rules
-# Version: 2.19.1
+# Version: 4.5.6
 # Last reviewed against code: 2026-12-01
 
 rules:
