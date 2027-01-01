@@ -141,9 +141,9 @@ class CoordinatorControl(CoordinatorCalculations):
         switch_entity = room.get(CONF_DEHUMIDIFIER)
         room_name: str = room.get("name", "")
 
-        state = self._dehumidifier_state.setdefault(room_name, {"mode": DEHUM_MODE_OFF, "unsub_timer": None})
-        if state.get("unsub_timer"):
-            state["unsub_timer"]()
+        dehum_state = self._dehumidifier_state.setdefault(room_name, {"mode": DEHUM_MODE_OFF, "unsub_timer": None})
+        if dehum_state.get("unsub_timer"):
+            dehum_state["unsub_timer"]()
 
         if switch_entity:
             state = self.hass.states.get(switch_entity)
@@ -153,8 +153,8 @@ class CoordinatorControl(CoordinatorCalculations):
                     domain, "turn_off", {"entity_id": switch_entity}, blocking=False
                 )
 
-        state["mode"] = DEHUM_MODE_OFF
-        state["unsub_timer"] = None
+        dehum_state["mode"] = DEHUM_MODE_OFF
+        dehum_state["unsub_timer"] = None
         self._async_set_led(room, DEHUM_MODE_OFF)
 
     def _maybe_auto_control_pm_filter(self, room: dict[str, Any], room_data: dict[str, Any]) -> None:
