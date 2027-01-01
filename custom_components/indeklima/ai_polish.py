@@ -1,4 +1,4 @@
-# VERSION: 4.5.4
+# VERSION: 4.5.5
 """Optional AI polish of House Voice texts.
 
 Off unless the user picks an ai_task entity in the options flow. The AI only rewrites the wording.

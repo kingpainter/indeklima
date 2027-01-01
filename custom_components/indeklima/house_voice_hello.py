@@ -1,4 +1,4 @@
-# VERSION: 4.5.4
+# VERSION: 4.5.5
 """Hello to House Voice (contract v2.1, sections 3.2, 8.3 and 10).
 
 Indeklima says hello to House Voice on startup and then every `interval` seconds,
@@ -55,6 +55,9 @@ class HouseVoiceHello:
         self._stopped = False
         self._contract_refused = False
         self._waiting_logged = False
+        # Contract 8.3 step 4: the timestamp and rules from the last accepted answer
+        self.answer_timestamp: str | None = None
+        self.answer_rules: dict[str, Any] | None = None
 
     @property
     def registered(self) -> bool:
@@ -203,6 +206,8 @@ class HouseVoiceHello:
 
         if isinstance(response, dict) and response.get("accepted") is True:
             self.registered = True
+            self.answer_timestamp = response.get("timestamp")
+            self.answer_rules = response.get("rules")
             self._schedule(self.interval())
             return
 

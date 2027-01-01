@@ -37,7 +37,7 @@ export class IndeklimaTabletCard extends IndeklimaCardBase {
           <div class="score-badge" style="background:${color}1a;color:${color};">
             <span class="bdot" style="background:${color}"></span>${statusLabel(status)}
           </div>
-          <div class="score-subs">${d.room_count} ${_tr("rooms_short", "rooms")} · ${ICONS.WINDOW} ${d.open_windows_count} ${_tr("open_short", "open")}</div>
+          <div class="score-subs">${d.room_count} ${_tr("rooms_short", "rooms")} · ${ICONS.WINDOW} ${d.open_windows_count ?? 0} ${_tr("open_short", "open")}</div>
         </div>
       </div>
 

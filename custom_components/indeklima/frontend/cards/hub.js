@@ -192,7 +192,7 @@ export class IndeklimaHubCard extends IndeklimaCardBase {
                   ${statusLabel(status)}
                 </div>
                 <div class="status-title">${d.room_count} ${_tr("rooms_monitored", "rooms monitored")}</div>
-                <div class="status-sub">${ICONS.WINDOW} ${d.open_windows_count} ${_tr("open_windows_short", "open windows")}</div>
+                <div class="status-sub">${ICONS.WINDOW} ${d.open_windows_count ?? 0} ${_tr("open_windows_short", "open windows")}</div>
               </div>
             </div>
             <div class="hub-sev-wrap">

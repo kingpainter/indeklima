@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.4
+## Current Version: 4.5.5
+
+### [4.5.5] - 2027-01-01
+### Fixed
+- The hub and tablet cards show 0 open windows instead of "undefined" when the count is missing.
+### Added
+- An accepted House Voice hello stores the timestamp and rules from the answer (contract 8.3).
+- Removing the integration tells House Voice with `unregister_integration` (contract 3.2). A failure does not block the removal.
 
 ### [4.5.4] - 2027-01-01
 ### Changed

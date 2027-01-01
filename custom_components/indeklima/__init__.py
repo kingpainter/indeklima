@@ -1,7 +1,7 @@
-# VERSION: 4.5.4
+# VERSION: 4.5.5
 """Indeklima integration for Home Assistant.
 
-Version: 4.5.4
+Version: 4.5.5
 """
 from __future__ import annotations
 
@@ -9,13 +9,15 @@ import logging
 from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from .summary import async_schedule_daily_summary
 from .const import normalize_room_id, get_room_id, DOMAIN, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, SCAN_INTERVAL, __version__
 from .panel import async_register_panel, async_unregister_panel, async_unregister_cards_resource
 from .websocket import async_register_websocket_commands
-from .house_voice_hello import HouseVoiceHello
+from .house_voice_hello import HV_DOMAIN, HouseVoiceHello
 from .update import CoordinatorUpdate
 
 from .readings import VOC_PPB_TO_MG_M3, _UG_M3_UNITS  # noqa: F401 (re-export for tests)
@@ -173,6 +175,21 @@ async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SWITCH]
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Tell House Voice that this integration is removed on purpose (contract 3.2).
+
+    A failure here must never block the removal.
+    """
+    if not hass.services.has_service(HV_DOMAIN, "unregister_integration"):
+        return
+    try:
+        await hass.services.async_call(
+            HV_DOMAIN, "unregister_integration", {"domain": DOMAIN}, blocking=True, return_response=True
+        )
+    except (HomeAssistantError, vol.Invalid) as err:
+        _LOGGER.warning("Could not unregister from House Voice: %s", err)
 
 class IndeklimaDataCoordinator(CoordinatorUpdate):
     """Class to manage fetching Indeklima data."""
