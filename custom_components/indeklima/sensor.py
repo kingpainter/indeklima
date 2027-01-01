@@ -1,7 +1,7 @@
-# VERSION: 4.4.1
+# VERSION: 4.5.0
 """Sensor platform for Indeklima integration.
 
-Version: 4.4.1
+Version: 4.5.0
 """
 from __future__ import annotations
 
@@ -251,6 +251,22 @@ class IndeklimaSpeechSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{entry.entry_id}_room_{room_id}")},
             )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """For a room: the cause phrases behind its status, worst first, for the AI assistant to read.
+
+        The attribute only reports what the status already says. It does not change the sentence
+        or the status. The house sensor has no attribute.
+        """
+        if self._room_name is None:
+            return None
+        coordinator = self.coordinator
+        room_data = (coordinator.data or {}).get("rooms", {}).get(self._room_name)
+        if room_data is None:
+            return {"causes": []}
+        room = next((r for r in coordinator.rooms if r.get("name") == self._room_name), {})
+        return {"causes": _room_causes(coordinator, room, room_data, coordinator.hv_texts)}
 
     @property
     def native_value(self) -> str:

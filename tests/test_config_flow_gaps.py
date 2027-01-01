@@ -1,4 +1,4 @@
-# VERSION: 4.4.1
+# VERSION: 4.5.0
 """Coverage tests for config_flow.py: the House Voice speaker check, the first
 room step of the config flow, the room schema defaults, the options menu and
 the room add/edit branches for speakers, areas, sensors and devices."""

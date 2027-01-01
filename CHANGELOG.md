@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 4.4.1
+## Current Version: 4.5.0
+
+### [4.5.0] - 2027-01-01
+
+**Type:** Minor — causes for the AI assistant.
+
+- **Causes attribute:** Each room status text sensor has a `causes` attribute with the cause phrases behind its status, worst first. It only reports what the status already says. The sentence and the status do not change. The house sensor has no attribute.
+- **Assistant scope:** The room status text sensors are the only sensors the AI assistant should be allowed to read. Expose them to the assistant in Home Assistant, and nothing that can control a device.
 
 ### [4.4.1] - 2027-01-01
 
