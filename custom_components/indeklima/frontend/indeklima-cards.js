@@ -108,7 +108,7 @@ if (!window.customCards.find(c => c.type === "indeklima-room-card")) {
 if (!window.customCards.find(c => c.type === "indeklima-hub-card")) {
   window.customCards.push({
     type:        "indeklima-hub-card",
-    name:        "Indeklima - Hus overblik (mobil)",
+    name:        "Indeklima - Home overview (mobile)",
     description: "Komplet hus-overblik optimeret til mobil og portrait",
     preview:     true,
     documentationURL: "https://github.com/kingpainter/indeklima",
@@ -118,7 +118,7 @@ if (!window.customCards.find(c => c.type === "indeklima-hub-card")) {
 if (!window.customCards.find(c => c.type === "indeklima-tablet-card")) {
   window.customCards.push({
     type:        "indeklima-tablet-card",
-    name:        "Indeklima - Hus overblik (tablet/landscape)",
+    name:        "Indeklima - Home overview (tablet/landscape)",
     description: "3-kolonne landscape-layout til tablet og desktop",
     preview:     true,
     documentationURL: "https://github.com/kingpainter/indeklima",
