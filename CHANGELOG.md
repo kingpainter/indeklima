@@ -1,6 +1,11 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.1
+## Current Version: 4.5.2
+
+### [4.5.2] - 2027-01-01
+### Fixed
+- The House Voice push, test briefing and hello calls now catch only Home Assistant service errors and schema errors, not every exception. Other errors are no longer hidden in these three calls.
+- Tests for these calls raise `HomeAssistantError` instead of `RuntimeError`.
 
 ### [4.5.1] - 2027-01-01
 ### Fixed

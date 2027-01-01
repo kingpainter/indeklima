@@ -1,4 +1,4 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """Translation files must stay in sync with strings.json (Home Assistant rules)."""
 
 import json

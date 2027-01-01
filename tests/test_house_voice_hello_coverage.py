@@ -1,10 +1,11 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """Coverage tests for house_voice_hello.py: stop, interval handling, the timer
 callback, contract refusal, a missing register service and failed hellos."""
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from homeassistant.exceptions import HomeAssistantError
 from custom_components.indeklima.house_voice_hello import (
     HV_DEFAULT_INTERVAL,
     HV_MAX_INTERVAL,
@@ -177,7 +178,7 @@ async def test_missing_register_service_marks_unregistered():
 
 async def test_failed_hello_is_logged_and_does_not_raise():
     hass = _hass(_ready())
-    hass.services.async_call = AsyncMock(side_effect=RuntimeError("boom"))
+    hass.services.async_call = AsyncMock(side_effect=HomeAssistantError("boom"))
     hello = _hello(hass)
     hello.registered = True
 

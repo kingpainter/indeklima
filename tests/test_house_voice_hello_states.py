@@ -1,10 +1,11 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """House Voice hello on state changes (plan B6, contract sections 8.3 and 8.5)."""
 from __future__ import annotations
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from homeassistant.exceptions import HomeAssistantError
 from custom_components.indeklima.house_voice_hello import HouseVoiceHello
 
 LATER = "custom_components.indeklima.house_voice_hello.async_call_later"
@@ -85,7 +86,7 @@ async def test_refused_hello_is_not_registered_and_is_tried_at_the_next_interval
 @patch(LATER)
 async def test_failed_hello_stops_the_timer_and_does_not_register(later):
     hass = _hass()
-    hass.services.async_call = AsyncMock(side_effect=RuntimeError("boom"))
+    hass.services.async_call = AsyncMock(side_effect=HomeAssistantError("boom"))
     hello = HouseVoiceHello(hass, "Indeklima")
     await hello.async_hello()
     assert hello.registered is False

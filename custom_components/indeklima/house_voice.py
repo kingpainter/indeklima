@@ -1,4 +1,4 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -17,7 +17,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 
 from .ai_polish import async_polish_texts
 from .const import (
@@ -656,7 +658,7 @@ async def async_send_briefing(
                 blocking=True,
                 return_response=True,
             )
-        except Exception as err:  # noqa: BLE001 -- a failed push must not break the sensor update
+        except (HomeAssistantError, vol.Invalid) as err:  # a failed push must not break the sensor update
             _restore_memory(memory, snapshot)
             status.last_error = str(err)
             _LOGGER.error("House Voice push failed: %s", err)
@@ -738,7 +740,7 @@ async def async_send_test_briefing(
             blocking=True,
             return_response=True,
         )
-    except Exception as err:  # noqa: BLE001 -- a failed test must not break Home Assistant
+    except (HomeAssistantError, vol.Invalid) as err:  # a failed test must not break Home Assistant
         status.last_error = str(err)
         _LOGGER.error("House Voice test briefing failed: %s", err)
         return f"failed: {err}"

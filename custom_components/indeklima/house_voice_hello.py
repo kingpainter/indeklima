@@ -1,4 +1,4 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """Hello to House Voice (contract v2.1, sections 3.2, 8.3 and 10).
 
 Indeklima says hello to House Voice on startup and then every `interval` seconds,
@@ -16,7 +16,9 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
 from .const import DOMAIN, __version__
@@ -193,7 +195,7 @@ class HouseVoiceHello:
                 blocking=True,
                 return_response=True,
             )
-        except Exception as err:  # noqa: BLE001 -- a failed hello must not break the sensor update
+        except (HomeAssistantError, vol.Invalid) as err:  # a failed hello must not break the sensor update
             # Section 8.3 step 6: stop the timer and wait for the sensor to change
             self.registered = False
             _LOGGER.error("House Voice hello failed: %s", err)

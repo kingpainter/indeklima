@@ -1,4 +1,4 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """House Voice send path: async_send_briefing branches that the contract checks and push result handling."""
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from homeassistant.exceptions import HomeAssistantError
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, STATUS_GOOD
 from custom_components.indeklima.house_voice import (
     HV_ALARM,
@@ -100,7 +101,7 @@ async def test_successful_push_sends_packet_and_counts_result():
 
 
 async def test_push_exception_is_recorded_not_raised():
-    hass = _hass(side_effect=RuntimeError("house voice down"))
+    hass = _hass(side_effect=HomeAssistantError("house voice down"))
     status = await _send(hass, VALID)
     assert status.last_error == "house voice down"
     assert status.results == {}

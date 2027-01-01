@@ -1,4 +1,4 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """House Voice contract v2.3: dry_run in the push, the dry_run result and unknown_speaker (sections 3.3 and 5)."""
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from homeassistant.exceptions import HomeAssistantError
 from custom_components.indeklima import house_voice
 from custom_components.indeklima.const import CONF_HV_FALLBACK_SPEAKER, STATUS_GOOD
 from custom_components.indeklima.house_voice import (
@@ -225,7 +226,7 @@ async def test_dry_run_mode_attribute_is_recorded(monkeypatch: pytest.MonkeyPatc
 
 async def test_failed_push_is_tried_again_in_the_next_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
     _real_decisions(monkeypatch)
-    hass = _hass(side_effect=[RuntimeError("house voice down"), {"result": "spoken"}])
+    hass = _hass(side_effect=[HomeAssistantError("house voice down"), {"result": "spoken"}])
     memory = HvMemory()
     await async_send_briefing(hass, _coordinator(), memory, HvStatus(), NOW)
     assert "Stue" not in memory.fingerprints

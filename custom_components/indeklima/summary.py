@@ -1,4 +1,4 @@
-# VERSION: 4.5.1
+# VERSION: 4.5.2
 """Daily summary: one line per room, sent as a Home Assistant notification at 20:00.
 
 The lines are the same status sentences as the status sensors, worst room first. The notification is
@@ -10,9 +10,11 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_time_change
 
 from .ai_polish import async_polish_texts
@@ -115,7 +117,7 @@ async def async_send_house_status(hass: HomeAssistant, coordinator: Any, status:
         payload["dry_run"] = True
     try:
         response = await hass.services.async_call(HV_DOMAIN, HV_SERVICE, payload, blocking=True, return_response=True)
-    except Exception as err:  # noqa: BLE001 -- a failed push must not break Home Assistant
+    except (HomeAssistantError, vol.Invalid) as err:  # a failed push must not break Home Assistant
         status.last_error = str(err)
         return f"failed: {err}"
     _record_result(status, response, now)
