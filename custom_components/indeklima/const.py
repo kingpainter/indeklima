@@ -1,13 +1,13 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Constants for Indeklima integration.
 
-Version: 4.5.6
+Version: 4.5.7
 """
 from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "4.5.6"
+__version__ = "4.5.7"
 
 DOMAIN: Final = "indeklima"
 
@@ -365,3 +365,8 @@ def get_room_id(room: dict[str, Any]) -> str:
     back to the normalized name, which the migration in async_setup_entry stores.
     """
     return room.get(CONF_ROOM_ID) or normalize_room_id(room.get("name"))
+
+
+def room_id_taken(rooms: list[dict[str, Any]], room_id: str) -> bool:
+    """True when a configured room already has this ID. Two rooms with one ID share device and entity IDs."""
+    return any(get_room_id(room) == room_id for room in rooms)

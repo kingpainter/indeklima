@@ -1,7 +1,7 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Indeklima integration for Home Assistant.
 
-Version: 4.5.6
+Version: 4.5.7
 """
 from __future__ import annotations
 
@@ -169,9 +169,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload config entry."""
-    await async_unload_entry(hass, entry)
-    await async_setup_entry(hass, entry)
+    """Reload the config entry through HA.
+
+    HA runs the on_unload callbacks (daily summary, update listener) only when it unloads the
+    entry itself. Calling unload and setup directly registered them again on every save.
+    """
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SWITCH]

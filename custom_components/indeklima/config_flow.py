@@ -1,4 +1,4 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Config flow for Indeklima."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers import entity_registry as er
-from .const import DOMAIN, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, CONF_ROOM_SPEAKER, CONF_ROOM_PIR, normalize_room_id, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_PM2_5_MAX, CONF_PM10_0_MAX, CONF_MOLD_SENSORS, CONF_WINDOW_SENSORS, CONF_WINDOW_ENTITY, CONF_WINDOW_IS_OUTDOOR, CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_DEHUMIDIFIER_ON_DURATION, CONF_PM_FILTER_ON_DURATION, CONF_ROOM_LED_CRITICAL_SEVERITY, CONF_QUIET_HOURS_START, CONF_QUIET_HOURS_END, CONF_ROOM_QUIET_HOURS_START, CONF_ROOM_QUIET_HOURS_END, DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, CONF_WEATHER_ENTITY, CONF_HUMIDITY_SUMMER_MAX, CONF_HUMIDITY_WINTER_MAX, CONF_CO2_MAX, CONF_VOC_MAX, CONF_FORMALDEHYDE_MAX, DEFAULT_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_WINTER_MAX, DEFAULT_CO2_MAX, DEFAULT_VOC_MAX, DEFAULT_FORMALDEHYDE_MAX, DEFAULT_PM2_5_MAX, DEFAULT_PM10_0_MAX
+from .const import DOMAIN, room_id_taken, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, CONF_ROOM_SPEAKER, CONF_ROOM_PIR, normalize_room_id, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_PM2_5_MAX, CONF_PM10_0_MAX, CONF_MOLD_SENSORS, CONF_WINDOW_SENSORS, CONF_WINDOW_ENTITY, CONF_WINDOW_IS_OUTDOOR, CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_DEHUMIDIFIER_ON_DURATION, CONF_PM_FILTER_ON_DURATION, CONF_ROOM_LED_CRITICAL_SEVERITY, CONF_QUIET_HOURS_START, CONF_QUIET_HOURS_END, CONF_ROOM_QUIET_HOURS_START, CONF_ROOM_QUIET_HOURS_END, DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, CONF_WEATHER_ENTITY, CONF_HUMIDITY_SUMMER_MAX, CONF_HUMIDITY_WINTER_MAX, CONF_CO2_MAX, CONF_VOC_MAX, CONF_FORMALDEHYDE_MAX, DEFAULT_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_WINTER_MAX, DEFAULT_CO2_MAX, DEFAULT_VOC_MAX, DEFAULT_FORMALDEHYDE_MAX, DEFAULT_PM2_5_MAX, DEFAULT_PM10_0_MAX
 from .options_flow import IndeklimaOptionsFlow, _speaker_needed  # noqa: F401 (re-export for tests)
 from .schemas import get_room_schema
 
@@ -111,8 +111,15 @@ class IndeklimaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.ConfigFlowResult:
         """Configure a room - step 1: basic info."""
         if user_input is not None:
+            room_id = normalize_room_id(user_input["name"])
+            if room_id_taken(self.rooms, room_id):
+                return self.async_show_form(
+                    step_id="room_config",
+                    data_schema=self._get_room_schema(user_input),
+                    errors={"base": "room_exists"},
+                )
             self._temp_room_config = {"name": user_input["name"]}
-            self._temp_room_config[CONF_ROOM_ID] = normalize_room_id(user_input["name"])
+            self._temp_room_config[CONF_ROOM_ID] = room_id
             if area := user_input.get(CONF_ROOM_AREA_ID):
                 self._temp_room_config[CONF_ROOM_AREA_ID] = area
             

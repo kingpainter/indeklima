@@ -66,7 +66,8 @@
       }
     },
     "error": {
-      "no_rooms": "You must add at least one room before saving"
+      "no_rooms": "You must add at least one room before saving",
+      "room_exists": "The room's name is already used by another room. Choose another name."
     },
     "abort": {
       "already_configured": "Indeklima is already configured"
@@ -74,7 +75,8 @@
   },
   "options": {
     "error": {
-      "speaker_required": "The room's area has more than one speaker. Choose the speaker to use for this room."
+      "speaker_required": "The room's area has more than one speaker. Choose the speaker to use for this room.",
+      "room_exists": "The room's name is already used by another room. Choose another name."
     },
     "step": {
       "init": {

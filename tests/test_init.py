@@ -1,4 +1,4 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Tests for IndeklimaDataCoordinator in __init__.py."""
 from __future__ import annotations
 
@@ -468,12 +468,10 @@ class TestAsyncUnloadEntry:
 
 class TestAsyncReloadEntry:
     @pytest.mark.asyncio
-    async def test_reload_calls_unload_then_setup(self, mock_hass, mock_entry):
+    async def test_reload_asks_hass_to_reload_the_entry(self, mock_hass, mock_entry):
         from custom_components.indeklima import async_reload_entry
 
-        with patch("custom_components.indeklima.async_unload_entry", new_callable=AsyncMock) as mock_unload, \
-             patch("custom_components.indeklima.async_setup_entry", new_callable=AsyncMock) as mock_setup:
-            await async_reload_entry(mock_hass, mock_entry)
+        mock_hass.config_entries.async_reload = AsyncMock()
+        await async_reload_entry(mock_hass, mock_entry)
 
-        mock_unload.assert_awaited_once_with(mock_hass, mock_entry)
-        mock_setup.assert_awaited_once_with(mock_hass, mock_entry)
+        mock_hass.config_entries.async_reload.assert_awaited_once_with(mock_entry.entry_id)

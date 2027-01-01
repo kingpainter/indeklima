@@ -1,6 +1,6 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 # File Name: panel.py
-# Version: 4.5.6
+# Version: 4.5.7
 # Description: Panel and Lovelace card registration for Indeklima.
 #              Registers the sidebar panel (admin only) and the custom Lovelace
 #              card as static HTTP paths.
@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import logging
 
@@ -72,12 +73,12 @@ async def async_register_panel(hass: HomeAssistant) -> None:
     static_paths = [StaticPathConfig(PANEL_URL, panel_file, cache_headers=False)]
     if os.path.exists(cards_file):
         static_paths.append(StaticPathConfig(CARDS_URL, cards_file, cache_headers=False))
-    if os.path.isfile(logo_file):
-        static_paths.append(StaticPathConfig(LOGO_URL, logo_file, cache_headers=False))
-        _LOGGER.info("Logo static path registered: %s", LOGO_URL)
         _LOGGER.info("Cards static path registered: %s → %s", CARDS_URL, cards_file)
     else:
         _LOGGER.warning("Cards JS file not found: %s", cards_file)
+    if os.path.isfile(logo_file):
+        static_paths.append(StaticPathConfig(LOGO_URL, logo_file, cache_headers=False))
+        _LOGGER.info("Logo static path registered: %s", LOGO_URL)
 
     # Shared icon definitions, imported by the panel and cards as an ES module
     icons_file = os.path.join(frontend_dir, ICONS_FILENAME)
@@ -136,7 +137,6 @@ async def _async_register_lovelace_resource(
     url_base: str,
 ) -> None:
     """Add or update the cards JS as a Lovelace resource."""
-    import asyncio
     try:
         resources = hass.data.get("lovelace_resources")
 

@@ -1,6 +1,20 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.6
+## Current Version: 4.5.7
+
+### [4.5.7] - 2027-01-01
+### Fixed
+- Saving the options reloads the entry through Home Assistant. Before, the daily summary and the update listener were registered again on every save.
+- House Voice briefings read the end of quiet hours in local time. It was read as UTC, so briefings waited 1 hour too long in winter and 2 hours too long in summer.
+- Quiet hours work for daytime windows (for example 09 to 17). Before, a daytime window was quiet all day. Equal start and end now means no quiet hours.
+- The dehumidifier state keeps the LED alarm state when the dehumidifier starts or stops. The red LED blink no longer runs on after the alarm.
+- Adding a room whose ID is already used by another room shows an error. Before, both rooms shared device and entity IDs.
+- The panel logs the cards and logo static paths correctly, and the cards warning only appears when the cards file is missing.
+- The WebSocket log lists the 3 commands it registers.
+- The Danish translation has the critical state for the mold risk sensor.
+### Changed
+- The options flow reads the House Voice state entity from its constant.
+- The PM filter auto-control has no dead branch. The comment is corrected.
 
 ### [4.5.6] - 2027-01-01
 ### Changed

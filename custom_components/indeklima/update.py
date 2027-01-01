@@ -1,7 +1,7 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Coordinator layer: periodic update and per-room processing.
 
-Version: 4.5.6
+Version: 4.5.7
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ class CoordinatorUpdate(CoordinatorControl):
             result = await self._async_do_update()
             # Speech runs in the background so a slow House Voice never delays the sensor update
             self.hass.async_create_task(
-                async_send_briefing(self.hass, self, self.hv_memory, self.hv_status, dt_util.utcnow())
+                async_send_briefing(self.hass, self, self.hv_memory, self.hv_status, dt_util.now())
             )
             # Clear coordinator-failed issue on successful update
             clear_coordinator_failed_issue(self.hass, self.entry.entry_id)

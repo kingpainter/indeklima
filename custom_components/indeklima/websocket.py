@@ -1,6 +1,6 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 # File Name: websocket.py
-# Version: 4.5.6
+# Version: 4.5.7
 # Description: WebSocket API for the Indeklima panel.
 #              Exposes coordinator data to the frontend panel via HA WebSocket API.
 # Last Updated: 2026-12-01
@@ -30,7 +30,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_get_climate_data)
     websocket_api.async_register_command(hass, ws_get_room_data)
     websocket_api.async_register_command(hass, ws_get_rooms_data)
-    _LOGGER.info("Indeklima WebSocket API registered (2 commands)")
+    _LOGGER.info("Indeklima WebSocket API registered (3 commands)")
 
 
 def _get_coordinator(hass: HomeAssistant) -> IndeklimaDataCoordinator | None:

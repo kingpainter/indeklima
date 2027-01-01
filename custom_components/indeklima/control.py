@@ -1,7 +1,7 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Coordinator layer: dehumidifier, PM filter, buttons and LED.
 
-Version: 4.5.6
+Version: 4.5.7
 """
 
 from __future__ import annotations
@@ -114,10 +114,11 @@ class CoordinatorControl(CoordinatorCalculations):
             domain, "turn_on", {"entity_id": switch_entity}, blocking=False
         )
 
-        # Cancel any existing timer before starting a new one
-        existing = self._dehumidifier_state.get(room_name, {})
-        if existing.get("unsub_timer"):
-            existing["unsub_timer"]()
+        # Cancel any existing timer before starting a new one. The state is updated in place:
+        # the LED alarm keys in it belong to the blink logic and must survive a start or stop.
+        state = self._dehumidifier_state.setdefault(room_name, {"mode": mode, "unsub_timer": None})
+        if state.get("unsub_timer"):
+            state["unsub_timer"]()
 
         duration_minutes = room.get(
             CONF_DEHUMIDIFIER_ON_DURATION, DEFAULT_DEHUMIDIFIER_ON_DURATION
@@ -131,7 +132,8 @@ class CoordinatorControl(CoordinatorCalculations):
             self.hass, duration_minutes * 60, _on_timer_finished
         )
 
-        self._dehumidifier_state[room_name] = {"mode": mode, "unsub_timer": unsub_timer}
+        state["mode"] = mode
+        state["unsub_timer"] = unsub_timer
         self._async_set_led(room, mode)
 
     async def _async_stop_dehumidifier(self, room: dict[str, Any]) -> None:
@@ -139,9 +141,9 @@ class CoordinatorControl(CoordinatorCalculations):
         switch_entity = room.get(CONF_DEHUMIDIFIER)
         room_name: str = room.get("name", "")
 
-        existing = self._dehumidifier_state.get(room_name, {})
-        if existing.get("unsub_timer"):
-            existing["unsub_timer"]()
+        state = self._dehumidifier_state.setdefault(room_name, {"mode": DEHUM_MODE_OFF, "unsub_timer": None})
+        if state.get("unsub_timer"):
+            state["unsub_timer"]()
 
         if switch_entity:
             state = self.hass.states.get(switch_entity)
@@ -151,7 +153,8 @@ class CoordinatorControl(CoordinatorCalculations):
                     domain, "turn_off", {"entity_id": switch_entity}, blocking=False
                 )
 
-        self._dehumidifier_state[room_name] = {"mode": DEHUM_MODE_OFF, "unsub_timer": None}
+        state["mode"] = DEHUM_MODE_OFF
+        state["unsub_timer"] = None
         self._async_set_led(room, DEHUM_MODE_OFF)
 
     def _maybe_auto_control_pm_filter(self, room: dict[str, Any], room_data: dict[str, Any]) -> None:
@@ -180,10 +183,6 @@ class CoordinatorControl(CoordinatorCalculations):
         
         if pm_critical and not current.get("active"):
             self.hass.async_create_task(self._async_start_pm_filter(room))
-        elif not pm_critical and current.get("active"):
-            # Filter is running but PM is no longer critical
-            # Keep running until timer expires
-            pass
 
     async def _async_start_pm_filter(self, room: dict[str, Any]) -> None:
         """Start the PM filter and schedule auto-off."""
@@ -201,7 +200,7 @@ class CoordinatorControl(CoordinatorCalculations):
         if unsub:
             unsub()
 
-        # Turn on PM filter via light service (same as LED control)
+        # Turn on the PM filter (a switch entity)
         self.hass.async_create_task(
             self.hass.services.async_call(
                 "switch", "turn_on", {"entity_id": pm_filter_device}, blocking=False

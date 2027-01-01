@@ -66,7 +66,8 @@
       }
     },
     "error": {
-      "no_rooms": "Du skal tilføje mindst ét rum før du kan gemme"
+      "no_rooms": "Du skal tilføje mindst ét rum før du kan gemme",
+      "room_exists": "Der findes allerede et rum med det navn. Vælg et andet navn."
     },
     "abort": {
       "already_configured": "Indeklima er allerede konfigureret"
@@ -74,7 +75,8 @@
   },
   "options": {
     "error": {
-      "speaker_required": "Rummets område har flere højttalere. Vælg den højttaler, der skal bruges til rummet."
+      "speaker_required": "Rummets område har flere højttalere. Vælg den højttaler, der skal bruges til rummet.",
+      "room_exists": "Der findes allerede et rum med det navn. Vælg et andet navn."
     },
     "step": {
       "init": {
@@ -510,7 +512,8 @@
         "state": {
           "low": "Lav",
           "moderate": "Moderat",
-          "high": "Høj"
+          "high": "Høj",
+          "critical": "Kritisk"
         }
       },
       "room_status": {

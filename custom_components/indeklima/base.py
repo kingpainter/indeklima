@@ -1,7 +1,7 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Coordinator layer: shared state, configuration and small lookups.
 
-Version: 4.5.6
+Version: 4.5.7
 """
 
 from __future__ import annotations
@@ -154,9 +154,17 @@ class CoordinatorBase(DataUpdateCoordinator):
         return start, end
 
     def _is_quiet_hours(self, room: dict[str, Any]) -> bool:
-        """Check whether it is currently quiet hours for a room."""
+        """Check whether it is currently quiet hours for a room.
+
+        Windows that cross midnight (22 to 7) and daytime windows (9 to 17) both work.
+        Equal start and end means no quiet hours.
+        """
         start, end = self._get_quiet_hours(room)
+        if start == end:
+            return False
         hour = dt_util.now().hour
+        if start < end:
+            return start <= hour < end
         return hour >= start or hour < end
 
     def _calculate_air_circulation(self, total_internal_doors: int) -> str:

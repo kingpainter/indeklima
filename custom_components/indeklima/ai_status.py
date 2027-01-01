@@ -1,4 +1,4 @@
-# VERSION: 4.5.6
+# VERSION: 4.5.7
 """Hub status sensor: whether AI polish of House Voice speech is on, and which AI task entity is used.
 
 Shows "off" when no entity is chosen. Options changes reload the entry, so the state follows the choice.
