@@ -1,4 +1,4 @@
-# VERSION: 4.5.0
+# VERSION: 4.5.1
 """Tests for summary.py: the daily room summary notification at 20:00."""
 from __future__ import annotations
 

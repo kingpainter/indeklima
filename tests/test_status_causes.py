@@ -1,10 +1,9 @@
-# VERSION: 4.5.0
+# VERSION: 4.5.1
 """Tests for the causes attribute on the room status text sensors."""
 from __future__ import annotations
 
 from types import SimpleNamespace
 
-from custom_components.indeklima import speech
 from custom_components.indeklima.sensor import IndeklimaSpeechSensor
 
 
@@ -20,7 +19,7 @@ def _sensor(room_name: str | None, rooms: dict) -> IndeklimaSpeechSensor:
 
 
 def test_room_lists_its_causes(monkeypatch):
-    monkeypatch.setattr(speech, "_room_causes", lambda coordinator, room, room_data, texts: ["fugtigheden er 72 %"])
+    monkeypatch.setattr("custom_components.indeklima.sensor._room_causes", lambda coordinator, room, room_data, texts: ["fugtigheden er 72 %"])
     sensor = _sensor("Soveværelset", {"Soveværelset": {"status": "warning"}})
     assert sensor.extra_state_attributes == {"causes": ["fugtigheden er 72 %"]}
 

@@ -1,2 +1,2 @@
-# VERSION: 4.5.0
+# VERSION: 4.5.1
 # Tests for Indeklima integration

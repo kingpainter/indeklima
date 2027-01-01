@@ -1,4 +1,4 @@
-# VERSION: 4.5.0
+# VERSION: 4.5.1
 """Tests for the remaining House Voice branches in sensor.py (air-quality hub verdict,
 house-level unknowns and metric configuration)."""
 from __future__ import annotations

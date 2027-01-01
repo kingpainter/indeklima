@@ -1,7 +1,7 @@
-# VERSION: 4.5.0
+# VERSION: 4.5.1
 """Sensor platform for Indeklima integration.
 
-Version: 4.5.0
+Version: 4.5.1
 """
 from __future__ import annotations
 
@@ -265,7 +265,7 @@ class IndeklimaSpeechSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
         room_data = (coordinator.data or {}).get("rooms", {}).get(self._room_name)
         if room_data is None:
             return {"causes": []}
-        room = next((r for r in coordinator.rooms if r.get("name") == self._room_name), {})
+        room: dict[str, Any] = next((r for r in coordinator.rooms if r.get("name") == self._room_name), {})
         return {"causes": _room_causes(coordinator, room, room_data, coordinator.hv_texts)}
 
     @property

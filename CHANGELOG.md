@@ -1,6 +1,11 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.0
+## Current Version: 4.5.1
+
+### [4.5.1] - 2027-01-01
+### Fixed
+- Test for the `causes` attribute now patches the function that `sensor.py` actually uses.
+- Type annotation for the room lookup in the room status sensor (mypy strict).
 
 ### [4.5.0] - 2027-01-01
 
