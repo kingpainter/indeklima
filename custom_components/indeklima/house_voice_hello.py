@@ -206,8 +206,10 @@ class HouseVoiceHello:
 
         if isinstance(response, dict) and response.get("accepted") is True:
             self.registered = True
-            self.answer_timestamp = response.get("timestamp")
-            self.answer_rules = response.get("rules")
+            timestamp = response.get("timestamp")
+            self.answer_timestamp = timestamp if isinstance(timestamp, str) else None
+            rules = response.get("rules")
+            self.answer_rules = rules if isinstance(rules, dict) else None
             self._schedule(self.interval())
             return
 
