@@ -1,4 +1,4 @@
-# VERSION: 4.5.3
+# VERSION: 4.5.4
 """Tests for const.py — normalize_room_id and version."""
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ class TestVersion:
     def test_version_value(self):
         # NOTE: bump this alongside const.py's __version__ / manifest.json / # VERSION lines on
         # every release -- this simply pins the expected current version.
-        assert __version__ == "4.5.3"
+        assert __version__ == "4.5.4"
 
 
 class TestConstants:

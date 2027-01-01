@@ -1,4 +1,4 @@
-# VERSION: 4.5.3
+# VERSION: 4.5.4
 """Config flow for Indeklima."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# VERSION: 4.5.3
+# VERSION: 4.5.4
 """House Voice send path: async_send_briefing branches that the contract checks and push result handling."""
 from __future__ import annotations
 

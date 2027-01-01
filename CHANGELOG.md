@@ -1,6 +1,10 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.3
+## Current Version: 4.5.4
+
+### [4.5.4] - 2027-01-01
+### Changed
+- Added an index of the older release notes in `docs/UPGRADE_HISTORY/README.md`. The files themselves are unchanged.
 
 ### [4.5.3] - 2027-01-01
 ### Changed
