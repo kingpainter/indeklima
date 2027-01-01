@@ -1,7 +1,7 @@
-# VERSION: 4.5.2
+# VERSION: 4.5.3
 """Coordinator layer: sensor readings: smoothed PM, sensor values and weather.
 
-Version: 4.5.2
+Version: 4.5.3
 """
 
 from __future__ import annotations

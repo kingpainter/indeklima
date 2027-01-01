@@ -1,6 +1,10 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.2
+## Current Version: 4.5.3
+
+### [4.5.3] - 2027-01-01
+### Changed
+- The card picker names for the four Indeklima cards are all in English. The two Danish names are now "Indeklima - Home overview (mobile)" and "Indeklima - Home overview (tablet/landscape)".
 
 ### [4.5.2] - 2027-01-01
 ### Fixed

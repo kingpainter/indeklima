@@ -1,5 +1,5 @@
-# VERSION: 4.5.2
-"""Switch platform for Indeklima: a switch on the hub that sends the house status to House Voice (v4.5.2).
+# VERSION: 4.5.3
+"""Switch platform for Indeklima: a switch on the hub that sends the house status to House Voice (v4.5.3).
 
 Turning it on sends the current room lines once. The switch goes back to off straight away, so it
 can be exposed to Alexa as a plain switch and used as the target of an Alexa routine. It is

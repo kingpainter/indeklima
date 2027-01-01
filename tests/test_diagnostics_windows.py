@@ -1,4 +1,4 @@
-# VERSION: 4.5.2
+# VERSION: 4.5.3
 """Diagnostics paths for window/door sensors, which the existing diagnostics tests do not reach."""
 from __future__ import annotations
 

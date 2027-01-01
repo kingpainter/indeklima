@@ -1,4 +1,4 @@
-# VERSION: 4.5.2
+# VERSION: 4.5.3
 """Tests for dehumidifier control and its listeners."""
 from __future__ import annotations
 

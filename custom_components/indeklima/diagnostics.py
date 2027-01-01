@@ -1,4 +1,4 @@
-# VERSION: 4.5.2
+# VERSION: 4.5.3
 """Diagnostics support for Indeklima.
 
 Provides config entry diagnostics downloadable from:
