@@ -1,4 +1,4 @@
-# VERSION: 4.4.0
+# VERSION: 4.4.1
 """Daily summary: one line per room, sent as a Home Assistant notification at 20:00.
 
 The lines are the same status sentences as the status sensors, worst room first. The notification is
@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_track_time_change
 
 from .ai_polish import async_polish_texts
+from .const import CONF_SUMMARY_ENABLED
 from .house_voice import (
     HV_CONTRACT_DRY_RUN,
     HV_DOMAIN,
@@ -48,8 +49,16 @@ def summary_lines(coordinator: Any, texts: dict[str, str]) -> list[str]:
     return [_room_sentence(coordinator, name, texts) for name in room_order(coordinator)]
 
 
+def summary_enabled(coordinator: Any) -> bool:
+    """The daily notification is on unless it is switched off in options (on by default)."""
+    options: Any = getattr(getattr(coordinator, "entry", None), "options", None) or {}
+    return bool(options.get(CONF_SUMMARY_ENABLED, True))
+
+
 async def async_send_daily_summary(hass: HomeAssistant, coordinator: Any, now: datetime) -> None:
-    """Build the summary and show it as a notification. Skipped when there is no data yet."""
+    """Build the summary and show it as a notification. Skipped when it is switched off or has no data yet."""
+    if not summary_enabled(coordinator):
+        return
     texts = coordinator.hv_texts if isinstance(getattr(coordinator, "hv_texts", None), dict) else {}
     if not texts or not coordinator.data or not coordinator.rooms:
         return

@@ -216,6 +216,16 @@
         "data_description": {
           "hv_ai_entity": "En ai_task-entitet, fx Claude AI Task. Fjern valget for at slå AI fra."
         }
+      },
+      "summary": {
+        "title": "Dagligt resumé",
+        "description": "Sender en notifikation hver dag kl. 20:00 med én linje pr. rum, værste rum først. Slå den fra her, hvis du ikke vil have den. Husstatus-switchen påvirkes ikke.",
+        "data": {
+          "summary_enabled": "Dagligt resumé kl. 20:00"
+        },
+        "data_description": {
+          "summary_enabled": "Til som standard."
+        }
       }
     }
   },
@@ -295,7 +305,8 @@
         "weather": "☁️ Vejr integration",
         "quiet_hours": "Stilletid (affugter)",
         "voice": "Højttalere (House Voice)",
-        "ai": "🤖 AI til talebeskeder (valgfri)"
+        "ai": "🤖 AI til talebeskeder (valgfri)",
+        "summary": "📋 Dagligt resumé (notifikation)"
       }
     },
     "room_list_action": {

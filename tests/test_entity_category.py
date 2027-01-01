@@ -1,4 +1,4 @@
-# VERSION: 4.4.0
+# VERSION: 4.4.1
 """Tests for entity_category on Indeklima sensors (quality scale rule entity-category).
 
 Trend sensors are diagnostic. Every other sensor is a primary entity and has no category.

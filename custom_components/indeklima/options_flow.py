@@ -1,4 +1,4 @@
-# VERSION: 4.4.0
+# VERSION: 4.4.1
 """Options flow for Indeklima: the menu, the House Voice and weather settings, and the room list."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 from homeassistant.helpers import entity_registry as er
-from .const import CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, CONF_ROOM_SPEAKER, CONF_ROOM_PIR, CONF_HV_COOLDOWN_MINUTES, CONF_HV_FALLBACK_SPEAKER, CONF_HV_AI_ENTITY, DEFAULT_HV_COOLDOWN_MINUTES, get_room_id, normalize_room_id, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS, CONF_WINDOW_SENSORS, CONF_WINDOW_ENTITY, CONF_WINDOW_IS_OUTDOOR, CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_DEHUMIDIFIER_ON_DURATION, CONF_PM_FILTER_ON_DURATION, CONF_ROOM_LED_CRITICAL_SEVERITY, CONF_QUIET_HOURS_START, CONF_QUIET_HOURS_END, CONF_ROOM_QUIET_HOURS_START, CONF_ROOM_QUIET_HOURS_END, DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, CONF_WEATHER_ENTITY, CONF_HUMIDITY_SUMMER_MAX, CONF_HUMIDITY_WINTER_MAX, CONF_CO2_MAX, CONF_VOC_MAX, CONF_FORMALDEHYDE_MAX, DEFAULT_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_WINTER_MAX, DEFAULT_CO2_MAX, DEFAULT_VOC_MAX, DEFAULT_FORMALDEHYDE_MAX, CONF_PM2_5_MAX_SUMMER, CONF_PM2_5_MAX_WINTER, CONF_PM10_0_MAX_SUMMER, CONF_PM10_0_MAX_WINTER, DEFAULT_PM2_5_MAX_SUMMER, DEFAULT_PM2_5_MAX_WINTER, DEFAULT_PM10_0_MAX_SUMMER, DEFAULT_PM10_0_MAX_WINTER
+from .const import CONF_SUMMARY_ENABLED, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, CONF_ROOM_SPEAKER, CONF_ROOM_PIR, CONF_HV_COOLDOWN_MINUTES, CONF_HV_FALLBACK_SPEAKER, CONF_HV_AI_ENTITY, DEFAULT_HV_COOLDOWN_MINUTES, get_room_id, normalize_room_id, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS, CONF_WINDOW_SENSORS, CONF_WINDOW_ENTITY, CONF_WINDOW_IS_OUTDOOR, CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_DEHUMIDIFIER_ON_DURATION, CONF_PM_FILTER_ON_DURATION, CONF_ROOM_LED_CRITICAL_SEVERITY, CONF_QUIET_HOURS_START, CONF_QUIET_HOURS_END, CONF_ROOM_QUIET_HOURS_START, CONF_ROOM_QUIET_HOURS_END, DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, CONF_WEATHER_ENTITY, CONF_HUMIDITY_SUMMER_MAX, CONF_HUMIDITY_WINTER_MAX, CONF_CO2_MAX, CONF_VOC_MAX, CONF_FORMALDEHYDE_MAX, DEFAULT_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_WINTER_MAX, DEFAULT_CO2_MAX, DEFAULT_VOC_MAX, DEFAULT_FORMALDEHYDE_MAX, CONF_PM2_5_MAX_SUMMER, CONF_PM2_5_MAX_WINTER, CONF_PM10_0_MAX_SUMMER, CONF_PM10_0_MAX_WINTER, DEFAULT_PM2_5_MAX_SUMMER, DEFAULT_PM2_5_MAX_WINTER, DEFAULT_PM10_0_MAX_SUMMER, DEFAULT_PM10_0_MAX_WINTER
 from .schemas import get_room_schema
 
 
@@ -68,13 +68,15 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                 return await self.async_step_voice()
             elif menu_choice == "ai":
                 return await self.async_step_ai()
+            elif menu_choice == "summary":
+                return await self.async_step_summary()
 
         return self.async_show_form(
             step_id="main_menu",
             data_schema=vol.Schema({
                 vol.Required("menu"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=["thresholds", "rooms", "weather", "quiet_hours", "voice", "ai"],
+                        options=["thresholds", "rooms", "weather", "quiet_hours", "voice", "ai", "summary"],
                         translation_key="options_main_menu",
                         mode=selector.SelectSelectorMode.LIST,
                     )
@@ -152,6 +154,21 @@ class IndeklimaOptionsFlow(config_entries.OptionsFlow):
                     CONF_HV_AI_ENTITY,
                     description={"suggested_value": self._config_entry.options.get(CONF_HV_AI_ENTITY)},
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["ai_task"])),
+            }),
+        )
+
+    async def async_step_summary(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Turn the daily 20:00 notification on or off. The house status switch is not affected."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data={**self._config_entry.options, **user_input})
+
+        return self.async_show_form(
+            step_id="summary",
+            data_schema=vol.Schema({
+                vol.Optional(
+                    CONF_SUMMARY_ENABLED,
+                    default=self._config_entry.options.get(CONF_SUMMARY_ENABLED, True),
+                ): selector.BooleanSelector(),
             }),
         )
 

@@ -1,13 +1,13 @@
-# VERSION: 4.4.0
+# VERSION: 4.4.1
 """Constants for Indeklima integration.
 
-Version: 4.4.0
+Version: 4.4.1
 """
 from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "4.4.0"
+__version__ = "4.4.1"
 
 DOMAIN: Final = "indeklima"
 
@@ -76,6 +76,7 @@ CONF_ROOM_PIR: Final = "presence_sensor"
 # Hub-level fallback speaker, used when the room has no speaker or no activity (entry.options)
 CONF_HV_FALLBACK_SPEAKER: Final = "hv_fallback_speaker"
 CONF_HV_AI_ENTITY: Final = "hv_ai_entity"
+CONF_SUMMARY_ENABLED: Final = "summary_enabled"  # daily 20:00 notification, on unless switched off
 # Minutes before a changed briefing is spoken again for the same room or house (entry.options)
 CONF_HV_COOLDOWN_MINUTES: Final = "hv_cooldown_minutes"
 DEFAULT_HV_COOLDOWN_MINUTES: Final = 120

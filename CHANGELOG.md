@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 4.4.0
+## Current Version: 4.4.1
+
+### [4.4.1] - 2027-01-01
+
+**Type:** Patch — daily summary on/off, and CI fixes for 4.4.0.
+
+- **Daily summary on/off:** Options menu "Daily summary notification" switches the 20:00 notification off. It is on by default. The house status switch is not affected.
+- **CI:** The AI entity lookup has a type annotation that mypy accepts. The setup test expects both unload callbacks (update listener and daily summary).
 
 ### [4.4.0] - 2026-12-30
 
@@ -9,7 +16,7 @@
 - **Summary:** One line per room, worst room first, shown as a Home Assistant notification `Indeklima i dag`. The notification is replaced each day.
 - **Content:** The same status sentences as the status sensors.
 - **AI:** If AI for speech is chosen, the AI polishes each line with the same rules.
-- **Always on:** The summary runs every day at 20:00 and has no on/off setting yet.
+- **On/off:** The daily summary runs every day at 20:00. It can be switched off in options (menu "Daily summary notification"). It is on by default.
 - **House status switch:** A switch on the hub sends the room lines to House Voice when turned on, then goes back off. It is meant for Alexa routines, which can turn on an exposed switch. The switch is unavailable until House Voice accepts the connection.
 - **Quiet hours:** The switch ignores Indeklima's cooldown and quiet hours. House Voice still applies its own quiet hours.
 

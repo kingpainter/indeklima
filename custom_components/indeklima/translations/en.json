@@ -216,6 +216,16 @@
         "data_description": {
           "hv_ai_entity": "An ai_task entity, for example Claude AI Task. Clear the field to turn AI off."
         }
+      },
+      "summary": {
+        "title": "Daily summary notification",
+        "description": "Sends one notification every day at 20:00 with one line per room, worst room first. Turn it off here if you do not want it. The house status switch is not affected.",
+        "data": {
+          "summary_enabled": "Daily summary at 20:00"
+        },
+        "data_description": {
+          "summary_enabled": "On by default."
+        }
       }
     }
   },
@@ -459,7 +469,8 @@
         "weather": "☁️ Weather integration",
         "quiet_hours": "Quiet hours (dehumidifier)",
         "voice": "House Voice speakers",
-        "ai": "🤖 AI for speech (optional)"
+        "ai": "🤖 AI for speech (optional)",
+        "summary": "📋 Daily summary notification"
       }
     },
     "room_list_action": {

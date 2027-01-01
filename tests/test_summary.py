@@ -1,4 +1,4 @@
-# VERSION: 4.4.0
+# VERSION: 4.4.1
 """Tests for summary.py: the daily room summary notification at 20:00."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from custom_components.indeklima import summary
-from custom_components.indeklima.const import CONF_HV_AI_ENTITY
+from custom_components.indeklima.const import CONF_HV_AI_ENTITY, CONF_SUMMARY_ENABLED
 from custom_components.indeklima.summary import (
     SUMMARY_HOUR,
     SUMMARY_NOTIFICATION_ID,
@@ -84,3 +84,19 @@ def test_schedule_runs_every_day_at_twenty(monkeypatch):
     assert kwargs == {"hour": SUMMARY_HOUR, "minute": 0, "second": 0}
     assert SUMMARY_HOUR == 20
     assert callable(unsub)
+
+
+async def test_daily_summary_skipped_when_switched_off(sentences, monkeypatch):
+    notify = MagicMock()
+    monkeypatch.setattr(summary, "persistent_notification", notify)
+    coordinator = _coordinator(data={"rooms": {"Stuen": {"severity": 1.0}}}, options={CONF_SUMMARY_ENABLED: False})
+    await async_send_daily_summary(MagicMock(config=SimpleNamespace(language="da")), coordinator, NOW)
+    notify.async_create.assert_not_called()
+
+
+async def test_daily_summary_is_on_by_default(sentences, monkeypatch):
+    notify = MagicMock()
+    monkeypatch.setattr(summary, "persistent_notification", notify)
+    coordinator = _coordinator(data={"rooms": {"Stuen": {"severity": 1.0}}}, options={})
+    await async_send_daily_summary(MagicMock(config=SimpleNamespace(language="da")), coordinator, NOW)
+    notify.async_create.assert_called_once()
