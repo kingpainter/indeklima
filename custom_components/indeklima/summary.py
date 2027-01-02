@@ -1,4 +1,4 @@
-# VERSION: 4.5.12
+# VERSION: 4.5.13
 """Daily summary: one line per room, sent as a Home Assistant notification at 20:00.
 
 The lines are the same status sentences as the status sensors, worst room first. The notification is

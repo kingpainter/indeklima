@@ -1,4 +1,4 @@
-# VERSION: 4.5.12
+# VERSION: 4.5.13
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -397,6 +397,28 @@ def _online_speakers(attributes: Any) -> list[dict[str, Any]]:
     ]
 
 
+def _in_area(speakers: list[dict[str, Any]], room_name: Any) -> list[dict[str, Any]]:
+    """The speakers whose area is the room's name. Matching ignores case and surrounding spaces."""
+    key = str(room_name or "").strip().casefold()
+    if not key:
+        return []
+    return [speaker for speaker in speakers if str(speaker.get("area") or "").strip().casefold() == key]
+
+
+def speakers_in_area(attributes: Any, room_name: Any) -> list[dict[str, Any]]:
+    """The online speakers in the room's area, from the attributes of sensor.house_voice_state.
+
+    Unlike _online_speakers, this does not require an entity_id, so the options flow counts the same
+    speakers as before the refactor.
+    """
+    online = [
+        speaker
+        for speaker in (attributes.get("speakers") or [])
+        if isinstance(speaker, dict) and speaker.get("online") is True
+    ]
+    return _in_area(online, room_name)
+
+
 def _speaker_online(entity_id: str, speakers: list[dict[str, Any]]) -> bool:
     """True when the entity is in the list of online speakers."""
     return any(speaker.get("entity_id") == entity_id for speaker in speakers)
@@ -413,11 +435,7 @@ def _room_speaker(room: dict[str, Any], speakers: list[dict[str, Any]]) -> str |
     name = str(room.get("name") or "").strip().casefold()
     if not name:
         return None
-    matches = [
-        speaker["entity_id"]
-        for speaker in speakers
-        if str(speaker.get("area") or "").strip().casefold() == name
-    ]
+    matches = [speaker["entity_id"] for speaker in _in_area(speakers, room.get("name"))]
     return matches[0] if len(matches) == 1 else None
 
 
@@ -449,7 +467,7 @@ def _room_ambiguous(room: dict[str, Any], speakers: list[dict[str, Any]]) -> boo
     name = str(room.get("name") or "").strip().casefold()
     if not name:
         return False
-    matches = [s for s in speakers if str(s.get("area") or "").strip().casefold() == name]
+    matches = _in_area(speakers, room.get("name"))
     return len(matches) > 1
 
 

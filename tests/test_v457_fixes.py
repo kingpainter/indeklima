@@ -1,4 +1,4 @@
-# VERSION: 4.5.12
+# VERSION: 4.5.13
 """Regression tests for the 4.5.11 fixes: quiet hours, room ID collisions and LED alarm state."""
 from __future__ import annotations
 

@@ -1,6 +1,11 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.12
+## Current Version: 4.5.13
+
+### [4.5.13] - 2027-01-02
+### Changed
+- The speaker matching that was repeated in `options_flow._speaker_needed`, `house_voice._room_speaker` and `house_voice._room_ambiguous` is one helper, `_in_area`. `speakers_in_area` is the public version for the options flow.
+- `diagnostics._is_available` is `_current_value(state) is not None`. It is no longer a second copy of the same check.
 
 ### [4.5.12] - 2027-01-02
 ### Changed

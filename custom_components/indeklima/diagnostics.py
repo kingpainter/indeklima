@@ -1,4 +1,4 @@
-# VERSION: 4.5.12
+# VERSION: 4.5.13
 """Diagnostics support for Indeklima.
 
 Provides config entry diagnostics downloadable from:
@@ -37,7 +37,7 @@ TO_REDACT: list[str] = [
 
 def _is_available(state: State | None) -> bool:
     """True when the entity has a state that is neither unknown nor unavailable."""
-    return state is not None and state.state not in ("unknown", "unavailable")
+    return _current_value(state) is not None
 
 
 def _current_value(state: State | None) -> str | None:

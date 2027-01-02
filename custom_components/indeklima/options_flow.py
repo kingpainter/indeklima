@@ -1,4 +1,4 @@
-# VERSION: 4.5.12
+# VERSION: 4.5.13
 """Options flow for Indeklima: the menu, the House Voice and weather settings, and the room list."""
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from homeassistant.helpers import selector
 from .const import CONF_SUMMARY_ENABLED, room_id_taken, CONF_ROOMS, CONF_ROOM_AREA_ID, CONF_ROOM_ID, CONF_ROOM_SPEAKER, CONF_ROOM_PIR, CONF_HV_COOLDOWN_MINUTES, CONF_HV_FALLBACK_SPEAKER, CONF_HV_AI_ENTITY, DEFAULT_HV_COOLDOWN_MINUTES, get_room_id, normalize_room_id, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS, CONF_WINDOW_SENSORS, CONF_WINDOW_ENTITY, CONF_WINDOW_IS_OUTDOOR, CONF_DEHUMIDIFIER, CONF_DEHUMIDIFIER_LED, CONF_DEHUMIDIFIER_BUTTON, CONF_DEHUMIDIFIER_ON_DURATION, CONF_PM_FILTER_ON_DURATION, CONF_ROOM_LED_CRITICAL_SEVERITY, CONF_QUIET_HOURS_START, CONF_QUIET_HOURS_END, CONF_ROOM_QUIET_HOURS_START, CONF_ROOM_QUIET_HOURS_END, DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, CONF_WEATHER_ENTITY, CONF_HUMIDITY_SUMMER_MAX, CONF_HUMIDITY_WINTER_MAX, CONF_CO2_MAX, CONF_VOC_MAX, CONF_FORMALDEHYDE_MAX, DEFAULT_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_WINTER_MAX, DEFAULT_CO2_MAX, DEFAULT_VOC_MAX, DEFAULT_FORMALDEHYDE_MAX, CONF_PM2_5_MAX_SUMMER, CONF_PM2_5_MAX_WINTER, CONF_PM10_0_MAX_SUMMER, CONF_PM10_0_MAX_WINTER, DEFAULT_PM2_5_MAX_SUMMER, DEFAULT_PM2_5_MAX_WINTER, DEFAULT_PM10_0_MAX_SUMMER, DEFAULT_PM10_0_MAX_WINTER
 from .schemas import get_room_schema
 from .house_voice_hello import HV_STATE_ENTITY
+from .house_voice import speakers_in_area
 
 
 def _speaker_needed(hass: HomeAssistant, room_name: str, chosen: Any) -> bool:
@@ -22,18 +23,10 @@ def _speaker_needed(hass: HomeAssistant, room_name: str, chosen: Any) -> bool:
     """
     if chosen and isinstance(chosen, str) and "." in chosen:
         return False
-    key = str(room_name or "").strip().casefold()
     state = hass.states.get(HV_STATE_ENTITY)
-    if not key or state is None:
+    if state is None:
         return False
-    online = [
-        s
-        for s in (state.attributes.get("speakers") or [])
-        if isinstance(s, dict)
-        and s.get("online") is True
-        and str(s.get("area") or "").strip().casefold() == key
-    ]
-    return len(online) > 1
+    return len(speakers_in_area(state.attributes, room_name)) > 1
 
 
 class IndeklimaOptionsFlow(config_entries.OptionsFlow):

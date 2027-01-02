@@ -1,4 +1,4 @@
-# VERSION: 4.5.12
+# VERSION: 4.5.13
 """Every Python file in the integration and in tests/ carries the version on line 1 (rule 4b.2)."""
 from __future__ import annotations
 
