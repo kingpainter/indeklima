@@ -1,6 +1,6 @@
-# VERSION: 4.5.9
+# VERSION: 4.5.10
 # File Name: websocket.py
-# Version: 4.5.9
+# Version: 4.5.10
 # Description: WebSocket API for the Indeklima panel.
 #              Exposes coordinator data to the frontend panel via HA WebSocket API.
 # Last Updated: 2026-12-01
@@ -60,7 +60,6 @@ def _room_payload(room_name: str, room: dict[str, Any]) -> dict[str, Any]:
         "led_alarm_active": room.get("led_alarm_active", False),
         "has_dehumidifier": room.get("has_dehumidifier", False),
         "air_circulation_bonus": room.get("air_circulation_bonus", False),
-        "last_notified": room.get("last_notified"),
         "outdoor_windows_open": room.get("outdoor_windows_open", 0),
         "internal_doors_open": room.get("internal_doors_open", 0),
         "temperature_sensors_count": room.get("temperature_sensors_count", 0),

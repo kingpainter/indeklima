@@ -1,4 +1,4 @@
-# VERSION: 4.5.9
+# VERSION: 4.5.10
 """Tests for the causes attribute on the room status text sensors."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# VERSION: 4.5.9
+# VERSION: 4.5.10
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,

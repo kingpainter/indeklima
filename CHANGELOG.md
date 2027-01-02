@@ -1,6 +1,10 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.9
+## Current Version: 4.5.10
+
+### [4.5.10] - 2027-01-02
+### Changed
+- The WebSocket room payload no longer has `last_notified`. Nothing set it, and the panel and cards did not read it.
 
 ### [4.5.9] - 2027-01-02
 ### Changed
