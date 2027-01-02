@@ -302,13 +302,13 @@
     },
     "options_main_menu": {
       "options": {
-        "thresholds": "⚙️ Grænseværdier",
-        "rooms": "🏠 Administrer rum",
-        "weather": "☁️ Vejr integration",
+        "thresholds": "Grænseværdier",
+        "rooms": "Administrer rum",
+        "weather": "Vejr integration",
         "quiet_hours": "Stilletid (affugter)",
         "voice": "Højttalere (House Voice)",
-        "ai": "🤖 AI til talebeskeder (valgfri)",
-        "summary": "📋 Dagligt resumé (notifikation)"
+        "ai": "AI til talebeskeder (valgfri)",
+        "summary": "Dagligt resumé (notifikation)"
       }
     },
     "room_list_action": {

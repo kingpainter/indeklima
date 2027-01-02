@@ -1,6 +1,6 @@
 # Home Assistant Compliance — Indeklima
 
-**Version:** 4.5.8  
+**Version:** 4.5.9  
 **Quality Scale:** Gold (declared in manifest.json); every rule in quality_scale.yaml is done or exempt  
 **Last Updated:** 2027-01-01
 

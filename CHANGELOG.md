@@ -1,6 +1,12 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.8
+## Current Version: 4.5.9
+
+### [4.5.9] - 2027-01-02
+### Changed
+- The panel and the Lovelace cards show Material Design Icons (`ha-icon`) instead of emoji. The icons are defined in one place, `frontend/indeklima-icons.js`.
+- The options menu labels have no emoji. Home Assistant shows the text without an icon.
+- Trend arrows and other plain symbols are still text.
 
 ### [4.5.8] - 2027-01-02
 ### Changed

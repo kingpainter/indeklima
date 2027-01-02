@@ -1,7 +1,7 @@
-# VERSION: 4.5.8
+# VERSION: 4.5.9
 """Coordinator layer: dehumidifier, PM filter, buttons and LED.
 
-Version: 4.5.8
+Version: 4.5.9
 """
 
 from __future__ import annotations

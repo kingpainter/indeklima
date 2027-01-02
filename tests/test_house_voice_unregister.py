@@ -1,4 +1,4 @@
-# VERSION: 4.5.8
+# VERSION: 4.5.9
 """Contract 3.2: removing the entry tells House Voice, and a failure never blocks the removal."""
 from __future__ import annotations
 

@@ -12,7 +12,7 @@ function _ensureTr(hass) {
 import { ICONS } from "/api/indeklima-icons";
 import { PANEL_CSS } from "/api/indeklima-panel-styles";
 // Indeklima Panel
-// Version: 4.5.8
+// Version: 4.5.9
 // Description: Sidebar panel for the Indeklima Home Assistant integration.
 //              Shows live climate data for all rooms with severity indicators,
 //              trends, ventilation recommendation and air circulation status.
@@ -371,7 +371,7 @@ class IndeklimaPanel extends HTMLElement {
           <div class="quick-stats" style="margin-bottom:0;">
             ${this._qs(ICONS.THERMO, this._fmt(averages.temperature, "\u00b0C", 1), "Temp", "stable", false)}
             ${this._qs(ICONS.WATER, this._fmt(averages.humidity, "%", 0), _tr("humidity", "Humidity"), trends.humidity, true)}
-            ${this._qs("\uD83E\uDEA7", this._fmt(averages.co2, "ppm", 0), "CO\u2082", trends.co2, true)}
+            ${this._qs(ICONS.BUBBLES, this._fmt(averages.co2, "ppm", 0), "CO\u2082", trends.co2, true)}
             ${this._qs(ICONS.COMPASS, this._fmt(averages.pressure, "hPa", 0), _tr("pressure", "Pressure"), "stable", false)}
           </div>
         </div>
@@ -387,7 +387,7 @@ class IndeklimaPanel extends HTMLElement {
             ? `<div class="all-stable-row"><span class="all-stable-dot"></span>${_tr("all_stable", "All measurements are stable")}</div>`
             : `<div class="trends-row" style="margin-bottom:0;">
                 ${this._trendCard(ICONS.WATER, _tr("humidity", "Humidity"), trends.humidity)}
-                ${this._trendCard("\uD83E\uDEA7", "CO\u2082", trends.co2)}
+                ${this._trendCard(ICONS.BUBBLES, "CO\u2082", trends.co2)}
                 ${this._trendCard(ICONS.CHART, "Alvorlighed", trends.severity)}
                </div>`}
         </div>
@@ -469,7 +469,7 @@ class IndeklimaPanel extends HTMLElement {
           <div class="room-metrics">
             ${r.temperature_sensors_count > 0 ? this._roomMetric(ICONS.THERMO, this._fmt(r.temperature, "\u00b0C", 1), "Temp") : ""}
             ${r.humidity_sensors_count > 0    ? this._roomMetric(ICONS.WATER, this._fmt(r.humidity, "%", 0), _tr("humidity_short", "Humidity")) : ""}
-            ${r.co2_sensors_count > 0         ? this._roomMetric("\uD83E\uDEA7", this._fmt(r.co2, "ppm", 0), "CO\u2082") : ""}
+            ${r.co2_sensors_count > 0         ? this._roomMetric(ICONS.BUBBLES, this._fmt(r.co2, "ppm", 0), "CO\u2082") : ""}
           </div>
 
           <div class="room-severity-bar">
@@ -553,7 +553,7 @@ class IndeklimaPanel extends HTMLElement {
           <div class="room-detail-metrics">
             ${r.temperature_sensors_count > 0 ? this._rdmCard(ICONS.THERMO, this._fmt(r.temperature, "\u00b0C", 1), _tr("temperature", "Temperature"), r.temperature_sensors_count) : ""}
             ${r.humidity_sensors_count > 0    ? this._rdmCard(ICONS.WATER, this._fmt(r.humidity, "%", 0), _tr("humidity", "Humidity"), r.humidity_sensors_count) : ""}
-            ${r.co2_sensors_count > 0         ? this._rdmCard("\uD83E\uDEA7", this._fmt(r.co2, "ppm", 0), "CO\u2082", r.co2_sensors_count) : ""}
+            ${r.co2_sensors_count > 0         ? this._rdmCard(ICONS.BUBBLES, this._fmt(r.co2, "ppm", 0), "CO\u2082", r.co2_sensors_count) : ""}
             ${r.pressure_sensors_count > 0    ? this._rdmCard(ICONS.COMPASS, this._fmt(r.pressure, "hPa", 0), _tr("pressure", "Pressure"), r.pressure_sensors_count) : ""}
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);">

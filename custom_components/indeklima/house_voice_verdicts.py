@@ -1,4 +1,4 @@
-# VERSION: 4.5.8
+# VERSION: 4.5.9
 """House Voice verdicts for Indeklima: the status per room and for the house, from the measurements."""
 from __future__ import annotations
 

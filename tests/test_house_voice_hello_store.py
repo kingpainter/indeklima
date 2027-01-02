@@ -1,4 +1,4 @@
-# VERSION: 4.5.8
+# VERSION: 4.5.9
 """Contract 8.3 step 4: an accepted hello stores the timestamp and rules from the answer."""
 from __future__ import annotations
 

@@ -466,13 +466,13 @@
     },
     "options_main_menu": {
       "options": {
-        "thresholds": "⚙️ Threshold values",
-        "rooms": "🏠 Manage rooms",
-        "weather": "☁️ Weather integration",
+        "thresholds": "Threshold values",
+        "rooms": "Manage rooms",
+        "weather": "Weather integration",
         "quiet_hours": "Quiet hours (dehumidifier)",
         "voice": "House Voice speakers",
-        "ai": "🤖 AI for speech (optional)",
-        "summary": "📋 Daily summary notification"
+        "ai": "AI for speech (optional)",
+        "summary": "Daily summary notification"
       }
     },
     "room_list_action": {
