@@ -1,6 +1,17 @@
 // Translated UI text: Home Assistant serves the integration's "frontend" strings.
 // English is used until they are loaded.
 let _tr = (key, fallback) => fallback;
+
+// English fallback for ventilation reason codes (calculations.py); the texts come from `frontend.vent_reason_*`.
+const VENT_REASON_FALLBACK = {
+  windows_open: "Windows already open",
+  high_humidity: "High humidity",
+  high_co2: "High CO2",
+  high_voc: "High VOC",
+  ok: "Indoor climate is OK",
+  cold_outside: "Too cold outside",
+  humid_outside: "Too humid outside",
+};
 let _trRequested = false;
 function _ensureTr(hass) {
   if (_trRequested || !hass || !hass.loadBackendTranslation) return;
@@ -12,7 +23,7 @@ function _ensureTr(hass) {
 import { ICONS } from "/api/indeklima-icons";
 import { PANEL_CSS } from "/api/indeklima-panel-styles";
 // Indeklima Panel
-// Version: 4.5.10
+// Version: 4.5.11
 // Description: Sidebar panel for the Indeklima Home Assistant integration.
 //              Shows live climate data for all rooms with severity indicators,
 //              trends, ventilation recommendation and air circulation status.
@@ -292,7 +303,8 @@ class IndeklimaPanel extends HTMLElement {
     // Vent reasons med rum
     const reasons = Array.isArray(vent.reason) ? vent.reason : (vent.reason ? [vent.reason] : []);
     const vrooms  = Array.isArray(vent.rooms)  ? vent.rooms  : (vent.rooms  ? [vent.rooms]  : []);
-    const reasonChips = reasons.map((r2, i) => vrooms[i] ? `${r2} - ${vrooms[i]}` : r2);
+    const reasonText = (code) => _tr(`vent_reason_${code}`, VENT_REASON_FALLBACK[code] || code);
+    const reasonChips = reasons.map((r2, i) => vrooms[i] ? `${reasonText(r2)} - ${vrooms[i]}` : reasonText(r2));
 
     // Outdoor weather, compact
     const outdoorLine = vent.outdoor_temp != null

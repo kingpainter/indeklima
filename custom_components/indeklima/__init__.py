@@ -1,7 +1,7 @@
-# VERSION: 4.5.10
+# VERSION: 4.5.11
 """Indeklima integration for Home Assistant.
 
-Version: 4.5.10
+Version: 4.5.11
 """
 from __future__ import annotations
 

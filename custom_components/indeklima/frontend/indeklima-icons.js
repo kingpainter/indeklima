@@ -46,7 +46,6 @@ export const ICONS = {
   // Status & feedback
   CHECK: mdi("mdi:check-circle"),
   WARN: mdi("mdi:alert"),
-  WARN_PLAIN: "\u26A0",
   RED: mdi("mdi:circle", "#ef4444"),
   HOURGLASS: mdi("mdi:timer-sand"),
   REFRESH: mdi("mdi:refresh"),

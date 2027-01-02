@@ -1,4 +1,4 @@
-# VERSION: 4.5.10
+# VERSION: 4.5.11
 """Coverage tests for IndeklimaDataCoordinator paths not hit by test_coordinator.py:
 sensor unit conversion, trends, weather, air quality, PM filter control, LED blink
 timers, dehumidifier timer callbacks, severity branches and the update wrapper."""
@@ -275,14 +275,14 @@ class TestVentilationBranches:
         coord = _make_coord(mock_hass, mock_entry, weather_entity="weather.x")
         result = self._run(coord, self._data())
         assert result["status"] == VENTILATION_OPTIONAL
-        assert "For koldt ude" in result["reason"]
+        assert "cold_outside" in result["reason"]
 
     def test_humid_outside_is_no(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = self._weather(15.0, 80.0)
         coord = _make_coord(mock_hass, mock_entry, weather_entity="weather.x")
         result = self._run(coord, self._data())
         assert result["status"] == VENTILATION_NO
-        assert "For fugtigt ude" in result["reason"]
+        assert "humid_outside" in result["reason"]
 
     def test_fresh_outside_is_yes(self, mock_hass, mock_entry):
         mock_hass.states.get.return_value = self._weather(15.0, 40.0)

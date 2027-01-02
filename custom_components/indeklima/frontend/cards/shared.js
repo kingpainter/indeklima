@@ -15,6 +15,21 @@ export function _tr(key, fallback) {
   return _loc ? (_loc(`component.indeklima.frontend.${key}`) || fallback) : fallback;
 }
 
+// English fallback for ventilation reason codes (calculations.py); the texts come from `frontend.vent_reason_*`.
+const VENT_REASON_FALLBACK = {
+  windows_open: "Windows already open",
+  high_humidity: "High humidity",
+  high_co2: "High CO2",
+  high_voc: "High VOC",
+  ok: "Indoor climate is OK",
+  cold_outside: "Too cold outside",
+  humid_outside: "Too humid outside",
+};
+
+export function ventReasonLabel(code) {
+  return _tr(`vent_reason_${code}`, VENT_REASON_FALLBACK[code] || code);
+}
+
 export function _ensureTr(hass, card) {
   if (card) _trListeners.add(card);
   if (_trRequested || !hass || !hass.loadBackendTranslation) return;

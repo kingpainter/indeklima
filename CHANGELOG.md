@@ -1,6 +1,11 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.10
+## Current Version: 4.5.11
+
+### [4.5.11] - 2027-01-02
+### Changed
+- Removed the unused `WARN_PLAIN` icon constant from `indeklima-icons.js`. It was a warning emoji.
+- Ventilation reasons are now codes (`windows_open`, `high_humidity`, `high_co2`, `high_voc`, `ok`, `cold_outside`, `humid_outside`) in `calculations.py`. The panel and cards translate them through `frontend.vent_reason_*` in strings.json, en.json and da.json. Before, the reasons were Danish/English text from the backend.
 
 ### [4.5.10] - 2027-01-02
 ### Changed

@@ -1,7 +1,7 @@
-# VERSION: 4.5.10
+# VERSION: 4.5.11
 """Coordinator layer: mold risk, air quality, severity, trend and recommendations.
 
-Version: 4.5.10
+Version: 4.5.11
 """
 
 from __future__ import annotations
@@ -236,7 +236,7 @@ class CoordinatorCalculations(CoordinatorReadings):
         # Check if any outdoor windows are open
         if data.get("open_windows"):
             recommendation["status"] = VENTILATION_OPTIONAL
-            recommendation["reason"].append("Windows already open")
+            recommendation["reason"].append("windows_open")
             return recommendation
 
         # Analyze indoor climate issues
@@ -249,13 +249,13 @@ class CoordinatorCalculations(CoordinatorReadings):
             room_issues = []
 
             if "humidity" in room_data and room_data["humidity"] > humidity_max:
-                room_issues.append("High humidity")
+                room_issues.append("high_humidity")
 
             if "co2" in room_data and room_data["co2"] > self.co2_max:
-                room_issues.append("High CO2")
+                room_issues.append("high_co2")
 
             if "voc" in room_data and room_data["voc"] > self.voc_max:
-                room_issues.append("High VOC")
+                room_issues.append("high_voc")
 
             if room_issues:
                 issues.extend(room_issues)
@@ -263,7 +263,7 @@ class CoordinatorCalculations(CoordinatorReadings):
 
         if not issues:
             recommendation["status"] = VENTILATION_NO
-            recommendation["reason"].append("Indeklima er OK")
+            recommendation["reason"].append("ok")
             return recommendation
 
         # There are indoor issues — now decide whether to recommend ventilation
@@ -274,11 +274,11 @@ class CoordinatorCalculations(CoordinatorReadings):
             if temp < 5:
                 recommendation["status"] = VENTILATION_OPTIONAL
                 recommendation["reason"].extend(issues)
-                recommendation["reason"].append("For koldt ude")
+                recommendation["reason"].append("cold_outside")
             elif humidity > humidity_max:
                 recommendation["status"] = VENTILATION_NO
                 recommendation["reason"].extend(issues)
-                recommendation["reason"].append("For fugtigt ude")
+                recommendation["reason"].append("humid_outside")
             else:
                 recommendation["status"] = VENTILATION_YES
                 recommendation["reason"].extend(issues)

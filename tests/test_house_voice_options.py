@@ -1,4 +1,4 @@
-# VERSION: 4.5.10
+# VERSION: 4.5.11
 """House Voice options step (plan fase 4): the fallback speaker can be cleared, the cooldown is saved."""
 from __future__ import annotations
 

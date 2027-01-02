@@ -584,6 +584,13 @@
     "hub_title": "Indoor climate overview",
     "rooms_no_problems": "rooms without problems",
     "all_ok": "Indoor climate is OK",
+    "vent_reason_ok": "Indoor climate is OK",
+    "vent_reason_windows_open": "Windows already open",
+    "vent_reason_high_humidity": "High humidity",
+    "vent_reason_high_co2": "High CO2",
+    "vent_reason_high_voc": "High VOC",
+    "vent_reason_cold_outside": "Too cold outside",
+    "vent_reason_humid_outside": "Too humid outside",
     "room_not_found": "Room not found in Home Assistant"
   }
 }

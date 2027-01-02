@@ -420,6 +420,13 @@
     "hub_title": "Indeklima overblik",
     "rooms_no_problems": "rum uden problemer",
     "all_ok": "Indeklima er OK",
+    "vent_reason_ok": "Indeklima er OK",
+    "vent_reason_windows_open": "Vinduer er allerede åbne",
+    "vent_reason_high_humidity": "Høj luftfugtighed",
+    "vent_reason_high_co2": "Høj CO₂",
+    "vent_reason_high_voc": "Højt VOC-niveau",
+    "vent_reason_cold_outside": "For koldt ude",
+    "vent_reason_humid_outside": "For fugtigt ude",
     "room_not_found": "Rummet findes ikke i Home Assistant"
   },
   "entity": {

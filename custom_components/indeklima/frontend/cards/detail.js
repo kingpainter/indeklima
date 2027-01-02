@@ -1,6 +1,6 @@
 // Indeklima Lovelace card: room details. Loaded on demand by indeklima-cards.js.
 import { ICONS } from "/api/indeklima-icons";
-import { IndeklimaCardBase, loadErrorText, _tr, wsCall, subscribe, unsubscribe, INDEKLIMA_DOMAIN, esc, avgCell, fmtNum, statusColor, statusLabel, trendIcon, trendColor, trendLabel, circLabel, circColor, ventLabel, ventColor, moldLabel, moldColor, airQualityLabel, airQualityColor, dehumLabel, dehumIcon, dehumColor, moldIcon, dehumModeLabel, fmtTimeSince, baseCSS, severityRingHTML } from "./shared.js";
+import { IndeklimaCardBase, loadErrorText, _tr, wsCall, subscribe, unsubscribe, INDEKLIMA_DOMAIN, esc, avgCell, fmtNum, statusColor, statusLabel, trendIcon, trendColor, trendLabel, circLabel, circColor, ventLabel, ventColor, ventReasonLabel, moldLabel, moldColor, airQualityLabel, airQualityColor, dehumLabel, dehumIcon, dehumColor, moldIcon, dehumModeLabel, fmtTimeSince, baseCSS, severityRingHTML } from "./shared.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // indeklima-room-detail-card (FIXED)
@@ -349,7 +349,7 @@ export class IndeklimaRoomDetailCard extends IndeklimaCardBase {
                   <span class="ds-title" style="color:${vColor}">${ventLabel(vent.status)}</span>
                 </div>
                 <div class="ds-sub">${_tr("ventilation", "Ventilation")}</div>
-                <div class="ds-detail">${(vent.reason || []).join(", ") || _tr("all_ok", "Indoor climate is OK")}</div>
+                <div class="ds-detail">${(vent.reason || []).map(ventReasonLabel).join(", ") || _tr("all_ok", "Indoor climate is OK")}</div>
               </div>
 
               <div class="ds-cell" style="border-left-color:${mColor}">
