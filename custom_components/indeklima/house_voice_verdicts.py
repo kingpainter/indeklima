@@ -1,8 +1,10 @@
-# VERSION: 4.5.13
+# VERSION: 4.5.14
 """House Voice verdicts for Indeklima: the status per room and for the house, from the measurements."""
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Callable
+from typing import Any, TypeVar, cast
+import weakref
 import json
 from pathlib import Path
 from .const import CONF_HUMIDITY_SENSORS, CONF_CO2_SENSORS, CONF_VOC_SENSORS, CONF_FORMALDEHYDE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, CONF_MOLD_SENSORS, MOLD_RISK_HIGH, MOLD_RISK_CRITICAL, AIR_QUALITY_POOR, AIR_QUALITY_UNHEALTHY
@@ -176,7 +178,43 @@ def _room_metrics(coordinator: Any, room: dict[str, Any], room_data: dict[str, A
     return [(metric, _metric_status(coordinator, metric, room_data)) for metric in metrics]
 
 
+# House Voice verdicts and sentences, computed once per coordinator update and shared by all entities.
+# Keyed by coordinator. coordinator.data and coordinator.hv_texts are replaced (not changed in place)
+# on each update, so an entry is valid only while both are the same objects.
+_HV_MEMO: weakref.WeakKeyDictionary[Any, tuple[Any, Any, dict[tuple[Any, ...], Any]]] = weakref.WeakKeyDictionary()
+
+
+_T = TypeVar("_T")
+
+
+def hv_once(coordinator: Any, key: tuple[Any, ...], compute: Callable[[], _T]) -> _T:
+    """Return the cached result for key, computing it on the first call in this update."""
+    data, texts = coordinator.data, coordinator.hv_texts
+    entry = _HV_MEMO.get(coordinator)
+    if entry is None or entry[0] is not data or entry[1] is not texts:
+        entry = (data, texts, {})
+        _HV_MEMO[coordinator] = entry
+    cache = entry[2]
+    if key not in cache:
+        cache[key] = compute()
+    return cast(_T, cache[key])
+
+
 def _room_verdict(
+    coordinator: Any,
+    room: dict[str, Any],
+    room_data: dict[str, Any],
+    texts: dict[str, str],
+) -> tuple[str, list[str]]:
+    """Status for one room, plus up to two causes (worst first). Computed once per update, see hv_once."""
+    return hv_once(
+        coordinator,
+        ("verdict", room.get("name")),
+        lambda: _compute_room_verdict(coordinator, room, room_data, texts),
+    )
+
+
+def _compute_room_verdict(
     coordinator: Any,
     room: dict[str, Any],
     room_data: dict[str, Any],

@@ -1,6 +1,6 @@
 # 🔧 Indeklima Troubleshooting Guide
 
-Complete troubleshooting guide for Indeklima v4.5.13
+Complete troubleshooting guide for Indeklima v4.5.14
 
 ---
 
@@ -8,7 +8,7 @@ Complete troubleshooting guide for Indeklima v4.5.13
 
 Before diving into specific issues, run through this quick checklist:
 
-- [ ] Integration version is 4.5.13 or newer (check Settings → Devices & services → Indeklima)
+- [ ] Integration version is 4.5.14 or newer (check Settings → Devices & services → Indeklima)
 - [ ] Home Assistant is up to date (check Settings → System → Updates)
 - [ ] All underlying sensors are working (check Developer Tools → States)
 - [ ] No errors in logs (Settings → System → Logs, filter "indeklima")
@@ -780,6 +780,6 @@ Avoid issues before they happen:
 
 ---
 
-**Last Updated:** 2027-01-01 (v4.5.13)
+**Last Updated:** 2027-01-01 (v4.5.14)
 
 **Need more help?** See [README.md](README.md) or open an issue on GitHub!

@@ -1,6 +1,11 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.13
+## Current Version: 4.5.14
+
+### [4.5.14] - 2027-01-02
+### Changed
+- `house_voice_verdicts._room_verdict` is computed once per room per coordinator update. The cache `hv_once` moved from `sensor.py` to `house_voice_verdicts.py`, so the panel, the sensors, the speech sentences and the House Voice briefings share one result. Before, each of them recomputed it.
+- `diagnostics` reads the option defaults from `DEFAULT_*` in `const.py` instead of hard-coded numbers. The output keys are unchanged.
 
 ### [4.5.13] - 2027-01-02
 ### Changed

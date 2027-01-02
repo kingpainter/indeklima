@@ -1,14 +1,12 @@
-# VERSION: 4.5.13
+# VERSION: 4.5.14
 """Sensor platform for Indeklima integration.
 
-Version: 4.5.13
+Version: 4.5.14
 """
 from __future__ import annotations
 
-from typing import Any, TypeVar, cast
+from typing import Any
 import logging
-import weakref
-from collections.abc import Callable
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.config_entries import ConfigEntry
@@ -19,7 +17,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from . import IndeklimaDataCoordinator
 from .const import DOMAIN, SENSOR_TYPES, ROOM_SENSOR_TYPES, CONF_HUMIDITY_SENSORS, CONF_TEMPERATURE_SENSORS, CONF_CO2_SENSORS, CONF_PRESSURE_SENSORS, CONF_PM1_0_SENSORS, CONF_PM2_5_SENSORS, CONF_PM10_0_SENSORS, AIR_QUALITY_GOOD, CIRCULATION_POOR, TREND_STABLE, VENTILATION_NO, MOLD_RISK_LOW, DEHUMIDIFIER_NO, get_room_id
 from .ai_status import IndeklimaAiSpeechStatus
-from .house_voice_verdicts import (HV_ALARM, HV_OK, HV_UNKNOWN, HV_WARN, _AIR_STATUS, _ALARM_FACTOR, _HV_ENTITY_METRICS, _HV_LEVEL_KEYS, _HV_MOLD_TEXT_KEYS, _HV_RANK, _METRIC_MISSING_KEYS, _PM_CONF_KEYS, _PM_KEYS, _TRANSLATIONS_DIR, _air_status, _causes_text, _global_hv, _hub_air_hv, _hv_verdict, _level_name, _limit_status, _measured_status, _metric_cause, _metric_hv, _metric_status, _mold_status, _pm_average, _read_house_voice, _room_config, _room_metrics, _room_status_hv, _room_verdict, load_hv_texts)
+from .house_voice_verdicts import (HV_ALARM, hv_once, HV_OK, HV_UNKNOWN, HV_WARN, _AIR_STATUS, _ALARM_FACTOR, _HV_ENTITY_METRICS, _HV_LEVEL_KEYS, _HV_MOLD_TEXT_KEYS, _HV_RANK, _METRIC_MISSING_KEYS, _PM_CONF_KEYS, _PM_KEYS, _TRANSLATIONS_DIR, _air_status, _causes_text, _global_hv, _hub_air_hv, _hv_verdict, _level_name, _limit_status, _measured_status, _metric_cause, _metric_hv, _metric_status, _mold_status, _pm_average, _read_house_voice, _room_config, _room_metrics, _room_status_hv, _room_verdict, load_hv_texts)
 from .speech import (_CAUSES_SHOWN, _limited_text, _room_causes, speech_house_answer, speech_room_answer)
 # Explicit re-export: house_voice.py imports these from this module (tests patch them here).
 from .speech import _house_issues as _house_issues, _house_sentence as _house_sentence, _room_sentence as _room_sentence
@@ -29,28 +27,6 @@ _LOGGER = logging.getLogger(__name__)
 
 # All entities read from the coordinator, which limits the update rate. No parallel updates needed.
 PARALLEL_UPDATES = 0
-
-# House Voice verdicts and sentences, computed once per coordinator update and shared by all entities.
-# Keyed by coordinator. coordinator.data and coordinator.hv_texts are replaced (not changed in place)
-# on each update, so an entry is valid only while both are the same objects.
-_HV_MEMO: weakref.WeakKeyDictionary[Any, tuple[Any, Any, dict[tuple[Any, ...], Any]]] = weakref.WeakKeyDictionary()
-
-
-_T = TypeVar("_T")
-
-
-def _hv_once(coordinator: Any, key: tuple[Any, ...], compute: Callable[[], _T]) -> _T:
-    """Return the cached result for key, computing it on the first call in this update."""
-    data, texts = coordinator.data, coordinator.hv_texts
-    entry = _HV_MEMO.get(coordinator)
-    if entry is None or entry[0] is not data or entry[1] is not texts:
-        entry = (data, texts, {})
-        _HV_MEMO[coordinator] = entry
-    cache = entry[2]
-    if key not in cache:
-        cache[key] = compute()
-    return cast(_T, cache[key])
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -273,9 +249,9 @@ class IndeklimaSpeechSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
         """Return the sentence for the house or the room."""
         texts = self.coordinator.hv_texts
         if self._room_name is None:
-            return _hv_once(self.coordinator, ("speech", None), lambda: _house_sentence(self.coordinator, texts))
+            return hv_once(self.coordinator, ("speech", None), lambda: _house_sentence(self.coordinator, texts))
         room_name = self._room_name
-        return _hv_once(self.coordinator, ("speech", room_name), lambda: _room_sentence(self.coordinator, room_name, texts))
+        return hv_once(self.coordinator, ("speech", room_name), lambda: _room_sentence(self.coordinator, room_name, texts))
 
 
 class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEntity):
@@ -380,9 +356,9 @@ class IndeklimaGlobalSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorE
                 attrs["outdoor_humidity"] = round(ventilation["outdoor_humidity"], 1)
             return attrs
         if self._sensor_type == "severity_status":
-            return _hv_once(self.coordinator, ("global",), lambda: _global_hv(self.coordinator, self.coordinator.hv_texts))
+            return hv_once(self.coordinator, ("global",), lambda: _global_hv(self.coordinator, self.coordinator.hv_texts))
         if self._sensor_type == "air_quality":
-            return _hv_once(self.coordinator, ("hub_air",), lambda: _hub_air_hv(self.coordinator, self.coordinator.hv_texts))
+            return hv_once(self.coordinator, ("hub_air",), lambda: _hub_air_hv(self.coordinator, self.coordinator.hv_texts))
         return {}
 
 
@@ -482,7 +458,7 @@ class IndeklimaRoomSensor(CoordinatorEntity[IndeklimaDataCoordinator], SensorEnt
 
         room_name = self._room_name
         attrs.update(
-            _hv_once(
+            hv_once(
                 self.coordinator,
                 ("room_status", room_name),
                 lambda: _room_status_hv(
@@ -587,7 +563,7 @@ class IndeklimaRoomMetricSensor(CoordinatorEntity[IndeklimaDataCoordinator], Sen
             room_name = self._room_name
             metric = _HV_ENTITY_METRICS[self._sensor_type]
             attrs.update(
-                _hv_once(
+                hv_once(
                     self.coordinator,
                     ("metric", room_name, self._sensor_type),
                     lambda: _metric_hv(

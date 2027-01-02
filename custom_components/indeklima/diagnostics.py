@@ -1,4 +1,4 @@
-# VERSION: 4.5.13
+# VERSION: 4.5.14
 """Diagnostics support for Indeklima.
 
 Provides config entry diagnostics downloadable from:
@@ -19,7 +19,22 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 
-from .const import DOMAIN, __version__, get_room_id
+from .const import (
+    CONF_CO2_MAX,
+    CONF_FORMALDEHYDE_MAX,
+    CONF_HUMIDITY_SUMMER_MAX,
+    CONF_HUMIDITY_WINTER_MAX,
+    CONF_VOC_MAX,
+    CONF_WEATHER_ENTITY,
+    DEFAULT_CO2_MAX,
+    DEFAULT_FORMALDEHYDE_MAX,
+    DEFAULT_HUMIDITY_SUMMER_MAX,
+    DEFAULT_HUMIDITY_WINTER_MAX,
+    DEFAULT_VOC_MAX,
+    DOMAIN,
+    __version__,
+    get_room_id,
+)
 from .house_voice import HV_CONTRACT_DRY_RUN, HvStatus
 
 if TYPE_CHECKING:
@@ -164,12 +179,12 @@ async def async_get_config_entry_diagnostics(
 
     # Options (thresholds)
     options_info = {
-        "humidity_summer_max": entry.options.get("humidity_summer_max", 60),
-        "humidity_winter_max": entry.options.get("humidity_winter_max", 55),
-        "co2_max": entry.options.get("co2_max", 1000),
-        "voc_max": entry.options.get("voc_max", 0.3),
-        "formaldehyde_max": entry.options.get("formaldehyde_max", 0.15),
-        "weather_entity_configured": bool(entry.options.get("weather_entity")),
+        "humidity_summer_max": entry.options.get(CONF_HUMIDITY_SUMMER_MAX, DEFAULT_HUMIDITY_SUMMER_MAX),
+        "humidity_winter_max": entry.options.get(CONF_HUMIDITY_WINTER_MAX, DEFAULT_HUMIDITY_WINTER_MAX),
+        "co2_max": entry.options.get(CONF_CO2_MAX, DEFAULT_CO2_MAX),
+        "voc_max": entry.options.get(CONF_VOC_MAX, DEFAULT_VOC_MAX),
+        "formaldehyde_max": entry.options.get(CONF_FORMALDEHYDE_MAX, DEFAULT_FORMALDEHYDE_MAX),
+        "weather_entity_configured": bool(entry.options.get(CONF_WEATHER_ENTITY)),
     }
 
     return {
