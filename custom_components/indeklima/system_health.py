@@ -1,4 +1,4 @@
-# VERSION: 4.5.14
+# VERSION: 4.5.15
 """System health support for Indeklima.
 
 Visible under:
@@ -13,7 +13,7 @@ from typing import Any
 from homeassistant.components import system_health
 from homeassistant.core import HomeAssistant, callback
 
-from .const import DOMAIN, __version__
+from .const import DOMAIN, ROOM_SENSOR_CONF_KEYS, __version__
 
 
 @callback
@@ -52,14 +52,7 @@ async def async_system_health_info(hass: HomeAssistant) -> dict[str, Any]:
     # Count total configured sensors across all rooms
     total_sensors = 0
     unavailable_sensors = 0
-    sensor_keys = [
-        "humidity_sensors",
-        "temperature_sensors",
-        "co2_sensors",
-        "voc_sensors",
-        "formaldehyde_sensors",
-        "pressure_sensors",
-    ]
+    sensor_keys = ROOM_SENSOR_CONF_KEYS
 
     for room in coordinator.rooms:
         for key in sensor_keys:

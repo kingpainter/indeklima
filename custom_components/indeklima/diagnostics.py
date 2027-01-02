@@ -1,4 +1,4 @@
-# VERSION: 4.5.14
+# VERSION: 4.5.15
 """Diagnostics support for Indeklima.
 
 Provides config entry diagnostics downloadable from:
@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_HUMIDITY_WINTER_MAX,
     DEFAULT_VOC_MAX,
     DOMAIN,
+    ROOM_SENSOR_CONF_KEYS,
     __version__,
     get_room_id,
 )
@@ -99,14 +100,7 @@ async def async_get_config_entry_diagnostics(
     # Build sensor availability map — check each configured sensor entity
     sensor_availability: dict[str, dict[str, Any]] = {}
     rooms_config = entry.data.get("rooms", [])
-    sensor_keys = [
-        "humidity_sensors",
-        "temperature_sensors",
-        "co2_sensors",
-        "voc_sensors",
-        "formaldehyde_sensors",
-        "pressure_sensors",
-    ]
+    sensor_keys = ROOM_SENSOR_CONF_KEYS
 
     for room in rooms_config:
         room_name = room.get("name", "unknown")
@@ -282,14 +276,7 @@ async def async_get_device_diagnostics(
         }
 
     # Sensor availability for this room
-    sensor_keys = [
-        "humidity_sensors",
-        "temperature_sensors",
-        "co2_sensors",
-        "voc_sensors",
-        "formaldehyde_sensors",
-        "pressure_sensors",
-    ]
+    sensor_keys = ROOM_SENSOR_CONF_KEYS
     sensors_info: dict[str, Any] = {}
 
     for key in sensor_keys:

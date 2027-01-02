@@ -1,6 +1,11 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.14
+## Current Version: 4.5.15
+
+### [4.5.15] - 2027-01-02
+### Changed
+- The House Voice memory snapshot before a push is a shallow copy of the three fields that are restored, not a deep copy of the whole memory.
+- The list of room sensor groups is `ROOM_SENSOR_CONF_KEYS` in `const.py`. Diagnostics and system health used their own copies.
 
 ### [4.5.14] - 2027-01-02
 ### Changed

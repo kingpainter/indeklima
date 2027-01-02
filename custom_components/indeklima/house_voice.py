@@ -1,4 +1,4 @@
-# VERSION: 4.5.14
+# VERSION: 4.5.15
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -9,7 +9,6 @@ Indeklima's own log instead of coming back as `rejected` from House Voice.
 """
 from __future__ import annotations
 
-import copy
 import logging
 import re
 from collections.abc import Callable
@@ -614,7 +613,13 @@ async def async_send_briefing(
 
     cooldown = hv_cooldown_seconds(getattr(getattr(coordinator, "entry", None), "options", None) or {})
     rooms, house = build_signals(coordinator, texts)
-    snapshot = copy.deepcopy(memory)
+    # _restore_memory only puts back these three fields. Their values are tuples, datetimes and strings,
+    # so copying the dicts is enough; a deep copy of the whole memory is not needed each cycle.
+    snapshot = HvMemory(
+        fingerprints=dict(memory.fingerprints),
+        last_sent=dict(memory.last_sent),
+        house_level=memory.house_level,
+    )
     briefing = decide_briefing(
         rooms,
         house,

@@ -1,13 +1,13 @@
-# VERSION: 4.5.14
+# VERSION: 4.5.15
 """Constants for Indeklima integration.
 
-Version: 4.5.14
+Version: 4.5.15
 """
 from typing import Any, Final
 import re
 import unicodedata
 
-__version__ = "4.5.14"
+__version__ = "4.5.15"
 
 DOMAIN: Final = "indeklima"
 
@@ -19,6 +19,16 @@ CONF_CO2_SENSORS: Final = "co2_sensors"
 CONF_VOC_SENSORS: Final = "voc_sensors"
 CONF_FORMALDEHYDE_SENSORS: Final = "formaldehyde_sensors"
 CONF_PRESSURE_SENSORS: Final = "pressure_sensors"
+
+# The room sensor groups that hold entity IDs, in the order diagnostics and system health list them.
+ROOM_SENSOR_CONF_KEYS: Final = (
+    CONF_HUMIDITY_SENSORS,
+    CONF_TEMPERATURE_SENSORS,
+    CONF_CO2_SENSORS,
+    CONF_VOC_SENSORS,
+    CONF_FORMALDEHYDE_SENSORS,
+    CONF_PRESSURE_SENSORS,
+)
 CONF_PM1_0_SENSORS: Final = "pm1_0_sensors"
 CONF_PM2_5_SENSORS: Final = "pm2_5_sensors"
 CONF_PM10_0_SENSORS: Final = "pm10_0_sensors"

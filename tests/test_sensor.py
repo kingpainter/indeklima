@@ -1,4 +1,4 @@
-# VERSION: 4.5.14
+# VERSION: 4.5.15
 """Tests for the mold_risk / dehumidifier_recommendation sensor entities.
 
 Mold risk is a CALCULATED value (outdoor/room temperature + the room's own
