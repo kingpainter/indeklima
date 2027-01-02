@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Tests for the house status switch and the on-demand house status send."""
 from __future__ import annotations
 

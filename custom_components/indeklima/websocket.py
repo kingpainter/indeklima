@@ -1,6 +1,6 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 # File Name: websocket.py
-# Version: 4.5.11
+# Version: 4.5.12
 # Description: WebSocket API for the Indeklima panel.
 #              Exposes coordinator data to the frontend panel via HA WebSocket API.
 # Last Updated: 2026-12-01

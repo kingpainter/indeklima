@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Packet building and validation for House Voice (contract v2, section 4)."""
 from __future__ import annotations
 
@@ -22,9 +22,14 @@ from custom_components.indeklima.house_voice import (
     RoomSignal,
     build_packet,
     decide_briefing,
-    decide_items,
     validate_packet,
 )
+
+
+def decide_items(rooms, house, memory, now):
+    """Test helper: the items of decide_briefing, or None when nothing is spoken."""
+    briefing = decide_briefing(rooms, house, memory, now)
+    return briefing.items if briefing is not None else None
 
 
 def _packet(*items: dict, **overrides: object) -> dict:

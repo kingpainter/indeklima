@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Tests for diagnostics.py."""
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ class TestGetCoordinator:
         coord.data = {}
         coord.rooms = []
         entry.runtime_data = coord
-        result = _get_coordinator(hass, entry)
+        result = _get_coordinator(entry)
         assert result is coord
 
     def test_returns_none_when_missing(self):
@@ -73,7 +73,7 @@ class TestGetCoordinator:
         entry = MagicMock()
         entry.entry_id = "e1"
         entry.runtime_data = None
-        result = _get_coordinator(hass, entry)
+        result = _get_coordinator(entry)
         assert result is None
 
 

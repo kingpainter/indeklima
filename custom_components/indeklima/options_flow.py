@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Options flow for Indeklima: the menu, the House Voice and weather settings, and the room list."""
 from __future__ import annotations
 

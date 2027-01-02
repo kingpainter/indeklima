@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Tests for ai_polish.py: optional AI rewrite of House Voice texts. Off or failing AI must never change the result."""
 from __future__ import annotations
 

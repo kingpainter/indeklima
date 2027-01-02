@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """House Voice state gate (plan B5): quiet hours are silent, away suggests a mobile push."""
 from __future__ import annotations
 

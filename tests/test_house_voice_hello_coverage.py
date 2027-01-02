@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Coverage tests for house_voice_hello.py: stop, interval handling, the timer
 callback, contract refusal, a missing register service and failed hellos."""
 from __future__ import annotations
@@ -101,14 +101,6 @@ def test_interval_is_read_and_clamped_to_allowed_range():
     assert _hello(_hass(_ready(interval=99999))).interval() == HV_MAX_INTERVAL
 
 
-# ── Sensor validity ──────────────────────────────────────────────────────────
-
-
-def test_sensor_valid_only_for_states_from_section_6_1():
-    assert _hello(_hass(None))._sensor_valid() is False
-    assert _hello(_hass(_state("unknown")))._sensor_valid() is False
-    assert _hello(_hass(_state("ready")))._sensor_valid() is True
-    assert _hello(_hass(_state("away")))._sensor_valid() is True
 
 
 # ── Timer callback ───────────────────────────────────────────────────────────

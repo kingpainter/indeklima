@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Diagnostics support for Indeklima.
 
 Provides config entry diagnostics downloadable from:
@@ -47,7 +47,7 @@ def _current_value(state: State | None) -> str | None:
     return None
 
 
-def _get_coordinator(hass: HomeAssistant, entry: ConfigEntry) -> IndeklimaDataCoordinator | None:
+def _get_coordinator(entry: ConfigEntry) -> IndeklimaDataCoordinator | None:
     """Return the coordinator for a config entry."""
     coordinator: IndeklimaDataCoordinator | None = entry.runtime_data
     return coordinator
@@ -79,7 +79,7 @@ async def async_get_config_entry_diagnostics(
     - Current coordinator data (all room readings, averages, trends, ventilation)
     - Sensor availability status for each configured entity
     """
-    coordinator = _get_coordinator(hass, entry)
+    coordinator = _get_coordinator(entry)
 
     # Build sensor availability map — check each configured sensor entity
     sensor_availability: dict[str, dict[str, Any]] = {}
@@ -200,7 +200,7 @@ async def async_get_device_diagnostics(
     The hub device returns global averages and hub-level data.
     Room devices return room-specific sensor readings and availability.
     """
-    coordinator = _get_coordinator(hass, entry)
+    coordinator = _get_coordinator(entry)
 
     # Determine if this is the hub device or a room device
     # Identifiers format: (DOMAIN, "{entry_id}_hub") or (DOMAIN, "{entry_id}_room_{room_id}")

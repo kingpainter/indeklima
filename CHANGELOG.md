@@ -1,6 +1,13 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.11
+## Current Version: 4.5.12
+
+### [4.5.12] - 2027-01-02
+### Changed
+- `schemas.py`: four identical if/else blocks for the dehumidifier, LED, button and PM filter entity fields are now one helper, `_optional_entity`. The schema is the same.
+- `diagnostics._get_coordinator` takes only the entry. `hass` was unused.
+- `house_voice.decide_items` is removed from production code. It was only called from tests. The tests now use a test-local helper that calls `decide_briefing`, so their coverage is the same.
+- `house_voice_hello.HouseVoiceHello._sensor_valid` is removed. It was only called from its own test, which is removed too.
 
 ### [4.5.11] - 2027-01-02
 ### Changed

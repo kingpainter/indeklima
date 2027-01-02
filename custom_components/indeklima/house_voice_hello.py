@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Hello to House Voice (contract v2.1, sections 3.2, 8.3 and 10).
 
 Indeklima says hello to House Voice on startup and then every `interval` seconds,
@@ -116,11 +116,6 @@ class HouseVoiceHello:
         except (TypeError, ValueError):
             return HV_DEFAULT_INTERVAL
         return max(HV_MIN_INTERVAL, min(HV_MAX_INTERVAL, seconds))
-
-    def _sensor_valid(self) -> bool:
-        """True when sensor.house_voice_state exists and has a state from section 6.1."""
-        state = self.hass.states.get(HV_STATE_ENTITY)
-        return state is not None and state.state in HV_VALID_STATES
 
     def _cancel_timer(self) -> None:
         """Stop the scheduled hello, if one is waiting."""

@@ -1,4 +1,4 @@
-# VERSION: 4.5.11
+# VERSION: 4.5.12
 """Briefing packets for House Voice (contract v2.1, sections 3.4 and 4).
 
 This module builds and validates packets. It does not send them. Sending,
@@ -294,17 +294,6 @@ def decide_briefing(
         memory.last_sent[room.name] = now
         return HvBriefing(room.name, [HvItem(HV_ALARM, room.alarm_text)], tuple(room_speakers), room_base)
     return None
-
-
-def decide_items(
-    rooms: list[RoomSignal],
-    house: HouseSignal,
-    memory: HvMemory,
-    now: datetime,
-) -> list[HvItem] | None:
-    """The items of decide_briefing, for callers that do not need the room. Same memory rules."""
-    briefing = decide_briefing(rooms, house, memory, now)
-    return briefing.items if briefing is not None else None
 
 
 # ── Sending (contract sections 3.2, 3.3 and 5) ──────────────────────────────────────────────────
