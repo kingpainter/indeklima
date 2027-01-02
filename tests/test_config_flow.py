@@ -1,4 +1,4 @@
-# VERSION: 4.5.7
+# VERSION: 4.5.8
 """Tests for the Indeklima config flow and options flow.
 
 These tests instantiate the flow handlers directly (bypassing the real HA
@@ -187,12 +187,10 @@ class TestConfigFlowRoomConfig:
     @pytest.mark.asyncio
     async def test_window_sensors_move_to_window_config(self, mock_hass):
         flow = _make_config_flow(mock_hass)
-        with patch("custom_components.indeklima.config_flow.er.async_get") as mock_er:
-            mock_er.return_value = MagicMock(async_get=MagicMock(return_value=None))
-            result = await flow.async_step_room_config({
-                "name": "Stue",
-                CONF_WINDOW_SENSORS: ["binary_sensor.stue_vindue"],
-            })
+        result = await flow.async_step_room_config({
+            "name": "Stue",
+            CONF_WINDOW_SENSORS: ["binary_sensor.stue_vindue"],
+        })
         assert result["step_id"] == "window_config"
         assert len(flow.rooms) == 0  # not appended yet — waiting for window step
 
@@ -222,9 +220,7 @@ class TestConfigFlowWindowConfig:
         flow._temp_room_config = {"name": "Stue"}
         flow._temp_window_sensors = ["binary_sensor.stue_vindue"]
 
-        with patch("custom_components.indeklima.config_flow.er.async_get") as mock_er:
-            mock_er.return_value = MagicMock(async_get=MagicMock(return_value=None))
-            result = await flow.async_step_window_config()
+        result = await flow.async_step_window_config()
 
         assert result["type"] == "form"
         assert result["step_id"] == "window_config"
@@ -341,12 +337,10 @@ class TestOptionsFlowAddRoom:
     @pytest.mark.asyncio
     async def test_add_room_with_windows_moves_to_window_step(self, mock_hass, mock_entry):
         flow = _make_options_flow(mock_hass, mock_entry)
-        with patch("custom_components.indeklima.config_flow.er.async_get") as mock_er:
-            mock_er.return_value = MagicMock(async_get=MagicMock(return_value=None))
-            result = await flow.async_step_add_room({
-                "name": "Bryggers",
-                CONF_WINDOW_SENSORS: ["binary_sensor.bryggers_dor"],
-            })
+        result = await flow.async_step_add_room({
+            "name": "Bryggers",
+            CONF_WINDOW_SENSORS: ["binary_sensor.bryggers_dor"],
+        })
         assert result["step_id"] == "add_room_windows"
         mock_hass.config_entries.async_update_entry.assert_not_called()
 
@@ -408,9 +402,7 @@ class TestOptionsFlowEditRoom:
         flow._temp_room_config = {"name": flow._rooms[0]["name"]}
         flow._temp_window_sensors = ["binary_sensor.stue_vindue"]
 
-        with patch("custom_components.indeklima.config_flow.er.async_get") as mock_er:
-            mock_er.return_value = MagicMock(async_get=MagicMock(return_value=None))
-            result = await flow.async_step_edit_room_windows()
+        result = await flow.async_step_edit_room_windows()
 
         assert result["type"] == "form"
         assert result["step_id"] == "edit_room_windows"

@@ -1,4 +1,4 @@
-# VERSION: 4.5.7
+# VERSION: 4.5.8
 """Coverage tests for button.py (setup, listener wiring) and the websocket.py
 error paths and command registration."""
 from __future__ import annotations

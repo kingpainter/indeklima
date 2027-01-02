@@ -1,6 +1,10 @@
 # Indeklima - Version History
 
-## Current Version: 4.5.7
+## Current Version: 4.5.8
+
+### [4.5.8] - 2027-01-02
+### Changed
+- The window steps of the config flow and the options flow no longer look up the window entities in the entity registry. The result was not used.
 
 ### [4.5.7] - 2027-01-01
 ### Fixed
